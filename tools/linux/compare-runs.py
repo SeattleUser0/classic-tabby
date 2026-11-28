@@ -47,9 +47,11 @@ Usage
        as CARRIED even when it matches the last release: a regression the last release brought in would otherwise be
        carried forward unseen. CARRIED rows do not change the exit code.
 
-Version: 0.4
+Version: 0.5
 
 Revision log
+    v0.5  2026-11-28  Rare-event rows (a key ending in max_ms) are gated on the count of plays over a threshold, not on one
+                      largest value (the owner's decision); with fewer than 4 plays they are printed and not gated.
     v0.4  2026-11-27  --old takes every run of the last release's build (comma separated): a row is worse only above the
                       largest those runs showed (and the slack), the spread is shown. Acceptances from
                       tools/linux/compare-accept.json. Eight lines on DIN: not a row (it follows this computer).
@@ -86,6 +88,9 @@ IGNORED = {
 FAULTS = ("underruns", "dma_overruns", "overloads", "stuck", "midi_dropped", "cpu_guard", "missing", "extra", "bad", "differences", "din_usb_differences", "din_bytes_missing", "usb_bytes_missing")
 SEEN = ("matched", "expected_notes", "lines")
 OWN_TABLE = ("-barline.json", "-results.json")
+RARE_PLAYS = 4      # a rare-event row is gated on a count when its table has this many plays or more
+RARE_MARGIN = 3     # ... and is worse when its count is more than this above the largest count of the old runs: counts of 0 to 4
+                    # in 19 plays turned up by chance alone in runs of one build (docs/BUILD.md 72.1)
 
 
 def load(path):
@@ -289,7 +294,7 @@ def run(a):
         suffix = os.path.basename(f)[len(npre):]
         if not suffix.endswith(OWN_TABLE) and not os.path.exists(os.path.join(odir, opre + suffix)):
             say("new   %s: a table the old run did not write (nothing to compare it with)" % suffix)
-    rows = 0; left_out = {}; others = {}
+    rows = 0; left_out = {}; others = {}; rare = []
     # v0.2: the files of one family (the 19 segments of a soak, the 9 passes of the song soak, the three one-line runs)
     # are ONE table: a row is the largest value over the family. Segment against segment, the largest of 8000 events
     # in two minutes differs by itself (tried on tabby-v1.5-rc3 against tabby-v1.4-rc5: 24 "worse" rows, none in the
@@ -301,14 +306,17 @@ def run(a):
         if not os.path.exists(fn):
             worse.append("table %s: written by the old run, not by the new one" % suffix); say("WORSE %s: not written by the new run" % suffix); continue
         fam = re.sub(r"-\d+(?=-)", "-NN", suffix).lstrip("-")
-        f_ = families.setdefault(fam, [[{} for _ in olds], {}, 0])
+        f_ = families.setdefault(fam, [[{} for _ in olds], {}, 0, [[] for _ in olds], []])
         flatten(load(fo), (), f_[0][0]); flatten(load(fn), (), f_[1]); f_[2] += 1
+        one = {}; flatten(load(fo), (), one); f_[3][0].append(one)        # v0.5: each play by itself, for the counts
+        one = {}; flatten(load(fn), (), one); f_[4].append(one)
         for k, x in enumerate(olds[1:], 1):
             xdir, xpre = os.path.split(x)
             fx = os.path.join(xdir, "guard-" + xpre, "guard.json") if suffix == "guard.json" else os.path.join(xdir, xpre + suffix)
             if os.path.exists(fx):
                 flatten(load(fx), (), f_[0][k])
-    for fam, (runs_, fn_, files) in sorted(families.items()):
+                one = {}; flatten(load(fx), (), one); f_[3][k].append(one)
+    for fam, (runs_, fn_, files, old_plays, new_plays) in sorted(families.items()):
         bad_here = []; n_here = 0
         fo_ = runs_[0]
         for path, ov0 in sorted(fo_.items()):
@@ -328,7 +336,24 @@ def run(a):
             if nv is None:
                 bad_here.append("%s: in the old table, not in the new one" % "/".join(path)); continue
             n_here += 1
-            if what == "time" and time_worse(max(nv), max(ov)):
+            # v0.5 (the owner's decision of 2026-11-28): a row that is the LARGEST of a rare event (a key ending in max_ms:
+            # the longest pass, the latest send) says little as one figure: the event comes in one or two plays of ten
+            # in every version (docs/BUILD.md 72.1). With RARE_PLAYS plays or more it is gated on the COUNT of plays over a
+            # threshold (a quarter and 0.5 ms above the old plays' median): worse when that count is more than
+            # RARE_MARGIN above the largest count any old run showed. With fewer plays it is printed and not gated.
+            if what == "time" and path[-1].endswith("max_ms"):
+                if files >= RARE_PLAYS:
+                    pooled = sorted(max(f[path]) for r in old_plays for f in r if path in f)
+                    limit = pooled[len(pooled) // 2] * (1 + a.slack / 100.0) + a.floor
+                    old_counts = [sum(1 for f in r if path in f and max(f[path]) > limit) for r in old_plays if r]
+                    new_count = sum(1 for f in new_plays if path in f and max(f[path]) > limit)
+                    rare.append("%s %s: %d of %d plays over %.2f ms (the largest %.2f); before %s of %d (the largest %s)" % (
+                        fam, "/".join(path), new_count, len(new_plays), limit, max(nv), " and ".join(str(c) for c in old_counts), files, spread(per_max)))
+                    if new_count > max(old_counts) + RARE_MARGIN:
+                        bad_here.append("%s: %d of %d plays over %.2f ms, before %s" % ("/".join(path), new_count, len(new_plays), limit, " and ".join(str(c) for c in old_counts)))
+                elif time_worse(max(nv), max(ov)):
+                    look.append("table %s: %s: %.2f ms, before %s: the largest of a rare event in %d play(s): not gated (counts need %d plays)" % (fam, "/".join(path), max(nv), spread(per_max), files, RARE_PLAYS))
+            elif what == "time" and time_worse(max(nv), max(ov)):
                 bad_here.append("%s: %.2f ms, before %s" % ("/".join(path), max(nv), spread(per_max)))
             elif what == "fault" and max(nv) > max(ov):
                 bad_here.append("%s: %s, before %s" % ("/".join(path), max(nv), max(ov)))
@@ -337,6 +362,11 @@ def run(a):
         rows += n_here
         say("%s %-34s %3d rows compared%s%s" % ("WORSE" if bad_here else "ok   ", fam, n_here, " (%d files, the largest of each row)" % files if files > 1 else "", "".join("\n        " + x for x in bad_here)))
         worse.extend("table %s: %s" % (fam, x) for x in bad_here)
+
+    if rare:
+        say(); say("   Rare-event rows, gated on the count of plays (worse: more than %d above the largest count before):" % RARE_MARGIN)
+        for x in rare:
+            say("      " + x)
 
     # ---- 4. what the run kept beside the steps
     say(); say("4. KEPT BESIDE THE STEPS")

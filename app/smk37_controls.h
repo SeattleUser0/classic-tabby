@@ -52,6 +52,7 @@ unsigned ct_screen_setup_read(uint8_t *out);      /* tabby-v04.10: command 29 op
 int smk37_send_controller(unsigned track, unsigned controller, unsigned value);   /* tabby-v04.13: K1..K4 on the CLIPS page */
 int ct_screen_action_do(void);                    /* command 29 op 16 {16, 5}: the > button on ACTIONS while NEW SONG is selected (tabby-v04.21) */
 int ct_screen_setup_do(void);                     /* command 29 op 16 {16, 4}: the 4th left button on that page */
+void smk37_screen_key_up(void);   /* tabby-v1.6: a keyboard key was let go (step input) */
 void smk37_screen_key(unsigned note, unsigned velocity);   /* Goal 6: a keyboard key went down (after it was played) */      /* command 29 op 12: the CLIPS / SCENES page state, 54 bytes */
 unsigned ct_screen_action(void);
 void ct_screen_song_select(unsigned song);

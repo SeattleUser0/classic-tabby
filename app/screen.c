@@ -247,7 +247,11 @@ static uint32_t clip_hold_ms;
 /* Goal 6 (docs/CONTROL-MAP.md 12): the STEP page: the bar of 16 steps on the pads, the selected step (255: none), the
  * note the knobs work on, the note the pads toggle (the last key played), what a pad press does (0 selects the step,
  * 1 toggles that note on it), the length a new note gets. */
-static uint8_t step_bar, step_sel = 255, step_cursor, step_pitch = 60, step_velocity = 100, step_pads_toggle;
+static uint8_t step_bar, step_sel = 255, step_cursor, step_pitch = 60, step_velocity = 100, step_pads_toggle;   /* step_pads_toggle: 0 SELECT, 1 TOGGLE, 2 INPUT (tabby-v1.6) */
+/* tabby-v1.6 (docs/CONTROL-MAP.md 20.7, the owner's word of 2026-11-27): step input that moves on by itself. In PADS INPUT a key
+ * is entered on the selected step as always; when the LAST held key is let go the next step is selected (step_move),
+ * not while KNOB BANK is held (a chord built from several presses). The selected step's pad is a rest. */
+static uint8_t step_keys, step_entered, step_move;
 static uint16_t step_length = 480;
 static uint8_t rec_lamp;   /* the recorder's state as the control pass last read it */
 /* tabby-v04.10 (docs/CONTROL-MAP.md 14): the CLIP SETTING page: a list; K5 chooses the row, K1 changes its value (K2 in
@@ -1338,7 +1342,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             if (inside && step_sel == step) { frame(x, y, 28, 19, ACCENT); frame(x + 1, y + 1, 26, 17, ACCENT); }
         }
         char name[12]; note_name(step_pitch, name); name[4] = 0;
-        dim_text(4, 138, step_pads_toggle ? "PADS TOGGLE" : "PADS SELECT"); color_text(156, 138, name, step_pads_toggle ? AMBER : TEXT);
+        dim_text(4, 138, step_pads_toggle == 2 ? "PADS INPUT" : step_pads_toggle ? "PADS TOGGLE" : "PADS SELECT"); color_text(156, 138, name, step_pads_toggle ? AMBER : TEXT);
         unsigned shown = 0;
         if (clip && step_sel != 255 && step_sel < ei.steps) {
             uint16_t idx[6]; unsigned n = clip_v3_step_notes(clip, step_sel, idx, 6), mod = clip_v3_step_mod(clip, step_sel) & 7U;
@@ -1360,7 +1364,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             if (!n) dim_text(4, 155, "EMPTY: PLAY A KEY");
             dim_text(4, 176, "STEP"); small_number(58, 176, step_sel + 1U, 3, ACCENT);
             dim_text(106, 176, "PROB"); if (mod) small_number(160, 176, (int)mod, 1, TEXT); else dim_text(160, 176, "ALWAYS");
-        } else { dim_text(4, 155, step_pads_toggle ? "A PAD PUTS THE NOTE" : "PRESS A PAD, THEN"); dim_text(4, 176, step_pads_toggle ? "ON ITS STEP" : "PLAY KEYS"); }
+        } else { dim_text(4, 155, step_pads_toggle == 1 ? "A PAD PUTS THE NOTE" : "PRESS A PAD, THEN"); dim_text(4, 176, step_pads_toggle == 1 ? "ON ITS STEP" : "PLAY KEYS"); }
         if (!shown) { strip(0, "NOTE", "--", DIM); strip(1, "VEL", "--", DIM); strip(2, "STRT", "--", DIM); strip(3, "LEN", "--", DIM); }
     } else if (visible == ARP_EDIT) {
         /* tabby-v1.1 (docs/CONTROL-MAP.md 20.9) */
@@ -2120,7 +2124,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         if (r == SONG_BUSY) { announce(busy_text(), now + 2500U); r = 0; }
         if (r == SONG_EDIT_SHARED) announce("CLIP SHARED BY ANOTHER TRACK", now + 2000U);
         else if (r) announce(r == SONG_EMPTY ? "SELECT A CLIP FIRST" : "BLOCK READ ERROR", now + 2000U);
-        else { page = CLIP_STEPS; step_bar = 0; step_sel = 255; step_cursor = 0; step_pads_toggle = groove_pad_count(track) != 0; cache->shown_page = ~0U; }
+        else { page = CLIP_STEPS; step_bar = 0; step_sel = 255; step_cursor = 0; step_pads_toggle = groove_pad_count(track) != 0; step_keys = step_entered = step_move = 0; cache->shown_page = ~0U; }
         goto controls_done;
     }
     /* tabby-v04.23 (docs/CONTROL-MAP.md 3.2): the step loop lasts as long as its pad is down, on whatever page. */
@@ -2218,7 +2222,20 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else { int r = song_record_start(); announce(r == REC_ON_NOW || r == REC_ARMED_NOW ? (song_playing() ? "REC WHEN THE CLIP LOOPS" : "REC ARMED - SEQ PLAY: GO") : "CANNOT RECORD HERE", now + 2000U); }
             cache->middle_cache = ~0U;
         }
-        if (pressed & BUTTON(SCL)) { step_pads_toggle = !step_pads_toggle; announce(step_pads_toggle ? "PADS TOGGLE THE NOTE" : "PADS SELECT A STEP", now + 1500U); }
+        if (pressed & BUTTON(SCL)) {
+            step_pads_toggle = (uint8_t)((step_pads_toggle + 1U) % 3U); step_entered = step_move = 0;
+            announce(step_pads_toggle == 2 ? "PADS: STEP INPUT" : step_pads_toggle ? "PADS TOGGLE THE NOTE" : "PADS SELECT A STEP", now + 1500U);
+        }
+        /* tabby-v1.6: the step moves on: the last key of an entry was let go (smk37_screen_key_up), or the selected step's pad
+         * asked for a rest; not while KNOB BANK is held. After the clip's last step it goes on at step 1. */
+        if (step_move && !smk37_shift()) {
+            step_move = step_entered = 0;
+            if (step_pads_toggle == 2 && step_sel != 255) {
+                unsigned next = step_sel + 1U;
+                if (next >= ei.steps) { next = 0; announce("BACK TO STEP 1", now + 1500U); }
+                step_sel = (uint8_t)next; step_bar = (uint8_t)(next / 16U); step_cursor = 0; cache->middle_cache = ~0U;
+            }
+        }
         if (pressed & BUTTON(FX)) {
             unsigned re = smk37_shift(); int r = re ? song_edit_redo() : song_edit_undo();
             announce(r ? (re ? "NOTHING TO REDO" : "NOTHING TO UNDO") : re ? "REDO" : "UNDO", now + 1500U);
@@ -2237,11 +2254,12 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             if ((key_down & ~blocked_keys) & (1U << white_keys[i])) {
                 unsigned step = step_bar * 16U + i;
                 if (step >= ei.steps) { announce("PAST THE CLIP'S END", now + 1500U); continue; }
-                if (step_pads_toggle) {
+                if (step_pads_toggle == 2 && step_sel == step) { step_move = 1; continue; }   /* tabby-v1.6: the selected step's pad: a rest */
+                if (step_pads_toggle == 1) {
                     int r = song_edit_note_toggle(step, step_pitch, step_velocity, step_length);
                     step_sel = (uint8_t)step; step_cursor = 0;
                     announce(r == SONG_FULL ? "CLIP FULL" : r == 1 ? "NOTE ON THE STEP" : r == 0 ? "NOTE OFF THE STEP" : "CANNOT ENTER", now + 1200U);
-                } else { step_sel = step_sel == step ? 255 : (uint8_t)step; step_cursor = 0; cache->middle_cache = ~0U; }
+                } else { step_sel = step_sel == step ? 255 : (uint8_t)step; step_cursor = 0; step_entered = 0; cache->middle_cache = ~0U; }
             }
         if (controls->encoders[0]) { step_pitch = (uint8_t)clamp((int)step_pitch + controls->encoders[0], 0, 127); cache->middle_cache = ~0U; }
         if (step_sel != 255) {
@@ -3070,7 +3088,7 @@ int ct_screen_steps_open(unsigned t, unsigned place)
     if (r) return r;
     select_track((int)t - (int)track);
     clip_select[t] = (uint8_t)place;
-    page = CLIP_STEPS; step_bar = 0; step_sel = 255; step_cursor = 0; step_pads_toggle = groove_pad_count(t) != 0; boot_active = 0; cache->shown_page = ~0U;
+    page = CLIP_STEPS; step_bar = 0; step_sel = 255; step_cursor = 0; step_pads_toggle = groove_pad_count(t) != 0; step_keys = step_entered = step_move = 0; boot_active = 0; cache->shown_page = ~0U;
     return 0;
 }
 /* Goal 6: a key of the keyboard was played (it sounds as always). On the STEP page it is the current note, and with a
@@ -3083,15 +3101,23 @@ void smk37_screen_key(unsigned note, unsigned velocity)
     if (velocity) ct_late_panel(3, note);
 #endif
     if (page != CLIP_STEPS || note > 127) return;
+    if (step_keys < 255) ++step_keys;
     step_pitch = (uint8_t)note; step_velocity = (uint8_t)(velocity < 1 ? 1 : velocity > 127 ? 127 : velocity);
     cache->middle_cache = ~0U;
     if (step_sel == 255) return;
     int r = song_edit_note_toggle(step_sel, note, step_velocity, step_length);
     notice = r == SONG_FULL ? "CLIP FULL" : r == 1 ? "NOTE ENTERED" : r == 0 ? "NOTE REMOVED" : "CANNOT ENTER";
     notice_until = fm1_millis() + 1200U;
+    step_entered = 1;
     if (r == 1) { const uint8_t *clip = song_edit_clip(); uint16_t idx[6]; unsigned n = clip_v3_step_notes(clip, step_sel, idx, 6);
                   for (unsigned k = 0; k < n && k < 6; ++k) { struct clip_v3_event e; clip_v3_event(clip, idx[k], &e); if (e.a == note) step_cursor = (uint8_t)k; } }
     else step_cursor = 0;
+}
+/* tabby-v1.6: a key of the keyboard was let go. PADS INPUT: with the last one of an entry the step moves on (apply_controls). */
+void smk37_screen_key_up(void)
+{
+    if (step_keys) --step_keys;
+    if (!step_keys && step_entered && step_pads_toggle == 2 && page == CLIP_STEPS) step_move = 1;
 }
 int smk37_screen_launch_color(unsigned pad, uint32_t *rgb)
 {

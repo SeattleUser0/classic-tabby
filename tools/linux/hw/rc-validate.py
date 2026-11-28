@@ -26,9 +26,10 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.29
+Version: 0.30
 
 Revision log
+    v0.30 2026-11-28  The step `stepinput` (run-stepinput.py, tabby-v1.6); 47 screen pictures.
     v0.29 2026-11-27  Eight lines: the device's own latest send is the gate (under 3.5 ms); the DIN band a limit only.
     v0.28 2026-11-25  The step `recline` (run-recline.py); the bar-line step fails on any press sent at or before the line that
                       does not land with its first note (run-barline v0.5).
@@ -90,7 +91,7 @@ BAND_LIMIT_MS = 2.5      # one line: the goal is 2 ms; above this the run fails.
 LATE_LIMIT_MS = 10.0     # the device's own latest send while a song runs: one screen band (up to 6 ms, not interruptible) and one control pass
 RATIO_LIMITS = (0.9990, 1.0010)   # the device's tempo against this computer's raw clock (0.99958 in every run since tabby-v1.2: its audio clock)
 BLOCK_MS = 2.9           # one audio block: a render peak at or over it is an underrun in the making
-SCREEN_PICTURES = 46     # the tour of screen-tour.json v0.4; fewer compared pictures fails
+SCREEN_PICTURES = 47     # the tour of screen-tour.json v0.5 (tabby-v1.6: step-input-stopped); fewer compared pictures fails
 SCREEN_NOT_TAKEN = {"save-project", "clips-stop-to-save"}   # the two pictures the tour cannot take on the device (a save in progress)
 SOAK_DIN_SINGLE_MS = {0: 20.0, 2: 26.0}   # largest single DIN error: EVENT LEAD OFF: inside the band limit (20); 1/16: the first note at SEQ PLAY
                                           # behind Start and Song Position (1.3 ms), a scene's 17 event messages (16.3) and the 7 other lines' notes (6.7)
@@ -309,6 +310,8 @@ def main():
         test("setup", "run-setup.py")
         test("record", "run-record.py")
         test("steps", "run-steps.py")
+        # v0.30 (tabby-v1.6): step input that moves on by itself (PADS INPUT on the STEP page)
+        test("stepinput", "run-stepinput.py")
         test("launch", "run-launch.py", rewrite=False)
         test("launch-again", "run-launch.py")
         # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change
@@ -430,6 +433,21 @@ def main():
             bad += not ok
             got.append("%s %s %s/%s/%s" % ("1L" if lines_n == 1 else "8L", page, "?" if rest is None else "%.2f" % rest, "%.2f" % worst["USB"] if "USB" in worst else "?", "?" if latest is None else "%.2f" % latest))
         step("timing-pages", not bad, "worst line DIN (without each line's first note at SEQ PLAY) / USB / the device's own latest send, ms: " + "; ".join(got))
+        # v0.30 (the owner's decision of 2026-11-28; docs/BUILD.md 72.1): the long control pass and the late send on ACTIONS come
+        # in one or two plays of ten, in every version: one play says little. Four more plays of the one-line song on
+        # ACTIONS, so that compare-runs can gate on the COUNT of plays (the table 1x-actions-NN). Each within the limits
+        # of the first.
+        again = []; bad = 0
+        for n in range(2, 6):
+            with awake():
+                code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", "16", "--page", "actions", "--tag", "%s-1x-actions-%d" % (rc_tag, n), "--out", str(out)], 500, log)
+            m = re.search(r"^RUNNING latest ([\d.]+) ms", o, re.M); latest = float(m.group(1)) if m else None
+            m = re.search(r"^USB: (\d+) notes on 1 line\(s\); band per line [\d.]+\.\.([\d.]+) ms", o, re.M)
+            usb_band = float(m.group(2)) if m and int(m.group(1)) == 960 else None
+            ok = code == 0 and usb_band is not None and usb_band < PAGE_LIMIT_MS and latest is not None and latest < LATE_LIMIT_MS
+            bad += not ok
+            again.append("%s/%s" % ("?" if usb_band is None else "%.2f" % usb_band, "?" if latest is None else "%.2f" % latest))
+        step("actions-plays", not bad, "four more plays of one line on ACTIONS, USB band / the device's own latest send, ms: " + "; ".join(again))
         song()
 
     # v0.7: the soak with the Wrong Room song (slot 6 on the screen, index 5; only if that slot is empty)

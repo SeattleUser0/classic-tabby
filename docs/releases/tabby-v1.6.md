@@ -1,0 +1,33 @@
+Step input on the STEP page: play the notes one after the other and the step moves on by itself. Reinstall to get it (Full backup first; storage does not move).
+
+# Classic Tabby tabby-v1.6: step input that moves on by itself
+
+- Firmware package build ID: `8c576e7ae0cfe281` (first 16 hex digits). App image 494724 bytes (measured), margin 24733 bytes
+  below the 519457-byte limit. From tabby-v1.5.1 (`9867cdab400d5af9`): +320 bytes. At least 15360 bytes stay free for
+  fixes. Free RAM 137964 bytes.
+- Installing over tabby-v04.2 to tabby-v1.5.1 keeps storage as it is. Take a Full backup first anyway.
+- **Going back to older firmware:** songs saved on tabby-v04.10 or later cannot be read by older firmware. Go back to
+  an older build only with a Full backup made before tabby-v04.10: install the older build, then restore that backup.
+  A clip is refused (its track is silent) by firmware that does not know one of its settings: TRANSPOSE before
+  tabby-v04.15, SHUFFLE and PLAY QUANTIZE before tabby-v04.17, STEP SIZE before tabby-v04.19, DIRECTION before
+  tabby-v04.20. A song with EVENT LEAD set plays on older firmware, without the lead.
+- Released through the candidate flow, every stage behind the Orange Cat soak guard: a candidate tested in full with
+  promotion off, its tables compared with every run of the tabby-v1.5.1 build, then promoted. Candidate 1 was a short run that made
+  the device's picture of the new screen for the manual; candidate 2 is the same firmware code, tested in full.
+
+## What changed
+
+- **Step input (STEP page).** SCALE now goes round three ways for the pads: PADS SELECT, PADS TOGGLE and the new
+  PADS INPUT. In PADS INPUT select the step where you want to begin and play: each key is entered on the step, and
+  when you let the key go the next step is selected by itself. Several keys held together are a chord and move on
+  once. The selected step's pad is a rest. While KNOB BANK is held the step stays, for several notes played one
+  after the other on one step. After the clip's last step the input goes on at step 1 (BACK TO STEP 1). It works
+  while the song plays.
+- Nothing else in the firmware. The guide and the manual have the new step, with a picture from the device.
+- **The release run:** the new step `stepinput`; four more plays of one line on ACTIONS, so that the rows that are
+  the largest of a rare event (the longest control pass, the latest send) are judged by how many plays show them,
+  not by one largest value; eight lines are judged by the device's own figure.
+
+## Validation
+
+VALIDATION

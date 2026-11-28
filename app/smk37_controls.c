@@ -271,7 +271,7 @@ void smk37_control_event(unsigned kind,unsigned id,int value)
 {
     input_note(kind, id, value);
     if(kind==SMK37_KEY && id<37) {
-        if(!value)release(&held_notes[id]);
+        if(!value) {release(&held_notes[id]);smk37_screen_key_up();}   /* tabby-v1.6: step input moves on with the last key */
         else {
             unsigned track=smk37_performance_track(0);
             /* Task 03 a: the sampler slot keys are gone; every track plays pitches. */

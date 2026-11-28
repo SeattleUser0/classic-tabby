@@ -1550,3 +1550,28 @@ So without the owner's word the reclaim is **about 0.4 to 1.8 KB, not 4.8 to 6.2
 that only takes out is still worth making for this, or the margin is better won from items 5 and 6 (the stock
 sequencer's editing pages, the factory FM patches), is the owner's decision.
 
+### 55.7 The owner's word on the engines, and what it wins (2026-11-28): nothing; the reclaim is skipped
+
+The owner: the internal sound engines other than FM6 may go, with FM6 playable, the SDK binary not modified and
+everything a player sees working; "if the most it can win is under 2 KB, skip it".
+
+- **The engines: 0 bytes.** Their code (303 bass 4780, PSG 4458, Pluck 1918, sample drums 1634: 12790 bytes) is inside
+  sdk/lib/libfm1_engine.a, one object that is linked whole and that calls them through its own tables. Taking them
+  out means another SDK binary, also if it were only cut at build time. The app's own code for them is a handful of
+  lines (the six names of the SOURCE page, the conversion of sample presets to the 808): some tens of bytes, and
+  taking those away would only hide engines whose code stays in the flash.
+- **Item 5 of 55.3 is void as well.** The stock sequencer's editing pages (STEP DETAILS, LOCKS, STEP EDIT, RHYTHM,
+  REC) were taken out in Task 12 A2; page STEPS is SYNC / MIDI today. `edit_page_draw` (8748 bytes) draws ACTIONS,
+  SOURCE, the DX7 quick edit, ARP, SCENES, CLIPS, STEP and CLIP SETTING: pages that are in use.
+- **What is left, exactly:**
+
+  | What | Saves | A player sees |
+  | --- | ---: | --- |
+  | duplicate and dead texts of screen.c | 400 to 800 bytes (not measured apart) | nothing |
+  | `pad_velocity` as a curve of 64 points | about 1000 bytes | nothing if it is exact; it is read by the pad scan in interrupt context, in RAM |
+  | **the factory FM voices: 128 voices take 9399 bytes** (already packed: byte pairs, 73 bytes a voice) | about 4.4 KB for 64 voices, 6.6 KB for 32 (in proportion to the table; not built) | **yes: PATCH would offer fewer factory voices.** Projects keep the voices they use (a project carries its own patches) |
+
+  Without the factory voices the most is under 2 KB: by the owner's rule it is skipped. The factory voices are the
+  one item that needs a further word: which voices stay.
+
+The margin after tabby-v1.6 (step input, +320 bytes): 24733 bytes, 9373 above the reserve.

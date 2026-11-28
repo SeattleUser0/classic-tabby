@@ -90,7 +90,7 @@ a set that plays on:
 | --- | --- | --- | --- |
 | Unsaved clips | any number | one: a second take, edit or new clip was refused until the song was stopped and saved | **tabby-v1.3: eight**; saved together at the stop |
 | Hearing an edit | at once | from the clip's next loop (a launched clip), or the next scene | **tabby-v1.4: at once** for a launched clip when the edit is to its events (a setting, and a take, from the next loop) |
-| Step input that moves on by itself (RM p. 28, step recording) | yes | no: one pad per step | open |
+| Step input that moves on by itself (RM p. 28, step recording) | yes | yes (tabby-v1.6): PADS INPUT on the STEP page; the selected step's pad is a rest | done |
 | Sub steps / flam | yes | no | not planned yet |
 | Edit all events of a step together (item 10) | yes | no | the user: not for now |
 

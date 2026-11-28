@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 113 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 114 scripts.
 
 ## Makefile targets
 
@@ -124,7 +124,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/build-web.py` | tools/linux/build-web.py:68 |  |
 | `tools/linux/build.py` | tools/linux/build.py:125 |  |
 | `tools/linux/builds-index.py` | tools/linux/builds-index.py:56 |  |
-| `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:61 |  |
+| `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:63 |  |
 | `tools/linux/crosscheck-compare.sh` | tools/linux/crosscheck-compare.sh:19 |  |
 | `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 |  |
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
@@ -134,7 +134,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:30 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:77 | 113 |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:78 | 114 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
@@ -158,6 +158,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:55 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:40 | 74, 75 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:24 | 55 |
+| `tools/linux/hw/run-stepinput.py` | tools/linux/hw/run-stepinput.py:33 |  |
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |
 | `tools/linux/hw/run-stop.py` | tools/linux/hw/run-stop.py:37 |  |
 | `tools/linux/hw/run-takeedit.py` | tools/linux/hw/run-takeedit.py:31 |  |
