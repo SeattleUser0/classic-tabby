@@ -1575,3 +1575,9 @@ everything a player sees working; "if the most it can win is under 2 KB, skip it
   one item that needs a further word: which voices stay.
 
 The margin after tabby-v1.6 (step input, +320 bytes): 24733 bytes, 9373 above the reserve.
+
+**The owner's decision on the factory voices (2026-11-28):** "Keep all 128 factory FM voices for now. If a later
+feature would take the margin under the reserve, cut to 64 then, and tell me in the report first." So: nothing is
+taken out now; a release whose image would leave less than 15360 bytes is not built further until the report has
+said so and the voices are cut to 64.
+
