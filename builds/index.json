@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-29T15:06:40Z",
+  "updated": "2026-11-29T18:30:46Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1010,7 +1010,7 @@
       "page": "builds/tabby-v1.6-rc1/",
       "published": "2026-11-28",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc1.zip",
-      "note": "Not promoted: a short run that made the device's screen pictures for the manual. The same firmware code as tabby-v1.6."
+      "note": "Not promoted: a short run that made the device's screen pictures for the manual. An earlier build than tabby-v1.6 (the same step input)."
     },
     {
       "tag": "tabby-v1.6-rc2",
@@ -1020,7 +1020,7 @@
       "page": "builds/tabby-v1.6-rc2/",
       "published": "2026-11-28",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc2.zip",
-      "note": "Not promoted: one check of its test run judged a press by the test's own time stamp (a slow reply). The same firmware as tabby-v1.6."
+      "note": "Not promoted: one check of its test run judged a press by the test's own time stamp (a slow reply). An earlier build than tabby-v1.6 (the same step input)."
     },
     {
       "tag": "tabby-v1.6-rc3",
@@ -1030,7 +1030,7 @@
       "page": "builds/tabby-v1.6-rc3/",
       "published": "2026-11-29",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc3.zip",
-      "note": "Not promoted: every test passed; held back to trace one counter of the device (the longest gap between audio interrupts since power-on) from a fresh start. The same firmware as tabby-v1.6."
+      "note": "Not promoted: every test passed; held back to trace one counter of the device (the longest gap between audio interrupts since power-on) from a fresh start. An earlier build than tabby-v1.6 (the same step input)."
     },
     {
       "tag": "tabby-v1.6-rc4",
@@ -1040,6 +1040,16 @@
       "page": "builds/tabby-v1.6-rc4/",
       "published": "2026-11-29",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc4.zip",
+      "note": "Not promoted: every test passed; it traced one counter of the device step by step. An earlier build than tabby-v1.6 (without the firmware's own record of that counter)."
+    },
+    {
+      "tag": "tabby-v1.6-rc5",
+      "build": "ed2ede9aa129f31794e2c86597a39178c08dc8b5f95aa09319923ab646592f8c",
+      "loader": "ota-SMK37ed2ede9aa129f317",
+      "version": "tabby-v1.6",
+      "page": "builds/tabby-v1.6-rc5/",
+      "published": "2026-11-29",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc5.zip",
       "note": "Release candidate of tabby-v1.6: not a release. Use the main page unless you were asked to test this build."
     }
   ]
