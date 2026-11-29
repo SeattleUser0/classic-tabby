@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-29T18:30:46Z",
+  "updated": "2026-11-29T21:13:23Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1050,6 +1050,16 @@
       "page": "builds/tabby-v1.6-rc5/",
       "published": "2026-11-29",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc5.zip",
+      "note": "Not promoted: its new diagnostic record could not be read (a limit in the command). Every other test passed. An earlier build than tabby-v1.6."
+    },
+    {
+      "tag": "tabby-v1.6-rc6",
+      "build": "2dcf6d9bab4725fa79f770229157f1e51051f0ce1efa23c891b57ebc14194179",
+      "loader": "ota-SMK372dcf6d9bab4725fa",
+      "version": "tabby-v1.6",
+      "page": "builds/tabby-v1.6-rc6/",
+      "published": "2026-11-29",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc6.zip",
       "note": "Release candidate of tabby-v1.6: not a release. Use the main page unless you were asked to test this build."
     }
   ]

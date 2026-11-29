@@ -1,0 +1,55 @@
+{
+  "build": "2dcf6d9bab4725fa79f770229157f1e51051f0ce1efa23c891b57ebc14194179",
+  "release": "V01",
+  "version": "tabby-v1.6",
+  "entryBytes": 392087,
+  "initialBytes": 1465315,
+  "standaloneBytes": 3250035,
+  "assets": [
+    {
+      "name": "assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin",
+      "bytes": 705252,
+      "sha256": "2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0"
+    },
+    {
+      "name": "assets/smk37/62f03adf73d6f8dc4c8e42678ee051c9df22a2f4b1c627e715a0123db783a320.bin",
+      "bytes": 537140,
+      "sha256": "62f03adf73d6f8dc4c8e42678ee051c9df22a2f4b1c627e715a0123db783a320"
+    },
+    {
+      "name": "assets/smk37/0c817bc41d29aa863d2d45e9bb7a6672277a9ac4e47d38d95412ef1fb8b88adc.wasm",
+      "bytes": 387754,
+      "sha256": "0c817bc41d29aa863d2d45e9bb7a6672277a9ac4e47d38d95412ef1fb8b88adc"
+    },
+    {
+      "name": "assets/smk37/c0f7f3902c531b81d72ef874b074373417152815df5430da6dc45ec3b914d2a1.js",
+      "bytes": 613055,
+      "sha256": "c0f7f3902c531b81d72ef874b074373417152815df5430da6dc45ec3b914d2a1"
+    },
+    {
+      "name": "assets/smk37/4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b.js",
+      "bytes": 71912,
+      "sha256": "4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b"
+    },
+    {
+      "name": "assets/smk37/1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232.js",
+      "bytes": 507,
+      "sha256": "1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232"
+    },
+    {
+      "name": "index.html",
+      "bytes": 392306,
+      "sha256": "6b89c48727dbde2be66ebda569986e7eeb4fb0e9bccff6b4aced71d36af0c010"
+    },
+    {
+      "name": "smk37-workbench.html",
+      "bytes": 392306,
+      "sha256": "6b89c48727dbde2be66ebda569986e7eeb4fb0e9bccff6b4aced71d36af0c010"
+    },
+    {
+      "name": "SMK37-Open-Source.html",
+      "bytes": 3250035,
+      "sha256": "90c8061ca8ab9fbbb213d6c0c0ce5adfd0340a1e6fbd385f61284cdb81e5de6d"
+    }
+  ]
+}
