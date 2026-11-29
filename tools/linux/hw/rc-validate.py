@@ -26,9 +26,10 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.30
+Version: 0.31
 
 Revision log
+    v0.31 2026-11-29  The step `irq-peak`: the SDK's interrupt-gap counter after every step; whether the run began with an install.
     v0.30 2026-11-28  The step `stepinput` (run-stepinput.py, tabby-v1.6); 47 screen pictures.
     v0.29 2026-11-27  Eight lines: the device's own latest send is the gate (under 3.5 ms); the DIN band a limit only.
     v0.28 2026-11-25  The step `recline` (run-recline.py); the bar-line step fails on any press sent at or before the line that
@@ -198,6 +199,7 @@ def main():
     # v0.2: the same firmware build can already be on the device (an earlier candidate of this release whose failure was
     # a tool error): the page then says so and writes nothing. That counts; the identity step below proves the build.
     already = code == 0 and j.get("installed") is False and re.search(r"already installed", j.get("status") or "")
+    results["installed_now"] = bool(code == 0 and j.get("installed") is True)   # v0.31: the device restarted at the start of this run
     if not step("install", (code == 0 and j.get("installed") is True) or already, (j.get("status") or j.get("error") or o[-200:]) + (" in %.0f s" % j["seconds"] if j.get("seconds") else "") + (" (this build is on the device already: nothing written)" if already else "")):
         return stop("the install did not complete (one attempt per build)")
     time.sleep(6)
@@ -249,7 +251,8 @@ def main():
         # v0.20: the device's own lateness counters as each test left them (panel-state.py v0.3), kept per step
         if now.get("own_latest_ms") is not None:
             own_by_step.append({"after": after or "(before the tests)", "latest_ms": now["own_latest_ms"], "at_4ms_or_more": now.get("own_4ms_or_more"), "sent": now.get("own_sent"),
-                                "worst": now.get("worst"), "worst_boot": now.get("worst_boot")})
+                                "worst": now.get("worst"), "worst_boot": now.get("worst_boot"),
+                                "irq_peak_ms": now.get("irq_peak_ms"), "underruns": now.get("underruns"), "dma_overruns": now.get("dma_overruns")})
         if not base:
             base.update(now); return True
         # v0.17: every test starts from the state the first one found: the song stopped, the overview, the same track. What
@@ -569,6 +572,19 @@ def main():
              + ("; 'stopped' grew after: " + ", ".join(grew[-6:]) if grew else ""))
     else:
         step("lateness", False, "the firmware gave no worst-lateness record")
+    # v0.31 (tabby-v1.6-rc3; docs/BUILD.md 73.3): the longest gap between two audio interrupts since power-on, after each
+    # step. It is the SDK's counter and only ever rises until the next power-on, so two runs can be compared only when
+    # both began with an install (a restart), and what counts is after which step it rose. To SEE: no audio underrun
+    # and no DMA overrun came with it. The size itself has no limit yet (15 to 19 ms in every run on record; 22.61 once).
+    irq = [(o["after"], o["irq_peak_ms"]) for o in own_by_step if o.get("irq_peak_ms") is not None]
+    if irq:
+        rose = [(a_, v) for (a_, v), (_, was) in zip(irq[1:], irq) if v > was + 0.005]
+        faults = [o for o in own_by_step if o.get("underruns") is not None]
+        clean = not faults or (faults[-1]["underruns"] == faults[0]["underruns"] and faults[-1]["dma_overruns"] == faults[0]["dma_overruns"])
+        results["irq_peak"] = {"fresh_start": bool(results.get("installed_now")), "first_ms": irq[0][1], "last_ms": irq[-1][1], "rose_after": rose}
+        step("irq-peak", clean, "the longest gap between two audio interrupts since power-on: %.2f ms before the tests, %.2f ms after them (%s); it rose after: %s; underruns and DMA overruns during the run: %s" % (
+            irq[0][1], irq[-1][1], "the run began with an install: a fresh count" if results.get("installed_now") else "no install in this run: the count is inherited from before it",
+            ", ".join("%s %.2f" % x for x in rose) or "no step", "none" if clean else "SOME"))
     failed = [s["step"] for s in results["steps"] if not s["pass"]]
     results["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     results["unanswered_commands"] = unanswered    # v0.15

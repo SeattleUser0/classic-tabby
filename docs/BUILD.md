@@ -7735,3 +7735,31 @@ already begun after it, "inside" only when even the reply was inside, the edge o
 same. No firmware change. Run again on the device (252 presses): PASS; the commands took 1.38 ms in the middle,
 12.17 at most, more than 5 ms in 52 of 252 (the device answers late while it draws a page), so the two ends do
 differ and both are needed.
+
+### 73.3 tabby-v1.6-rc3: every step passed; held back on a since-power-on counter, which is then traced (2026-11-29)
+
+Commit 4918022, build `8c576e7ae0cfe281`, 01:30 to 04:46, promotion off. Every step passed (stepinput 12 of 12, the
+bar line with v0.6, the soaks, 47 pictures). compare-runs v0.6: 13 rows worse than tabby-v1.5.1-rc2, all one
+figure: `health/irq_peak_ms` 22.61 ms against 15.19 in every one-line table.
+
+What that figure is: the SDK's own counter, the longest gap between two audio interrupts SINCE POWER-ON. It only
+rises. tabby-v1.5.1-rc2 began with an install (a restart): 15.19 at its timing plays, 18.62 by its soaks.
+tabby-v1.6-rc3 began without one (the build was on the device since rc1's install at 13:05 the day before): its
+22.61 was there before its first timing play and is the history of rc1, rc2, a bar-line probe and rc3's first
+steps. In the tables: rc1 15.69 then 18.57; rc2 18.57 to 18.59; rc3 22.61 in every play; read again after rc3:
+22.89. Underruns 0, DMA overruns 0 throughout. The runs on record before: 18.63 (tabby-v1.4-rc5), 18.67 to 18.78
+(tabby-v1.5-rc3), 18.62 (tabby-v1.5.1-rc2): never over 18.8.
+
+So two things, kept apart:
+
+1. The row was laid wrongly: a since-power-on counter compared play against play between runs with different
+   histories. compare-runs v0.7 takes it out of the tables and compares the run's own record (rc-validate v0.31,
+   the step `irq-peak`: the counter after every step, and whether the run began with an install), only between
+   runs that both began with an install; an older run's figure is read from its tables.
+2. The device did show 22.6 and 22.9 ms where no boot on record went over 18.8. When it rose, and whether
+   tabby-v1.6 has anything to do with it, is NOT KNOWN: nothing recorded the counter between rc2's soak and rc3's
+   timing plays. HELD BACK for that. Candidate 4 begins with a restart (tabby-v1.5.1 installed first, then the
+   candidate) and records the counter after every step.
+
+Against a baseline that began with a restart (18.62) a final 22.9 would be 23 % above: inside the 25 % of the
+comparison. The decision is taken on candidate 4's trace, not on that margin.

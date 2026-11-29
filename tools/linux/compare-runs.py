@@ -47,9 +47,11 @@ Usage
        as CARRIED even when it matches the last release: a regression the last release brought in would otherwise be
        carried forward unseen. CARRIED rows do not change the exit code.
 
-Version: 0.6
+Version: 0.7
 
 Revision log
+    v0.7  2026-11-29  irq_peak_ms is a since-power-on counter: not a row of the tables; compared from the run's own record
+                      between runs that both began with an install.
     v0.6  2026-11-28  The bar line's zones by both ends of a press's command, as run-barline v0.6.
     v0.5  2026-11-28  Rare-event rows (a key ending in max_ms) are gated on the count of plays over a threshold, not on one
                       largest value (the owner's decision); with fewer than 4 plays they are printed and not gated.
@@ -76,6 +78,7 @@ IGNORED = {
     "usb_pauses_ms": "as din_pauses_ms", "din_bytes_missing": "the clock bytes inside that pause: as din_pauses_ms", "longest_pause_ms": "as din_pauses_ms", "bytes_missing": "as din_pauses_ms",
     "save_taken_ms": "how long the save takes: as din_pauses_ms",
     "eight lines, DIN as this computer times it": "two states that follow this computer (kept awake: one late time stamp in some plays), not the device; a limit in the step timing-pages; the device's own figure is compared instead",
+    "irq_peak_ms": "the longest gap between audio interrupts SINCE POWER-ON: it only rises until the next restart, so a play's figure is the history of everything before it (tabby-v1.6-rc3: 22.61 ms in every table, inherited from before the run); compared in part 4 from the run's own record, and only between runs that both began with an install",
     "at_min": "when in the run a segment was taken", "at_ms": "when since power-on the worst send was (a time stamp)",
     "clock_parted_ms": "this computer's clock steering", "clock_bend_ms": "this computer's clock steering", "t_ms": "a time stamp", "tolerance_ms": "a limit, not a result", "deadline_ms": "a constant",
     "band_limit_ms": "a limit", "band_limit_many_ms": "a limit", "period_ms": "the clock's period: the tempo (judged by the clock ratio in the step timing)",
@@ -386,6 +389,30 @@ def run(a):
     say("%s the device's own latest send while a song ran, the largest after any step: %.2f ms, before %.2f" % ("WORSE" if time_worse(nl, ol) else "ok   ", nl, ol))
     if time_worse(nl, ol):
         worse.append("the device's own latest send while a song ran: %.2f ms, before %.2f" % (nl, ol))
+    def irq_record(res, prefix):
+        """A run's interrupt-gap record; for a run older than rc-validate v0.31 it is read from its tables: the largest
+        health_after figure of its plays, and whether its install step wrote the firmware (a restart)."""
+        if res.get("irq_peak"):
+            return res["irq_peak"]
+        vals = []
+        for f in glob.glob(prefix + "-*-summary.json"):
+            try:
+                vals.append(json.load(open(f, encoding="utf-8"))["health_after"]["irq_peak_ms"])
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        inst = next((s_["summary"] for s_ in res.get("steps", []) if s_["step"] == "install"), "")
+        return {"fresh_start": "already" not in inst and bool(inst), "last_ms": round(max(vals), 2), "rose_after": []} if vals else None
+    oi, ni = irq_record(old, a.old), new.get("irq_peak")
+    if ni:
+        if oi and oi.get("fresh_start") and ni.get("fresh_start"):
+            bad = time_worse(ni["last_ms"], max([oi["last_ms"]] + [(irq_record(x, p_) or {}).get("last_ms", 0) for x, p_ in zip(extra_results, olds[1:]) if (irq_record(x, p_) or {}).get("fresh_start")]))
+            say("%s the longest gap between audio interrupts since the install at the run's start: %.2f ms, before %.2f; it rose after: %s" % ("WORSE" if bad else "ok   ", ni["last_ms"], oi["last_ms"], ", ".join("%s %.2f" % tuple(x) for x in ni["rose_after"]) or "no step"))
+            if bad:
+                worse.append("the longest gap between audio interrupts: %.2f ms, before %.2f" % (ni["last_ms"], oi["last_ms"]))
+        else:
+            say("info  the longest gap between audio interrupts since power-on: %.2f ms at the end (%s); not compared: %s. It rose after: %s" % (
+                ni["last_ms"], "fresh count" if ni.get("fresh_start") else "inherited count", "the old run has no such record" if not oi else "one of the two runs did not begin with an install",
+                ", ".join("%s %.2f" % tuple(x) for x in ni["rose_after"]) or "no step"))
     os_, ns_ = (old.get("timing_song_scenes") or [{}])[-1].get("scenes"), (new.get("timing_song_scenes") or [{}])[-1].get("scenes")
     say("%s the timing songs' scenes at the end: %s, before %s" % ("WORSE" if os_ != ns_ else "ok   ", ns_, os_))
     if os_ != ns_:

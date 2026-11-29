@@ -14,7 +14,8 @@ Step input on the STEP page: play the notes one after the other and the step mov
 - Released through the candidate flow, every stage behind the Orange Cat soak guard: a candidate tested in full with
   promotion off, its tables compared with every run of the tabby-v1.5.1 build, then promoted. Candidate 1 was a short run that made
   the device's picture of the new screen for the manual. Candidate 2, the full run, failed one bar-line check on the
-  test's own time stamp (docs/BUILD.md 73.2); candidate 3 is the same firmware, tested in full again.
+  test's own time stamp (docs/BUILD.md 73.2); candidate 3, the same firmware, passed every step and was held back to trace one counter of the device from a
+  fresh start (73.3); candidate 4 is that run.
 
 ## What changed
 
