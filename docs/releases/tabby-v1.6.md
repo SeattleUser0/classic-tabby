@@ -2,7 +2,7 @@ Step input on the STEP page: play the notes one after the other and the step mov
 
 # Classic Tabby tabby-v1.6: step input that moves on by itself
 
-- Firmware package build ID: `2dcf6d9bab4725fa` (first 16 hex digits). App image 495300 bytes (measured), margin 24157 bytes
+- Firmware package build ID: `c8b6fa3e9bffecfc` (first 16 hex digits). App image 495300 bytes (measured), margin 24157 bytes
   below the 519457-byte limit. From tabby-v1.5.1 (`9867cdab400d5af9`): +896 bytes (step input 320, the audio-interrupt
   gap record 576). At least 15360 bytes stay free for
   fixes. Free RAM 137388 bytes.

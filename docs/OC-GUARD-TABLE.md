@@ -162,7 +162,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |
 | `tools/linux/hw/run-stop.py` | tools/linux/hw/run-stop.py:37 |  |
 | `tools/linux/hw/run-takeedit.py` | tools/linux/hw/run-takeedit.py:31 |  |
-| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 919 |
+| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 927 |
 | `tools/linux/hw/usb-readback.py` | tools/linux/hw/usb-readback.py:61 |  |
 | `tools/linux/hw/workbench.mjs` | tools/linux/hw/workbench.mjs:51 | 69 |
 | `tools/linux/install-host-packages.sh` | tools/linux/install-host-packages.sh:30 |  |

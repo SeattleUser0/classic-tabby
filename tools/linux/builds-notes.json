@@ -1,6 +1,14 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.6-rc7": {
+      "text": "Not promoted: a build for measuring (why an audio block's clock is sometimes skipped when NOTE REPEAT is pressed while a song plays). An earlier build than tabby-v1.6.",
+      "link": "tabby-v1.6"
+    },
+    "tabby-v1.6-rc6": {
+      "text": "Not promoted: its new record showed a clock hook skipped while a song plays when NOTE REPEAT is pressed (older builds do the same; they could not show it). An earlier build than tabby-v1.6.",
+      "link": "tabby-v1.6"
+    },
     "tabby-v1.6-rc5": {
       "text": "Not promoted: its new diagnostic record could not be read (a limit in the command). Every other test passed. An earlier build than tabby-v1.6.",
       "link": "tabby-v1.6"

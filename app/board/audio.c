@@ -15,6 +15,12 @@ static uint8_t initialized, previous_valid;
 static volatile unsigned mute_depth;
 #ifdef CT_A2
 extern volatile uint32_t ct_fg_irq_ticks;   /* app/midi_router.c */
+/* tabby-v1.6: why an audio interrupt did not render: 0 not a receive interrupt, 1 audio suspended, 2 the first after a
+ * resume, 3 came too early, 4 came too late, 5 the engine did not render; 6 suspends asked for (app/midi_router.c) */
+extern volatile uint32_t ct_audio_skips[7];
+#define SKIP(n) (++ct_audio_skips[n])
+#else
+#define SKIP(n) ((void)0)
 #endif
 
 static inline __attribute__((always_inline)) uint32_t elapsed(uint32_t start, uint32_t end)
@@ -37,17 +43,18 @@ FM1_AUDIO_CODE __attribute__((interrupt(""))) void fm1_audio_irq(void)
     ct_fg_irq_ticks = *(volatile uint32_t *)0x10804U;   /* Task 17: TIMER4 (24 MHz) at the block's interrupt, for the MIDI due times */
 #endif
     fm1_audio_ack(pending);
-    if (!rx || mute_depth) return;
-    if (!previous_valid) { previous_tick = start; previous_valid = 1; return; }
+    if (!rx) { SKIP(0); return; }
+    if (mute_depth) { SKIP(1); return; }
+    if (!previous_valid) { previous_tick = start; previous_valid = 1; SKIP(2); return; }
     interval = elapsed(previous_tick, start);
-    if (interval < 80000U) { ++statistics.short_intervals; return; }
+    if (interval < 80000U) { ++statistics.short_intervals; SKIP(3); return; }
     previous_tick = start;
-    if (interval < block_ticks - (block_ticks >> 3)) { ++statistics.short_intervals; return; }
-    if (interval > block_ticks + (block_ticks >> 3)) { ++statistics.overruns; return; }
+    if (interval < block_ticks - (block_ticks >> 3)) { ++statistics.short_intervals; SKIP(3); return; }
+    if (interval > block_ticks + (block_ticks >> 3)) { ++statistics.overruns; SKIP(4); return; }
     half = fm1_audio_free_half();
     /* The library renders the instrument; APP mixes external audio. */
     if (fm1_engine_render(rendered, FM1_BLOCK_FRAMES) != 0) {
-        ++statistics.overruns;
+        ++statistics.overruns; SKIP(5);
         return;
     }
     fm1_output_mix(rendered);
@@ -71,6 +78,7 @@ FM1_AUDIO_CODE __attribute__((interrupt(""))) void fm1_audio_irq(void)
 void fm1_audio_suspend(void)
 {
     uint32_t flags = fm1_device_irq_save();
+    SKIP(6);
     if (mute_depth++ == 0) {
         for (unsigned half = 0; half < 2; ++half)
             for (unsigned i = 0; i < FM1_BLOCK_WORDS; ++i) transmit[half][i] = 0;

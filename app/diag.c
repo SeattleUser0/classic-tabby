@@ -164,6 +164,7 @@ int ct_diag_read(unsigned request, uint8_t out[CT_DIAG_REPLY_BYTES])
         return ct_a2_read(out);
     }
     if (request == 10) return ct_fg_read(out);   /* Task 17: the F + G page */
+    if (request >= 16 && request <= 18) return ct_skips_read(request - 16, out);   /* tabby-v1.6: why audio interrupts did not render; the catch-up switch */
     if (request >= 12 && request <= 15) return ct_late_read(request - 12, out);   /* tabby-v1.3: the worst lateness (12, 13); tabby-v1.6: the longest audio-interrupt gap (14 since the reset, 15 since power-on) */
 #endif
     if (request == 1) {

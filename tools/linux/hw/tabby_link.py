@@ -25,7 +25,7 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.32
+Version: 0.33
 
 Revision log
     v0.25 2026-11-19  now_ns() is THE clock of the device tools: every tool takes its marks ("notes since now") from it and not
@@ -774,6 +774,14 @@ class Link:
                          "last_panel": [{0: "none", 1: "button", 2: "pad", 3: "key", 4: "knob"}.get(kind, str(kind)), ident], "panel_ms_before": age(panel_ms),
                          "flash_ms_before": age(flash_ms), "transport_change_ms_before": age(transport_ms), "event": "%02X" % status, "lane": lane, "pass_gap_ms": round(gap / 10.0, 1)}
         return out
+
+    def audio_skips(self, catch_up=None):
+        """v0.33 (tabby-v1.6): command 25 request 16 (17 / 18: the catch-up off / on first): why audio interrupts did not
+        render since power-on, how many missed clock hooks were caught up, and whether the catch-up is on."""
+        p = self.query(25, bytes([16 if catch_up is None else 18 if catch_up else 17]), attempts=1)
+        v = struct.unpack("<9I", p[:36])
+        return {"not_receive": v[0], "suspended": v[1], "first_after_resume": v[2], "too_early": v[3], "too_late": v[4], "render_failed": v[5],
+                "suspends": v[6], "caught_up": v[7], "catch_up": bool(v[8])}
 
     @staticmethod
     def worst_text(w):

@@ -7799,3 +7799,52 @@ command 25 were answered with code 71. app/transfer.c lets a request through up 
 still 13; I had added the requests in app/diag.c only and had no host test that asks them. Raised to 15. The SDK's
 counter in this run: 3.26 ms before the tests, program 5.84, scenechain 6.73, repeat 13.81, stepinput 15.48,
 soak-song 22.89: the 22.9 ms again in the step with the owner's song, with ten minutes of play in place of thirty.
+
+### 73.6 tabby-v1.6-rc6: the split record read; a gap while a song runs, found: NOTE REPEAT (2026-11-29)
+
+Commit ec8c0b3, build `2dcf6d9bab4725fa`, 13:05 to 14:49, a short run with ten minutes of the owner's song.
+`audio-gap` FAILED, as it must by the owner's rule (a gap while playing: hold, and find it first).
+
+**First: what I had called "the SDK's counter, the longest gap between two audio interrupts" is neither.** Read in
+app/board/audio.c only now: `irq_peak_ms` is OUR board code's `statistics.peak_ticks`: the longest time measured
+from the entry of the audio interrupt to its end (render, mix, commit), since power-on. 22.9 ms in a handler that
+runs every 2.9 ms without one overrun counted is not a duration that can have happened; what it is (a timer read
+across a change of the timer?) is NOT KNOWN. I had named it from its name. 73.3 to 73.5 use the wrong description.
+
+**What the firmware's own record measures:** the time from one call of the block's clock hook
+(`groove_midi_clock`, owner 0: the song's tick, the MIDI clock) to the next, with the timer stamp taken at the
+interrupt's entry. Per step of rc6:
+
+- RUNNING: 2.95 to 3.04 ms in every step (one block of 2.90), but 5.82 ms after the step `repeat`: two blocks.
+- STOPPED: 69.6, 119.0 (most steps), 121.9, 182.8, 185.7, 246.6 ms: whole numbers of blocks (24, 41, 42, 63, 64, 85),
+  each with a flash operation. This is the save: the audio is SUSPENDED around flash work (`fm1_audio_suspend`: the
+  output buffers zeroed, the interrupt returns at once), so the hook is not called: the "clock pause at a save" of
+  71.4 (88 to 140 ms) seen from inside. It is on purpose and it is silence, not a crackle; a sound still ringing
+  when a save begins is cut for 0.12 to 0.25 s. In the step with the owner's song: 23.2 ms (8 blocks), a flash
+  operation with it and no suspend of 0.1 s: one erase, of the song's writing or deleting.
+
+**The gap while running, found** (probes on the device, rc6's firmware, the test song playing; the record reset
+before each single action):
+
+| Action while the song plays | Presses | With a hook gap of two blocks (5.79 to 5.81 ms) |
+| --- | ---: | ---: |
+| nothing | 50 | 0 |
+| NOTE REPEAT down | 50 | 11 |
+| NOTE REPEAT up | 50 | 4 |
+| KNOB BANK down, up | 100 | 0 |
+| pad 9 down / up, a pad, a key of the keyboard, the page key | 3 each | 0 |
+
+NOTE REPEAT calls `groove_arp_set` of the engine for the key track and the pad track (app/smk37_controls.c,
+tabby-v04.22); in about one press of five the engine then does not call the block's clock hook once.
+**What it costs:** 80 presses and releases of NOTE REPEAT while the song played, 15 of them with the gap: the
+song's bar lines afterwards lay 50 ms late against the grid of the bars before (KNOB BANK, 80 presses, no gap: 4
+ms, the error of the method): 46 ms for 15 gaps, one block each. The song's tick and the MIDI clock's phase both
+advance once per hook call, so both stand still for that block: the whole transport is 2.9 ms later from then on.
+Not new in tabby-v1.6 by the code (NOTE REPEAT is of tabby-v04.22; nothing there changed); older builds had no
+record that could show it. Whether the block's SOUND is also missing is not known yet.
+
+Next build (this commit; a build for measuring, not for release): counters in the audio interrupt for every reason
+it does not render (not a receive interrupt, suspended, the first after a resume, too early, too late, the engine
+did not render) and the suspends asked for; and a catch-up, OFF unless switched on by command 25 request 18: a hook
+that finds one to three hooks were missed while a song runs calls the block's work that many times more, so that
+the song and the clock go on in time. +256 bytes: image 495556, margin 23901.

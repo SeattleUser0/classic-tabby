@@ -310,6 +310,11 @@ static struct {
  * and call ct_fg_tick() themselves; the web simulator is built without CT_A2. */
 enum { FG_PERIOD = 12000, FG_LEAD = FG_PERIOD / 2, FG_BLOCK = 69632, FG_FAR = 4 * FG_BLOCK };
 volatile uint32_t ct_fg_irq_ticks;    /* TIMER4 at the entry of the audio interrupt (app/board/audio.c) */
+volatile uint32_t ct_audio_skips[7];  /* tabby-v1.6: why an audio interrupt did not render (app/board/audio.c) */
+/* tabby-v1.6: a block whose clock hook the engine did not call while a song ran (measured: NOTE REPEAT pressed, in one
+ * press of five: the song and its MIDI clock then stood still for that block, 2.9 ms later from then on). fg_missed:
+ * how many hooks were missed before this one; with ct_catch_up on they are run now. Counted in ct_caught_up. */
+static uint8_t fg_missed, ct_catch_up, fg_running_now; static uint32_t ct_caught_up;   /* fg_running_now: left by every control pass */
 static volatile uint8_t fg_run;       /* the timer was started */
 static uint8_t fg_live;               /* this block: the timer ticks, events get the look-ahead */
 static uint32_t fg_base, fg_len = FG_BLOCK, fg_block_at, fg_ticks_seen;
@@ -331,7 +336,11 @@ static FM1_AUDIO_CODE void fg_block(void)
     uint32_t t = ct_fg_irq_ticks;
 #endif
     uint32_t interval = t - fg_block_at;
-    if (gap_armed) gap_note(interval);
+    fg_missed = 0;
+    if (gap_armed) {
+        gap_note(interval);
+        if (fg_running_now && interval > fg_len + fg_len / 2 && interval < 4U * fg_len) fg_missed = (uint8_t)((interval + fg_len / 2) / fg_len - 1U);
+    }
     gap_armed = fg_run && a2_on;
     if (interval > FG_BLOCK - FG_BLOCK / 8 && interval < FG_BLOCK + FG_BLOCK / 8)
         fg_len = (uint32_t)((int32_t)fg_len + ((int32_t)interval - (int32_t)fg_len) / 8);
@@ -522,6 +531,16 @@ static FM1_AUDIO_CODE void gap_note(uint32_t interval)
                              | (r->cmd_ms < 250U && r->cmd != 25 && r->cmd != 29 ? 4U : 0U) | (ct_flash_busy ? 8U : 0U));
     }
 }
+/* tabby-v1.6: command 25 requests 16 (read), 17 / 18 (catch-up off / on first): seven skip counters, the hooks caught up, the switch */
+int ct_skips_read(unsigned set, uint8_t *out)
+{
+    if (set) ct_catch_up = (uint8_t)(set == 2);
+    for (unsigned i = 0; i < 9; ++i) {
+        uint32_t v = i < 7 ? ct_audio_skips[i] : i == 7 ? ct_caught_up : ct_catch_up;
+        for (unsigned b = 0; b < 4; ++b) out[i * 4 + b] = (uint8_t)(v >> (8U * b));
+    }
+    return 36;
+}
 /* boot: 0 the lateness since the reset, 1 since power-on; tabby-v1.6: 2 and 3 the same for the audio-interrupt gap */
 int ct_late_read(unsigned boot, uint8_t *out)
 {
@@ -619,6 +638,10 @@ FM1_AUDIO_CODE void groove_midi_clock(unsigned owner, unsigned tempo)
 FM1_AUDIO_CODE void groove_midi_clock(unsigned owner, unsigned tempo)
 {
     midi_clock_body(owner, tempo);
+    if (!owner && fg_missed && ct_catch_up) {   /* tabby-v1.6: the hooks that were missed: the song and the clock go on in time */
+        unsigned n = fg_missed; ct_caught_up += n;
+        while (n--) midi_clock_body(0, tempo);
+    }
     if (!owner) a2_block();   /* Task 15 (A2): at most one pass request per block, see above */
 }
 #endif
@@ -817,7 +840,7 @@ static void midi_poll_body(void)
 #ifdef CT_A2
     { uint32_t t = a2_ticks(); late_pass_gap = t - late_pass_at; late_pass_at = t; }
     /* tabby-v1.6: what the audio interrupt's gap record may read (it must not call into the screen or the song) */
-    late_ctx.now_ms = fm1_millis(); late_ctx.running_now = ct_transport_running() ? 1U : 0U; late_ctx.page_now = (uint8_t)ct_screen_page_now();
+    late_ctx.now_ms = fm1_millis(); late_ctx.running_now = fg_running_now = ct_transport_running() ? 1U : 0U; late_ctx.page_now = (uint8_t)ct_screen_page_now();
     if (fg_reset_request) { fg_reset_request = 0; fg.sent = fg.late_max = 0; fg.ticks = 0; memset(fg.late, 0, sizeof fg.late); memset(late_rec[0], 0, sizeof late_rec[0]); memset(gap_rec[0], 0, sizeof gap_rec[0]); }
 #endif
     batching = 1;   /* Task 17: what this drain sends to a port leaves in one call (see ct_midi_send_port) */
