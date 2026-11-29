@@ -7763,3 +7763,30 @@ So two things, kept apart:
 
 Against a baseline that began with a restart (18.62) a final 22.9 would be 23 % above: inside the 25 % of the
 comparison. The decision is taken on candidate 4's trace, not on that margin.
+
+### 73.4 tabby-v1.6-rc4: the SDK's counter step by step; then the firmware's own record (2026-11-29)
+
+Commit 0d4db41, build `8c576e7ae0cfe281`, 07:06 to 10:22, begun with a restart (tabby-v1.5.1 installed first, backup
+before). Every step passed. The SDK's counter (the longest gap between two audio interrupts since power-on) after
+each step: 3.65 ms before the tests; program 6.03; sceneedit 6.81; repeat 13.53; stepinput 15.51; soak 18.57;
+soak-song 22.74; no underrun, no DMA overrun. So the 22.6 to 22.9 ms of 73.3 arises in the step with the owner's
+song (the song is written, played for 30 minutes on six pages, deleted), and the earlier runs never read the
+counter after that step in the same boot: tabby-v1.6-rc3 was the first run that followed a full run without a
+restart. Whether it arises while the song plays or while it is written or deleted, the SDK's one figure cannot say.
+(The run ended unmarked: I had edited files in the tree while it ran. It was not to be promoted.)
+Its comparison also marked the USB band of the EVENT LEAD soak: 2.10 ms against 1.56 in tabby-v1.5.1-rc2 (1.75 in
+tabby-v1.5-rc3, 1.72 and 1.84 in candidates 2 and 3; the limit is 3.5): one run of the old build is a thin spread.
+
+**The owner's order (2026-11-29):** split the counter like the lateness record: running and stopped, each with what
+was happening; read both after every step; gate on the playing figure (one audio block and a small margin); check
+the stopped one against the flash erase (17.7 ms); if the growth is all while stopped during flash work, promote
+without another restart; a gap while playing: hold, and find it first.
+
+Built (commit of this section): app/midi_router.c `gap_note` in the audio interrupt (`fg_block`), `gap_rec[2][2]`
+laid out as `late_rec`; the interrupt reads only what each control pass leaves in RAM (`late_ctx`: the time, running
+or not, the page), never a function of the screen or the song (they are in flash, and flash cannot be read during
+a flash operation). Command 25 requests 14 (since the counters' reset) and 15 (since power-on). +576 bytes: image
+495300, margin 24157, free RAM 137388. tabby_link v0.32 `worst(gap=True)`, panel-state v0.6, rc-validate v0.32:
+the step `audio-gap`: RUNNING at most 3.5 ms (one block of 2.90 and 0.6) in any step; STOPPED at most 21.6 ms (an
+erase of 17.7, the block that was due, 1 ms), and a stopped gap over two blocks must have a flash operation with
+it. The 0.6 ms is set before anything was measured; candidate 5 shows what the device does.

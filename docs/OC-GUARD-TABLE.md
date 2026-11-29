@@ -133,8 +133,8 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/guide-html.py` | tools/linux/guide-html.py:38 |  |
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
-| `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:31 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:79 | 115 |
+| `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:80 | 120 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
@@ -162,7 +162,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |
 | `tools/linux/hw/run-stop.py` | tools/linux/hw/run-stop.py:37 |  |
 | `tools/linux/hw/run-takeedit.py` | tools/linux/hw/run-takeedit.py:31 |  |
-| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 917 |
+| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 919 |
 | `tools/linux/hw/usb-readback.py` | tools/linux/hw/usb-readback.py:61 |  |
 | `tools/linux/hw/workbench.mjs` | tools/linux/hw/workbench.mjs:51 | 69 |
 | `tools/linux/install-host-packages.sh` | tools/linux/install-host-packages.sh:30 |  |

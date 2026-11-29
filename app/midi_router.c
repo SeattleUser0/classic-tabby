@@ -320,6 +320,8 @@ static struct {
     uint32_t late[6];     /* sent < 0.25, < 0.5, < 1, < 2, < 4, >= 4 ms after the due time (early counts as < 0.25) */
 } fg;
 static FM1_AUDIO_CODE uint32_t a2_ticks(void);
+static FM1_AUDIO_CODE void gap_note(uint32_t interval);   /* tabby-v1.6: the audio-interrupt gap record, below */
+static uint8_t gap_armed;                                  /* audio: the block before this one had the timer running */
 /* Audio interrupt, at the start of the block's clock hook: the block's time and length, the base stamp. */
 static FM1_AUDIO_CODE void fg_block(void)
 {
@@ -329,6 +331,8 @@ static FM1_AUDIO_CODE void fg_block(void)
     uint32_t t = ct_fg_irq_ticks;
 #endif
     uint32_t interval = t - fg_block_at;
+    if (gap_armed) gap_note(interval);
+    gap_armed = fg_run && a2_on;
     if (interval > FG_BLOCK - FG_BLOCK / 8 && interval < FG_BLOCK + FG_BLOCK / 8)
         fg_len = (uint32_t)((int32_t)fg_len + ((int32_t)interval - (int32_t)fg_len) / 8);
     fg_block_at = t;
@@ -459,8 +463,15 @@ struct late_rec {
                          * a short one with a large lateness is an event that was given a due time already past */
 };
 static struct late_rec late_rec[2][2];
+/* tabby-v1.6 (the owner's order of 2026-11-29): the longest gap between two audio interrupts, kept like the lateness: since
+ * the counters' reset and since power-on, each for "the transport stopped" and "running", with what the device was
+ * doing. The SDK has one figure for all of it since power-on (22.9 ms once, and nothing to say during what). The audio
+ * interrupt must not touch flash-resident code or data while a flash operation runs, so it reads only what the
+ * control pass left in RAM (late_ctx: the page, running or not, the time), never a function of the screen or song. */
+static struct late_rec gap_rec[2][2];
 static uint32_t late_pass_at, late_pass_gap;   /* ticks: the start of this router pass; from the one before to this one */
-static struct { uint32_t remote_at, panel_at, flash_at, transport_at; uint8_t cmd, op, kind, id, running, any; } late_ctx;
+static struct { uint32_t remote_at, panel_at, flash_at, transport_at; uint8_t cmd, op, kind, id, running, any;
+                uint32_t now_ms; uint8_t running_now, page_now; } late_ctx;   /* tabby-v1.6: the last three: left by every control pass for the audio interrupt */
 void ct_late_remote(unsigned cmd, unsigned op) { late_ctx.cmd = (uint8_t)cmd; late_ctx.op = (uint8_t)op; late_ctx.remote_at = fm1_millis(); late_ctx.any |= 1; }
 void ct_late_panel(unsigned kind, unsigned id) { late_ctx.kind = (uint8_t)kind; late_ctx.id = (uint8_t)id; late_ctx.panel_at = fm1_millis(); late_ctx.any |= 2; }
 void ct_late_flash(void) { late_ctx.flash_at = fm1_millis(); late_ctx.any |= 4; }
@@ -493,10 +504,29 @@ static void late_note(uint32_t late, unsigned lane, unsigned status)
                              | (r->cmd_ms < 250U && r->cmd != 25 && r->cmd != 29 ? 4U : 0U) | (ct_flash_busy ? 8U : 0U));
     }
 }
+static FM1_AUDIO_CODE void gap_note(uint32_t interval)
+{
+    unsigned running = late_ctx.running_now; uint32_t now = late_ctx.now_ms;
+    for (unsigned k = 0; k < 2; ++k) {
+        struct late_rec *r = &gap_rec[k][running];
+        if (interval >= 2U * FG_BLOCK) ++r->count;      /* a whole block or more was missed */
+        if (interval <= r->late) continue;
+        r->late = interval; r->at = now;
+        r->cmd = late_ctx.cmd; r->op = late_ctx.op; r->kind = late_ctx.kind; r->id = late_ctx.id;
+        uint32_t d = now - late_ctx.remote_at; r->cmd_ms = (late_ctx.any & 1) && d < 0xffffU ? (uint16_t)d : 0xffffU;
+        d = now - late_ctx.panel_at; r->panel_ms = (late_ctx.any & 2) && d < 0xffffU ? (uint16_t)d : 0xffffU;
+        d = now - late_ctx.flash_at; r->flash_ms = (late_ctx.any & 4) && d < 0xffffU ? (uint16_t)d : 0xffffU;
+        d = now - late_ctx.transport_at; r->transport_ms = (late_ctx.any & 8) && d < 0xffffU ? (uint16_t)d : 0xffffU;
+        r->gap = 0; r->page = late_ctx.page_now; r->status = 0; r->lane = 0;
+        r->flags = (uint8_t)(running | (r->flash_ms < 250U ? 2U : 0U)
+                             | (r->cmd_ms < 250U && r->cmd != 25 && r->cmd != 29 ? 4U : 0U) | (ct_flash_busy ? 8U : 0U));
+    }
+}
+/* boot: 0 the lateness since the reset, 1 since power-on; tabby-v1.6: 2 and 3 the same for the audio-interrupt gap */
 int ct_late_read(unsigned boot, uint8_t *out)
 {
     for (unsigned s = 0; s < 2; ++s) {
-        const struct late_rec *r = &late_rec[boot ? 1 : 0][s]; uint8_t *o = out + 30U * s;
+        const struct late_rec *r = boot < 2 ? &late_rec[boot][s] : &gap_rec[boot - 2][s]; uint8_t *o = out + 30U * s;
         uint32_t w[3] = { r->late, r->at, r->count };
         for (unsigned i = 0; i < 3; ++i) for (unsigned b = 0; b < 4; ++b) o[i * 4 + b] = (uint8_t)(w[i] >> (8U * b));
         o[12] = r->flags; o[13] = r->page; o[14] = r->cmd; o[15] = r->op; o[16] = (uint8_t)r->cmd_ms; o[17] = (uint8_t)(r->cmd_ms >> 8);
@@ -786,7 +816,9 @@ static void midi_poll_body(void)
      * or source-routed Thru. Maximum work per control iteration is fixed. */
 #ifdef CT_A2
     { uint32_t t = a2_ticks(); late_pass_gap = t - late_pass_at; late_pass_at = t; }
-    if (fg_reset_request) { fg_reset_request = 0; fg.sent = fg.late_max = 0; fg.ticks = 0; memset(fg.late, 0, sizeof fg.late); memset(late_rec[0], 0, sizeof late_rec[0]); }
+    /* tabby-v1.6: what the audio interrupt's gap record may read (it must not call into the screen or the song) */
+    late_ctx.now_ms = fm1_millis(); late_ctx.running_now = ct_transport_running() ? 1U : 0U; late_ctx.page_now = (uint8_t)ct_screen_page_now();
+    if (fg_reset_request) { fg_reset_request = 0; fg.sent = fg.late_max = 0; fg.ticks = 0; memset(fg.late, 0, sizeof fg.late); memset(late_rec[0], 0, sizeof late_rec[0]); memset(gap_rec[0], 0, sizeof gap_rec[0]); }
 #endif
     batching = 1;   /* Task 17: what this drain sends to a port leaves in one call (see ct_midi_send_port) */
     for (unsigned work = 0; work < QUEUE; ++work) {

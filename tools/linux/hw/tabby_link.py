@@ -25,7 +25,7 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.31
+Version: 0.32
 
 Revision log
     v0.25 2026-11-19  now_ns() is THE clock of the device tools: every tool takes its marks ("notes since now") from it and not
@@ -752,12 +752,14 @@ class Link:
     def pad_forget(self):
         self._input(8)
 
-    def worst(self, boot=False):
+    def worst(self, boot=False, gap=False):
         """v0.28 (tabby-v1.3): command 25 request 12 (since the counters' reset) or 13 (since power-on): the latest a
         timed event left after its due time, once for "the transport stopped" and once for "running", each with what
-        the device was doing then. None when the firmware has no such record."""
+        the device was doing then. None when the firmware has no such record.
+        v0.32 (tabby-v1.6): gap=True: requests 14 / 15: the same pair for the longest gap between two audio interrupts
+        ("late_ms" is the gap; "at_4ms_or_more" counts gaps of two blocks or more; event, lane and pass gap are 0)."""
         try:
-            p = self.query(25, bytes([13 if boot else 12]), attempts=1)
+            p = self.query(25, bytes([(14 if gap else 12) + (1 if boot else 0)]), attempts=1)
         except (DeviceError, TimeoutError):
             return None
         if len(p) != 60:

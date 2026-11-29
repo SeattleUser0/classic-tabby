@@ -17,9 +17,10 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/panel-state.py [--baseline JSON --restore-mutes]
 
-Version: 0.5
+Version: 0.6
 
 Revision log
+    v0.6  2026-11-29  gap, gap_boot: the firmware's audio-interrupt gap record (tabby-v1.6).
     v0.5  2026-11-29  irq_peak_ms, underruns, dma_overruns (since power-on) in the state.
     v0.4  2026-11-21  Also read: the firmware's worst-lateness record (tabby-v1.3), since the reset and since power-on.
     v0.3  2026-11-20  Also read (and then reset): the device's own lateness counters as the test before left them.
@@ -55,6 +56,9 @@ def read(l):
         # the underrun and DMA overrun counts, so that a run can say after which step it rose
         h = l.health(); own = own or {}
         own["irq_peak_ms"] = round(h["irq_peak_ms"], 2); own["underruns"] = h["underruns"]; own["dma_overruns"] = h["dma_overruns"]
+        # v0.6 (tabby-v1.6): the firmware's own record of the longest gap between two audio interrupts, apart for "running"
+        # and "stopped", with what the device was doing: since the counters' reset (this step) and since power-on
+        own["gap"] = l.worst(gap=True); own["gap_boot"] = l.worst(True, gap=True)
     except Exception:
         pass
     l.release_all(); l.stop_song(); time.sleep(0.4)
