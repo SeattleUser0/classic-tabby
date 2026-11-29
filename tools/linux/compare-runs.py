@@ -47,9 +47,10 @@ Usage
        as CARRIED even when it matches the last release: a regression the last release brought in would otherwise be
        carried forward unseen. CARRIED rows do not change the exit code.
 
-Version: 0.5
+Version: 0.6
 
 Revision log
+    v0.6  2026-11-28  The bar line's zones by both ends of a press's command, as run-barline v0.6.
     v0.5  2026-11-28  Rare-event rows (a key ending in max_ms) are gated on the count of plays over a threshold, not on one
                       largest value (the owner's decision); with fewer than 4 plays they are printed and not gated.
     v0.4  2026-11-27  --old takes every run of the last release's build (comma separated): a row is worse only above the
@@ -257,7 +258,12 @@ def run(a):
         o_latest = max((-r["sent_before_line_ms"] for r in o if r["landed"]), default=None)
         say("   %s (the old run's latest landed press: %s ms after the line)" % (case, "-" if o_latest is None else "%.1f" % o_latest))
         for label, lo, hi, want in zones:
-            oo = [r for r in o if lo <= -r["sent_before_line_ms"] < hi]; nn = [r for r in n if lo <= -r["sent_before_line_ms"] < hi]
+            # v0.6: as run-barline v0.6: "after the window" only when the command was already BEGUN after it
+            def zone(r):
+                end = -r["sent_before_line_ms"]; begun = -r.get("send_began_before_line_ms", r["sent_before_line_ms"])
+                return "after" if begun >= a.window_out else "edge" if end >= a.window_out or end > a.window_in else "in" if end > 0 else "before"
+            zname = {"land": "in" if lo == 0.0 else "before", "either": "edge", "wait": "after"}[want]
+            oo = [r for r in o if zone(r) == zname]; nn = [r for r in n if zone(r) == zname]
             other = [r for r in nn if not r["landed"] and not r["waited_a_cycle"]]
             wrong = [r for r in nn if (want == "land" and not r["landed"]) or (want == "wait" and not r["waited_a_cycle"])] if want != "either" else other
             mark = "ok   "; note = ""

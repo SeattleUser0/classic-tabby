@@ -24,9 +24,11 @@ Purpose (the user's question of 2026-11-22)
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-barline.py --out DIR [--leads 100,60,40,30,25,20,15,10,6,3] [--limit 30]
 
-Version: 0.5
+Version: 0.6
 
 Revision log
+    v0.6  2026-11-28  A press is judged by both ends of its command (begun, answered): one slow reply (23 ms) had put a press
+                      that landed rightly "after the window" (tabby-v1.6-rc2).
     v0.5  2026-11-25  The grace window is judged (the user's rule): with --limit every press sent up to --window-in ms after the
                       line must land on it with its first note, every press sent --window-out ms or more after it must
                       wait and land on the next line with its first note, between the two either; any other outcome
@@ -145,11 +147,11 @@ def main():
                     wait_until(line - int(L * 1e6))
                     t_send = T.now_ns()
                     if case == "page+clip":
-                        l.key(0, l.PANEL["BLUETOOTH"], 1); l.key(3, pad, 100)
+                        l.key(0, l.PANEL["BLUETOOTH"], 1); t_pad0 = T.now_ns(); l.key(3, pad, 100)
                         t_pad = T.now_ns()
                         l.key(3, pad, 0); l.key(0, l.PANEL["BLUETOOTH"], 0)
                     else:
-                        l.key(3, pad, 100); t_pad = T.now_ns(); l.key(3, pad, 0)
+                        t_pad0 = T.now_ns(); l.key(3, pad, 100); t_pad = T.now_ns(); l.key(3, pad, 0)
                     idle((line - T.now_ns()) / 1e9 + cyc / 1e9 + 0.3)
                     b = [t for t in bars(line - 30_000_000) if t < line + 30_000_000]
                     real = b[0] if b else line                      # the bar line as it really came (v0.5: only a bar note at the line itself)
@@ -170,7 +172,7 @@ def main():
                         t_new = real + int(first_ms * 1e6)
                         offs = lead_offs(real - 5_000_000, real + 400_000_000, now_pitch)
                         overlap = round((offs[0] - t_new) / 1e6, 2) if offs else 999.0
-                    rows.append({"case": case, "lead_ms": L, "n": n + 1, "sent_before_line_ms": round((real - t_pad) / 1e6, 2), "first_key_before_line_ms": round((real - t_send) / 1e6, 2),
+                    rows.append({"case": case, "lead_ms": L, "n": n + 1, "sent_before_line_ms": round((real - t_pad) / 1e6, 2), "send_began_before_line_ms": round((real - t_pad0) / 1e6, 2), "first_key_before_line_ms": round((real - t_send) / 1e6, 2),
                                  "landed": landed, "waited_a_cycle": waited, "landed_without_first_note": headless, "notes_inside_the_cycle": inside[:6], "first_note_after_line_ms": first_ms, "old_note_ends_after_new_ms": overlap, "notes_at_line": at, "notes_a_cycle_later": after})
                     if landed or waited:
                         now_pitch = want
@@ -217,10 +219,17 @@ def main():
         # press is SENT: up to 3 ms after the line it is always inside (3 + 16 = 19 of 24), from 24 ms on it can never
         # be, and between the two it depends on what the device is doing. Until v0.4 only presses 12 ms and earlier
         # were judged.
+        # v0.6: a press is on the cable somewhere between the moment its command was begun and the moment the device's
+        # reply was back. Until v0.5 only the second moment was kept. In tabby-v1.6-rc2 one command of 252 took 23 ms
+        # (begun 8.7 ms after the line, answered 31.9 ms after it; the device landed it with its first note 17.4 ms
+        # after the line, so it had the press by then): judged "after the window" by its reply, it failed the run for
+        # a landing that was right. Now: INSIDE when even the reply was inside; AFTER when already the beginning was
+        # after the window; everything else is the edge.
         after_ms = lambda r: -r["sent_before_line_ms"]
+        began_ms = lambda r: -r.get("send_began_before_line_ms", r["sent_before_line_ms"])
         inside = [r for r in got if after_ms(r) <= a.window_in]
-        outside = [r for r in got if after_ms(r) >= a.window_out]
-        edge = [r for r in got if a.window_in < after_ms(r) < a.window_out]
+        outside = [r for r in got if began_ms(r) >= a.window_out]
+        edge = [r for r in got if r not in inside and r not in outside]
         in_bad = [r for r in inside if not r["landed"]]
         out_bad = [r for r in outside if not r["waited_a_cycle"]]
         in_late = [r for r in inside if after_ms(r) > 0.0]

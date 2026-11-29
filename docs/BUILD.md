@@ -7706,3 +7706,32 @@ So: no regression of tabby-v1.5 here. These rows are the largest of rare events 
 single run's largest says little. For the comparison: such rows need several plays on each side, or a figure that
 is not a single largest (the count of sends over a threshold, which the firmware keeps). Not changed yet.
 The device: tabby-v1.5.1 again (build 9867cdab400d5af9 read from it), panel as found.
+
+## 73. tabby-v1.6: step input that moves on by itself (2026-11-28)
+
+The owner's word of 2026-11-27 on docs/CONTROL-MAP.md 20.7. app/screen.c: `step_pads_toggle` has a third value
+(2: PADS INPUT); `smk37_screen_key_up` (called by smk37_control_event when a key is let go) counts the held keys, and
+with the last one of an entry sets `step_move`; apply_controls moves the selected step on (not while KNOB BANK is
+held), wraps after the clip's last step, and takes the selected step's pad as a rest. +320 bytes (estimate 0.6 to
+0.9 KB): image 494724, margin 24733. tools/linux/hw/run-stepinput.py (the step `stepinput`), screen-tour v0.5 (the
+picture step-input-stopped: 47 pictures), compare-runs v0.5 (rare-event rows by counts of plays), four more plays of
+one line on ACTIONS in the release run (the step `actions-plays`). The reclaim-only release is skipped
+(FLASH-BUDGET 55.7); the owner keeps the 128 factory voices.
+
+### 73.1 tabby-v1.6-rc1: a short run, every step passed
+
+Commit 7abbc77, build `8c576e7ae0cfe281`, 13:05 to 14:29 (no soak flag at 13:05). stepinput 12 of 12 on its first
+run on a device; 47 of 47 pictures; the bar line PASS. Its device pictures were adopted into docs/manual/screens
+(commit 677ea90; the firmware build is the same).
+
+### 73.2 tabby-v1.6-rc2: the full run; one bar-line press judged by a time stamp of the test
+
+Commit 677ea90, 14:32 to 17:52, promotion off. Every step passed but `barline`: scenes, "after the window": one
+press of 252 "sent 31.9 ms after the line" had landed on the line. Its row: the command was BEGUN 8.7 ms after the
+line and ANSWERED 31.9 ms after it (the other commands of that run: about 1 ms); the device's first note of the new
+scene 17.4 ms after the line. The device had the press inside the grace and landed it rightly; the tool kept only
+the moment the reply came back. run-barline v0.6 keeps both ends: "after the window" only when the command was
+already begun after it, "inside" only when even the reply was inside, the edge otherwise; compare-runs v0.6 the
+same. No firmware change. Run again on the device (252 presses): PASS; the commands took 1.38 ms in the middle,
+12.17 at most, more than 5 ms in 52 of 252 (the device answers late while it draws a page), so the two ends do
+differ and both are needed.

@@ -124,7 +124,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/build-web.py` | tools/linux/build-web.py:68 |  |
 | `tools/linux/build.py` | tools/linux/build.py:125 |  |
 | `tools/linux/builds-index.py` | tools/linux/builds-index.py:56 |  |
-| `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:63 |  |
+| `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:64 |  |
 | `tools/linux/crosscheck-compare.sh` | tools/linux/crosscheck-compare.sh:19 |  |
 | `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 |  |
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
@@ -139,7 +139,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
 | `tools/linux/hw/run-15.py` | tools/linux/hw/run-15.py:103 |  |
-| `tools/linux/hw/run-barline.py` | tools/linux/hw/run-barline.py:44 |  |
+| `tools/linux/hw/run-barline.py` | tools/linux/hw/run-barline.py:46 |  |
 | `tools/linux/hw/run-chain.py` | tools/linux/hw/run-chain.py:28 |  |
 | `tools/linux/hw/run-clips.py` | tools/linux/hw/run-clips.py:37 |  |
 | `tools/linux/hw/run-follow.py` | tools/linux/hw/run-follow.py:44 |  |
