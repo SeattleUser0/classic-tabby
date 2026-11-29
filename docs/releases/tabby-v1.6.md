@@ -2,7 +2,7 @@ Step input on the STEP page: play the notes one after the other and the step mov
 
 # Classic Tabby tabby-v1.6: step input that moves on by itself
 
-- Firmware package build ID: `ed2ede9aa129f317` (first 16 hex digits). App image 495300 bytes (measured), margin 24157 bytes
+- Firmware package build ID: `2dcf6d9bab4725fa` (first 16 hex digits). App image 495300 bytes (measured), margin 24157 bytes
   below the 519457-byte limit. From tabby-v1.5.1 (`9867cdab400d5af9`): +896 bytes (step input 320, the audio-interrupt
   gap record 576). At least 15360 bytes stay free for
   fixes. Free RAM 137388 bytes.
@@ -16,7 +16,8 @@ Step input on the STEP page: play the notes one after the other and the step mov
   promotion off, its tables compared with every run of the tabby-v1.5.1 build, then promoted. Candidate 1 was a short run that made
   the device's picture of the new screen for the manual. Candidate 2, the full run, failed one bar-line check on the
   test's own time stamp (docs/BUILD.md 73.2); candidates 3 and 4, the same firmware, passed every step and were held back to trace one counter of the device
-  (the longest gap between audio interrupts; 73.3, 73.4). From candidate 5 the firmware keeps that record itself.
+  (the longest gap between audio interrupts; 73.3, 73.4). From candidate 5 the firmware keeps that record itself (candidate 5 could not
+  hand it out: one limit in the diagnostic command; candidate 6 has it).
 
 ## What changed
 

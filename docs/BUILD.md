@@ -7790,3 +7790,12 @@ a flash operation). Command 25 requests 14 (since the counters' reset) and 15 (s
 the step `audio-gap`: RUNNING at most 3.5 ms (one block of 2.90 and 0.6) in any step; STOPPED at most 21.6 ms (an
 erase of 17.7, the block that was due, 1 ms), and a stopped gap over two blocks must have a flash operation with
 it. The 0.6 ms is set before anything was measured; candidate 5 shows what the device does.
+
+### 73.5 tabby-v1.6-rc5: the record could not be read (2026-11-29)
+
+Commit b2a2fe5, build `ed2ede9aa129f317`, 10:26 to 12:05, a short run with ten minutes of the owner's song. Every
+step passed but the new `audio-gap`: "the firmware gave no audio-interrupt gap record": requests 14 and 15 of
+command 25 were answered with code 71. app/transfer.c lets a request through up to `DIAG_REQUEST_MAX`, which was
+still 13; I had added the requests in app/diag.c only and had no host test that asks them. Raised to 15. The SDK's
+counter in this run: 3.26 ms before the tests, program 5.84, scenechain 6.73, repeat 13.81, stepinput 15.48,
+soak-song 22.89: the 22.9 ms again in the step with the owner's song, with ten minutes of play in place of thirty.

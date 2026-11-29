@@ -382,7 +382,7 @@ static int command(unsigned cmd, const uint8_t *data, unsigned n, uint8_t *out, 
 #endif   /* CT_DIAG: command 26 only (Task 12 A4) */
     /* Task 12 A4: the counters are in every build; request 4 and 5 are the loop profile. */
 #ifdef CT_A2   /* the normal build defines it since Task 16 (build.py) */
-    enum { DIAG_REQUEST_MAX = 13 };  /* tabby-v1.3: 12 / 13 = the worst lateness since the reset / since power-on */
+    enum { DIAG_REQUEST_MAX = 15 };  /* tabby-v1.3: 12 / 13 = the worst lateness since the reset / since power-on; tabby-v1.6: 14 / 15 = the longest audio-interrupt gap (candidate 5 answered them with code 71: this limit was still 13) */
     /* Task 15 Step 4: 7 = the A2 page, 8 / 9 = A2 off / on (app/diag.h); Task 17: 10 = the F + G page */
 #else
     enum { DIAG_REQUEST_MAX = 6 };
