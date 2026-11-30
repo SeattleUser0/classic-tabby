@@ -93,7 +93,9 @@ function play(theSong, lead) {
   let leadSeen = null;
   if (lead) {                                        /* the panel: BT (CLIPS), FX (CLIP SETTING), K5 to the last line, K1 */
     const press = id => { c.sim_smk37(0, id, 1); step(8); c.sim_smk37(0, id, 0); step(4); };
-    step(40); press(11); step(20); press(14); step(10); c.sim_smk37(4, 4, 40); step(8); c.sim_smk37(4, 0, lead); step(8);
+    /* tabby-v1.7: EVENT LEAD is the last line but one (SCENE CH follows it): K5 to the end, then one back. Until then this
+     * walked to the last line; with SCENE CH there it set a scene channel, and every scene entry sent one message more. */
+    step(40); press(11); step(20); press(14); step(10); c.sim_smk37(4, 4, 40); step(8); c.sim_smk37(4, 4, -1); step(8); c.sim_smk37(4, 0, lead); step(8);
     const n = c.sim_setup_state(), d = mem().subarray(c.sim_file(), c.sim_file() + n); leadSeen = n > 38 ? d[38] : -1;
   }
   c.sim_midi_drain(1); c.sim_midi_capture(1);
@@ -144,7 +146,7 @@ check(off.late === 0, 'no late row', String(off.late));
 /* ---- 4. EVENT LEAD 1/16 ------------------------------------------------------------------------- */
 const on = play(song, 2);
 const eOn = entries(on.events), LEAD = blockOf(U);          /* a 16th in blocks: 43 at 120 BPM */
-check(on.leadSeen === 2, 'CLIP SETTING, the last line: K1 two clicks right sets EVENT LEAD 1/16 (the page reports ' + on.leadSeen + ')');
+check(on.leadSeen === 2, 'CLIP SETTING, the line EVENT LEAD: K1 two clicks right sets 1/16 (the page reports ' + on.leadSeen + ')');
 check(eOn.every((e, n) => e.count === (n % 2 ? 6 : 17)), 'EVENT LEAD 1/16: every scene entry still sends all its events before its first note', eOn.map(e => e.count).join(' '));
 check(eOn.slice(1).every(e => e.ahead >= LEAD - 2 && e.ahead <= LEAD + 3), 'EVENT LEAD 1/16: from the second entry on the last event leaves a 16th before the scene\'s first note (' + LEAD + ' blocks)', eOn.map(e => e.ahead).join(' '));
 check(eOn[0].ahead <= 1, 'the first entry, at SEQ PLAY, has no lead (SEND SETUP is for that)', String(eOn[0].ahead));
