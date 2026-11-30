@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-30T21:05:44Z",
+  "updated": "2026-11-30T22:42:51Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1120,7 +1120,17 @@
       "page": "builds/tabby-v1.7-rc1/",
       "published": "2026-11-30",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc1.zip",
-      "note": "Not promoted: a short run that proved two new device tests and made the device's screen pictures for the manual. The same firmware code as tabby-v1.7."
+      "note": "Not promoted: a short run, the first of two new device tests. The scene a song starts in did not send its program change yet. An earlier build than tabby-v1.7."
+    },
+    {
+      "tag": "tabby-v1.7-rc2",
+      "build": "01d826d202ca2f223dc2a8bee8a889649a0952ba67e79612ded08df7cd5cc085",
+      "loader": "ota-SMK3701d826d202ca2f22",
+      "version": "tabby-v1.7",
+      "page": "builds/tabby-v1.7-rc2/",
+      "published": "2026-11-30",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc2.zip",
+      "note": "Not promoted: a short run that made the device's screen pictures for the manual. The same firmware code as tabby-v1.7."
     }
   ]
 }
