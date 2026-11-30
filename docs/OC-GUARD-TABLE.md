@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 115 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 117 scripts.
 
 ## Makefile targets
 
@@ -134,7 +134,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:82 | 125 |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:83 | 126 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
@@ -154,16 +154,18 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-repeat.py` | tools/linux/hw/run-repeat.py:37 |  |
 | `tools/linux/hw/run-scenechain.py` | tools/linux/hw/run-scenechain.py:23 |  |
 | `tools/linux/hw/run-sceneedit.py` | tools/linux/hw/run-sceneedit.py:26 |  |
+| `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:36 |  |
 | `tools/linux/hw/run-scenes.py` | tools/linux/hw/run-scenes.py:25 |  |
 | `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:25 |  |
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:55 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:40 | 74, 75 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:24 | 55 |
+| `tools/linux/hw/run-stepall.py` | tools/linux/hw/run-stepall.py:32 |  |
 | `tools/linux/hw/run-stepinput.py` | tools/linux/hw/run-stepinput.py:33 |  |
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |
 | `tools/linux/hw/run-stop.py` | tools/linux/hw/run-stop.py:37 |  |
 | `tools/linux/hw/run-takeedit.py` | tools/linux/hw/run-takeedit.py:31 |  |
-| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 927 |
+| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 929 |
 | `tools/linux/hw/usb-readback.py` | tools/linux/hw/usb-readback.py:61 |  |
 | `tools/linux/hw/workbench.mjs` | tools/linux/hw/workbench.mjs:51 | 69 |
 | `tools/linux/install-host-packages.sh` | tools/linux/install-host-packages.sh:30 |  |

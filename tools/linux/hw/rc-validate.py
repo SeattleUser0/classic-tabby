@@ -29,7 +29,7 @@ Purpose
 Version: 0.35
 
 Revision log
-    v0.35 2026-11-30  The step `scenepc` (run-scenepc.py, tabby-v1.7).
+    v0.35 2026-11-30  The steps `scenepc` (run-scenepc.py) and `stepall` (run-stepall.py), tabby-v1.7.
     v0.34 2026-11-29  The steps that mute a track may show a caught-up hook gap too (proposed to the owner).
     v0.33 2026-11-29  The owner's gate: no missed block left uncaught while a song runs: the step `catchup`; `audio-gap` by it.
     v0.32 2026-11-29  The step `audio-gap`: the firmware's own audio-interrupt gap record, running and stopped, THE GATE.
@@ -333,6 +333,8 @@ def main():
         test("catchup", "run-catchup.py", extra=("--tag", rc_tag), timeout=900)
         # v0.35 (tabby-v1.7): the scene program change on the song's SCENE CH, sent and received
         test("scenepc", "run-scenepc.py")
+        # v0.35 (tabby-v1.7): all notes of a step changed together (K1 past the last note = ALL)
+        test("stepall", "run-stepall.py")
         test("launch", "run-launch.py", rewrite=False)
         test("launch-again", "run-launch.py")
         # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change
