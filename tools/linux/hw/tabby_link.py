@@ -25,7 +25,7 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.33
+Version: 0.34
 
 Revision log
     v0.25 2026-11-19  now_ns() is THE clock of the device tools: every tool takes its marks ("notes since now") from it and not
@@ -537,7 +537,9 @@ class Link:
                 # v0.22 (tabby-v04.20): the open clip's direction (0 forwards, 1 backwards, 2 forwards then backwards); None before tabby-v04.20
                 "direction": d[36] >> 4 if len(d) > 37 else None,
                 # v0.24 (tabby-v1.0.2): the song's event lead (0 OFF, 1 a 32nd, 2 a 16th, 3 an 8th, 4 a quarter); the song's page has eleven lines then, ten before
-                "event_lead": d[38] if len(d) > 38 else None, "song_lines": 11 if len(d) > 38 else 10}
+                "event_lead": d[38] if len(d) > 38 else None,
+                # v0.34 (tabby-v1.7): the song's SCENE CH (0 OFF, 1 to 16); the song's page has twelve lines then
+                "scene_ch": d[39] if len(d) > 39 else None, "song_lines": 12 if len(d) > 39 else 11 if len(d) > 38 else 10}
 
     def setup_do(self):
         """v0.16: remote op 16 {16, 4}: what the 4th left button does on the CLIP SETTING page (COPY on its row, else save)."""

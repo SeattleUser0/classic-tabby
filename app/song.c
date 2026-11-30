@@ -261,6 +261,12 @@ static volatile unsigned scene_hold;
  * the click mode says, on the outputs chosen. Settings live in the song record (header bytes 44 to 46).
  * tabby-v04.14: the internal click's level (LOW twice the level of tabby-v04.13, MID four times, HIGH eight times). */
 static volatile uint8_t click_live, click_out, click_ch = 9, click_note = 37, click_level = 1;   /* control -> audio; out: 0 internal, 1 MIDI, 2 both */
+/* tabby-v1.7 (MC707-PARITY 11; the owner's order of 2026-11-28): the scene program change on a control channel. The song's
+ * SCENE CH (0 off, 1 to 16; CLIP SETTING 4/4): a scene that is entered sends a program change with its number (scene 1 =
+ * program 0) on that channel; a program change that comes in on it recalls that scene as its pad on SCENES does (it
+ * lands as JUMP says; while the song is stopped the scene is reserved for SEQ PLAY). A program change for the scene
+ * that plays or is queued already does nothing: a device that sends ours back must not make a loop. */
+static volatile uint8_t scene_ch, scene_pc_sent = 255, scene_pc_in = 255;   /* the channel + 1; the last number sent; a number received, for the control task */
 static volatile uint32_t count_units;                                          /* control sets it with start_request; audio clears it */
 static uint32_t count_pos, count_acc, click_off_in;                            /* audio only */
 static volatile uint32_t count_from;                                           /* where the count-in's position starts (song_play) */
@@ -792,6 +798,8 @@ static FM1_AUDIO_CODE int song_switch(unsigned next, uint32_t bd, unsigned at)
         if (!streamed[cur]) { stream_begin(0, 0, cur); streamed[cur] = 1; }
         stream_run_one(&streams[0]);       /* the boundary tick's sends, before this tick's notes */
         if (streams[0].active && !grace_tick) ++late_count;   /* events still pending after the boundary: late */
+        /* tabby-v1.7 (MC707-PARITY 11): the scene that is entered says its number on the song's SCENE CH, after its own events */
+        if (scene_ch) { scene_pc_sent = (uint8_t)(rowset[cur].row & 127U); groove_midi_song_event(scene_ch - 1U, 0xc0, scene_pc_sent, 0); }
     }
     song_start = bd - (next == NEXT_ROW ? scene_since : 0U);   /* tabby-v1.4: a recall in the grace starts at the line */
     if (next != NEXT_ROW) return 1;   /* tabby-v04.10: a repeat of the scene: the tracks loop their clips by themselves (track_switch) */
@@ -1499,8 +1507,22 @@ static int song_prepare(unsigned steps)
 #ifdef FM1_HOST_TEST
 unsigned song_test_interrupt;   /* 1 / 2: song_poll lets one audio tick in at that point, once */
 #endif
+/* MIDI in (the routing task): a program change. 1 when it was the song's scene program change (it is not passed on). */
+int song_scene_pc(unsigned channel, unsigned program)
+{
+    if (!scene_ch || channel != scene_ch - 1U || loaded == SONG_NONE) return 0;
+    scene_pc_in = (uint8_t)(program & 127U);
+    return 1;
+}
 void song_poll(void)
 {
+    if (scene_pc_in != 255) {   /* tabby-v1.7: a scene program change came in */
+        unsigned row = scene_pc_in; scene_pc_in = 255;
+        if (row < record.rows) {
+            if (!state) reserve_scene = (uint8_t)row;   /* stopped: SEQ PLAY starts there (scene 1 is where it starts anyway) */
+            else if (state == 1 && row != jump_row && row != rowset[cur].row) (void)song_queue_jump(row);
+        }
+    }
     if (!state) return;
     if (follow_on && ext_prep_request) { ext_prep_request = 0; (void)song_prepare(ext_prep_steps); return; }   /* Task 16 */
     if (follow_on && groove_clock_mode() == GROOVE_CLOCK_INTERNAL && !user_stop) { user_stop = 1; stop_request = 1; }   /* the clock source was switched away */
@@ -1573,6 +1595,7 @@ static void click_apply(void)
 {
     click_out = (uint8_t)song_setting(SONG_SET_CLICK_OUT); click_ch = (uint8_t)song_setting(SONG_SET_CLICK_CH); click_note = (uint8_t)song_setting(SONG_SET_CLICK_NOTE);
     click_level = (uint8_t)song_setting(SONG_SET_CLICK_LEVEL);
+    scene_ch = (uint8_t)song_setting(SONG_SET_SCENE_CH);   /* tabby-v1.7 */
 }
 unsigned song_setting(unsigned which);
 /* Does the click sound now: always, or while a take is armed or runs (control task; the audio thread reads click_live). */
@@ -1598,6 +1621,7 @@ unsigned song_setting(unsigned which)
         unsigned k = which - SONG_SET_KNOB1, s = loaded != SONG_NONE ? record.reserved2[k] : 0;
         return s >= 1 && s <= 128 ? s - 1U : first[k]; }
     case SONG_SET_EVENT_LEAD: return loaded != SONG_NONE && r[4] <= 4 ? r[4] : 0U;
+    case SONG_SET_SCENE_CH: return loaded != SONG_NONE && record.reserved2[4] <= 16 ? record.reserved2[4] : 0U;   /* tabby-v1.7 */
     default: return 0;
     }
 }
@@ -1613,7 +1637,7 @@ static unsigned event_lead_blocks(void)
 int song_setting_edit(unsigned which, int delta)
 {
     if (loaded == SONG_NONE || which >= SONG_SETTINGS || !delta) return SONG_INVALID;
-    static const uint8_t max[SONG_SETTINGS] = {3, 2, 2, 15, 127, 2, 127, 127, 127, 127, 4}, min[SONG_SETTINGS] = {0, 0, 0, 0, 1};
+    static const uint8_t max[SONG_SETTINGS] = {3, 2, 2, 15, 127, 2, 127, 127, 127, 127, 4, 16}, min[SONG_SETTINGS] = {0, 0, 0, 0, 1};
     uint8_t *r = record.reserved;
     int now = (int)song_setting(which);
     if (which == SONG_SET_COUNT_IN && now == 4) now = 3;
@@ -1625,6 +1649,7 @@ int song_setting_edit(unsigned which, int delta)
     else if (which == SONG_SET_CLICK_CH) r[2] = (uint8_t)(v + 1);
     else if (which == SONG_SET_CLICK_LEVEL) r[1] = (uint8_t)((r[1] & 0x3fU) | (v == 0 ? 0x40U : v == 2 ? 0x80U : 0U));
     else if (which == SONG_SET_EVENT_LEAD) r[4] = (uint8_t)v;
+    else if (which == SONG_SET_SCENE_CH) record.reserved2[4] = (uint8_t)v;
     else if (which >= SONG_SET_KNOB1) record.reserved2[which - SONG_SET_KNOB1] = (uint8_t)(v + 1);
     else r[3] = (uint8_t)v;
     click_apply(); song_changed();
