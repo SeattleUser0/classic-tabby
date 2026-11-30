@@ -99,8 +99,9 @@ GAP_RUNNING_MS = 3.5     # v0.32: while a song runs, between two audio interrupt
                          # has to wait for a short masked stretch; a gap of two blocks is a block of sound that was not rendered in time
 GAP_PRESS_STEPS = {"repeat", "catchup", "launch", "launch-again", "guard"}   # v0.33: the steps that press NOTE REPEAT or ARP: the engine may skip a block's
                          # clock hook there. v0.34: and the steps that MUTE a track (launch, launch-again: KNOB BANK + pad; guard: the mixer): a mute
-                         # is an engine setting too and does the same (candidate 9; docs/BUILD.md 73.9). PROPOSED to the owner, whose gate names
-                         # NOTE REPEAT and ARP only: a candidate judged with this list is not promoted without his word.
+                         # is an engine setting too and does the same (candidate 9; docs/BUILD.md 73.9). THE OWNER'S DECISION of 2026-11-30
+                         # (73.10): 3.5 ms in every step with no engine-setting call (NOTE REPEAT, ARP, a mute); in the steps that make one a
+                         # gap may show and must be caught up.
 GAP_PRESS_MS = 12.0      # v0.33: in those steps: at most three missed hooks (four blocks, 11.6 ms): what the catch-up runs
 SCREEN_PICTURES = 47     # the tour of screen-tour.json v0.5 (tabby-v1.6: step-input-stopped); fewer compared pictures fails
 SCREEN_NOT_TAKEN = {"save-project", "clips-stop-to-save"}   # the two pictures the tour cannot take on the device (a save in progress)

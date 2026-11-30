@@ -7923,3 +7923,35 @@ on the mixer page and read back as found.)
 **Proposed, not decided:** the 3.5 ms holds in every step that makes no such call; the steps that do (repeat,
 catchup, launch, launch-again, guard) may show a gap of up to three missed hooks, caught up. rc-validate v0.34
 judges so; a candidate judged with it is not promoted without the owner's word.
+
+### 73.10 tabby-v1.6 released: candidate 10; the owner's decisions and a standing rule (2026-11-30)
+
+Commit e4d5c44, build `b2bbcf9fab71cc8c`, 01:30 to 04:49, promotion off. Every step passed. compare-runs: 21 rows
+worse than tabby-v1.5.1-rc2, all one figure (the EVENT LEAD soak, the USB band of the worst segment: 2.16 ms against
+1.55; in that segment the device's own latest send 1.45 ms). Held at 05:00 for the owner's word on that row and on
+the gate's wording (73.9).
+
+**The owner's decisions (2026-11-30):**
+
+1. **The gate:** "3.5 ms in every step with no engine-setting call (NOTE REPEAT, ARP, a mute); in steps that make
+   one, a gap may show and must be caught up." (rc-validate's GAP_PRESS_STEPS: repeat, catchup, launch,
+   launch-again, guard; the step `catchup` proves the catching up.)
+2. The EVENT LEAD soak's USB row is accepted for this release (tools/linux/compare-accept.json).
+3. The two next features are released together as tabby-v1.7.
+
+**A standing rule, in the owner's words:** "if a row read by this computer (DIN or USB band) is worse than the last
+release but inside its limit, and the device's own figure for the same segment is normal, accept it yourself,
+record it in the release notes, and promote. Stop for my word only when a device-side figure is worse, a limit
+fails, or a gate rule would have to change."
+What that means for the comparison: a row of this computer's reading (a `din/` or `usb/` band, span or error of a
+`-summary.json` or `-soak.json`, or the matching figure of a step's line) that is worse, inside its limit, with the
+same play's `fg/late_max_ms` and `worst/running/late_ms` not worse by the comparison's own rule: accepted by the
+session, listed in the release notes with both figures. Everything else that is worse stops for the owner.
+To build next: compare-runs applies this by itself and prints such rows as ACCEPTED BY RULE.
+
+Promoted at 12:11, behind the guard, stage by stage on the tested commit as for tabby-v1.5.1 (71.5): the comparison
+(its 21 worse rows checked to be exactly the accepted row, no other), the device gate and the suite gate (both ok
+for e4d5c44), the tag, `make promote` as the release session. The acceptance file is a commit, and a commit after
+the device run has no device gate: that is why the promote-only mode could not be used. To build next: the
+acceptance file read from the commit AFTER the tested one without losing the gate, when that commit touches nothing
+but the acceptance file and documents.
