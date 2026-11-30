@@ -26,9 +26,10 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.34
+Version: 0.35
 
 Revision log
+    v0.35 2026-11-30  The step `scenepc` (run-scenepc.py, tabby-v1.7).
     v0.34 2026-11-29  The steps that mute a track may show a caught-up hook gap too (proposed to the owner).
     v0.33 2026-11-29  The owner's gate: no missed block left uncaught while a song runs: the step `catchup`; `audio-gap` by it.
     v0.32 2026-11-29  The step `audio-gap`: the firmware's own audio-interrupt gap record, running and stopped, THE GATE.
@@ -330,6 +331,8 @@ def main():
         # v0.33 (tabby-v1.6; the owner's gate and conditions of 2026-11-29): no missed block left uncaught while a song runs: 80
         # presses and releases of NOTE REPEAT on the SMK-37's own clock and following this computer's
         test("catchup", "run-catchup.py", extra=("--tag", rc_tag), timeout=900)
+        # v0.35 (tabby-v1.7): the scene program change on the song's SCENE CH, sent and received
+        test("scenepc", "run-scenepc.py")
         test("launch", "run-launch.py", rewrite=False)
         test("launch-again", "run-launch.py")
         # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change

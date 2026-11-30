@@ -73,7 +73,7 @@ a line on the page costs 0.4 to 1 KB; an engine change 1 to 3 KB).
 | # | Feature (MC-707) | Why it ranks here | Flash | Notes |
 | ---: | --- | --- | ---: | --- |
 | 10 | Edit all events of a step together | Editing comfort | 0.5 KB | the shift is done (v04.21) |
-| 11 | Scene program change on a control channel; Tx switches per track | Only if asked | 1 KB | |
+| 11 | Scene program change on a control channel; Tx switches per track | Scene program change: done (tabby-v1.7: SCENE CH on CLIP SETTING, sent and received; 320 bytes). Tx switches per track: only if asked | 1 KB | |
 
 The user's order of 2026-11-18 is built. The user's word of the same evening: no chord note repeat, no scene program
 change (11), no step-events edit (10) for now. tabby-v1.0 adds no feature. About 13.6 KB can be spent above the 15 KB
