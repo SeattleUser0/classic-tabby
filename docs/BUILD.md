@@ -7886,3 +7886,15 @@ Built: `ct_catch_up = 1` at power-on (request 17 switches it off for a test). rc
 hooks, what the catch-up runs); STOPPED: a gap over two blocks must have a flash operation with it; its size is the
 save (the audio suspended on purpose), not limited here.
 Image 495556 + the switch's default (same size), margin 23901.
+
+### 73.8 tabby-v1.6-rc8: the release build, short; one wrong age in the record (2026-11-29)
+
+Commit 09d9288, build `d367962b1db0b90a`, 16:42 to 18:24. `catchup` 11 of 11 with the catch-up on by itself: own
+clock 22 gaps of 80, 22 caught up, the bars after 0.20 to 0.64 ms from the grid, clock intervals 18.21 to 23.48 ms
+of 20.91; following 13 gaps, 13 caught up, the bars +4.25 ms against the master's pulses (before +4.28). RUNNING
+3.05 ms at most outside the two steps that press NOTE REPEAT, 5.81 in them. Every other step passed.
+`audio-gap` FAILED on its stopped rule: after the step `stop` a gap of 78.34 ms "without a flash operation". It
+came right behind a save (that step sends one at the stop). The record takes "now" from what the last control pass
+left; the save keeps the control task for the whole write and stamps its flash operations with the real time, so
+the stamp lay after "now" and the age came out as a very large number. An age that would be negative is 0 now
+(`GAP_AGE`). The device was right; the record's arithmetic was mine.

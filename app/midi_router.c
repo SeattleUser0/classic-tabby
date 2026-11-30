@@ -522,10 +522,13 @@ static FM1_AUDIO_CODE void gap_note(uint32_t interval)
         if (interval <= r->late) continue;
         r->late = interval; r->at = now;
         r->cmd = late_ctx.cmd; r->op = late_ctx.op; r->kind = late_ctx.kind; r->id = late_ctx.id;
-        uint32_t d = now - late_ctx.remote_at; r->cmd_ms = (late_ctx.any & 1) && d < 0xffffU ? (uint16_t)d : 0xffffU;
-        d = now - late_ctx.panel_at; r->panel_ms = (late_ctx.any & 2) && d < 0xffffU ? (uint16_t)d : 0xffffU;
-        d = now - late_ctx.flash_at; r->flash_ms = (late_ctx.any & 4) && d < 0xffffU ? (uint16_t)d : 0xffffU;
-        d = now - late_ctx.transport_at; r->transport_ms = (late_ctx.any & 8) && d < 0xffffU ? (uint16_t)d : 0xffffU;
+        /* `now` is the time the last control pass left; a save keeps the control task for 0.1 s and stamps its flash
+         * operations with the real time, so a stamp can lie AFTER `now`: that is an age of 0, not of 49 days (candidate 8:
+         * a gap of 78 ms right behind a save read "no flash operation near") */
+#define GAP_AGE(at, have) ((late_ctx.any & (have)) ? ((int32_t)(now - (at)) < 0 ? 0U : now - (at) < 0xffffU ? (uint16_t)(now - (at)) : 0xffffU) : 0xffffU)
+        r->cmd_ms = GAP_AGE(late_ctx.remote_at, 1); r->panel_ms = GAP_AGE(late_ctx.panel_at, 2);
+        r->flash_ms = GAP_AGE(late_ctx.flash_at, 4); r->transport_ms = GAP_AGE(late_ctx.transport_at, 8);
+#undef GAP_AGE
         r->gap = 0; r->page = late_ctx.page_now; r->status = 0; r->lane = 0;
         r->flags = (uint8_t)(running | (r->flash_ms < 250U ? 2U : 0U)
                              | (r->cmd_ms < 250U && r->cmd != 25 && r->cmd != 29 ? 4U : 0U) | (ct_flash_busy ? 8U : 0U));

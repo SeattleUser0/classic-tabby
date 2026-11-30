@@ -2,9 +2,9 @@ Step input on the STEP page: play the notes one after the other and the step mov
 
 # Classic Tabby tabby-v1.6: step input that moves on by itself
 
-- Firmware package build ID: `d367962b1db0b90a` (first 16 hex digits). App image 495556 bytes (measured), margin 23901 bytes
-  below the 519457-byte limit. From tabby-v1.5.1 (`9867cdab400d5af9`): +1152 bytes (step input 320; the clock hook's
-  record, the skip counters and the catch-up 832). At least 15360 bytes stay free for
+- Firmware package build ID: `b2bbcf9fab71cc8c` (first 16 hex digits). App image 495588 bytes (measured), margin 23869 bytes
+  below the 519457-byte limit. From tabby-v1.5.1 (`9867cdab400d5af9`): +1184 bytes (step input 320; the clock hook's
+  record, the skip counters and the catch-up 864). At least 15360 bytes stay free for
   fixes. Free RAM 137228 bytes.
 - Installing over tabby-v04.2 to tabby-v1.5.1 keeps storage as it is. Take a Full backup first anyway.
 - **Going back to older firmware:** songs saved on tabby-v04.10 or later cannot be read by older firmware. Go back to
@@ -17,7 +17,8 @@ Step input on the STEP page: play the notes one after the other and the step mov
   the device's picture of the new screen for the manual. Candidate 2, the full run, failed one bar-line check on the
   test's own time stamp (docs/BUILD.md 73.2); candidates 3 and 4, the same firmware, passed every step and were held back to trace one counter of the device
   (the longest gap between audio interrupts; 73.3, 73.4). Candidates 5 to 7 brought the firmware's own record and found the NOTE REPEAT
-  fault with it (73.5 to 73.7); candidate 8 is the short run of the release build, candidate 9 the full one.
+  fault with it (73.5 to 73.7); candidates 8 and 9 are short runs of the release build (8: the record read a flash operation's
+  age wrongly right behind a save), candidate 10 the full one.
 
 ## What changed
 
