@@ -154,7 +154,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-repeat.py` | tools/linux/hw/run-repeat.py:37 |  |
 | `tools/linux/hw/run-scenechain.py` | tools/linux/hw/run-scenechain.py:23 |  |
 | `tools/linux/hw/run-sceneedit.py` | tools/linux/hw/run-sceneedit.py:26 |  |
-| `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:36 |  |
+| `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:42 |  |
 | `tools/linux/hw/run-scenes.py` | tools/linux/hw/run-scenes.py:25 |  |
 | `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:25 |  |
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:56 |  |

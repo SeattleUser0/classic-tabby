@@ -21,16 +21,22 @@ track 2 plays pitch 36 on channel 2 on every bar line, track 1 pitch 60 in scene
     5. The chain held on scene 1, a program change 1 sent in on channel 16: at the next bar line track 1 plays
        pitch 72 (scene 2), and the song says scene 2. Program change 0: scene 1 again.
     6. The program change of the scene that plays, sent in: nothing changes (no loop with a device that echoes).
-    7. A program change on another channel (1) and a number beyond the song's scenes on channel 16: nothing changes.
+    7. A number beyond the song's scenes on channel 16: nothing changes. (A program change on another channel is not
+       sent: it would go to that channel's track and change its sound.)
     8. Stopped, a program change 1 sent in: SEQ PLAY starts in scene 2 (track 1's first note is 72).
     9. SCENE CH back to OFF; the panel as it was found; no audio underrun.
 
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-scenepc.py --out DIR [--song 7]
 
-Version: 0.1
+Version: 0.3
 
 Revision log
+    v0.3  2026-11-30  No program change on another channel any more: it changed track 1's sound on the device.
+    v0.2  2026-11-30  After its first run on a device (tabby-v1.7-rc1, 8 of 10): the test song has four scenes, not two; the
+                      first scene must say its number at SEQ PLAY (the firmware did not: fixed there); "nothing queued"
+                      reads 255. The owner's addition: the echo test (every program change sent back, at once and
+                      after 150 ms).
     v0.1  2026-11-30  First version (not yet run on a device).
 """
 import os as _oc_os, sys as _oc_sys; _oc_sys.path.insert(0, _oc_os.path.join(_oc_os.path.dirname(_oc_os.path.abspath(__file__)), "../../../scripts")); import oc_guard; oc_guard.check()   # OC-GUARD: the Orange Cat soak rule, before anything else (scripts/oc_guard.py)
@@ -59,6 +65,7 @@ def main():
     p.add_argument("--din", default="H4MIDI-WC Port 1")
     p.add_argument("--channel", type=int, default=16)
     p.add_argument("--tolerance", type=float, default=3.0)
+    p.add_argument("--echo-delays", default="0,150", help="ms: the echo test sends every program change back after each of these delays")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -129,11 +136,40 @@ def main():
             at = [pp for tt, pp in lead if b is not None and -10e6 <= tt - b <= 60e6]
             rows.append({"ms_from_bar": None if b is None else round((t - b) / 1e6, 2), "channel": ch + 1, "program": prog, "track1": at})
         log["sent"] = rows
-        good = (len(rows) >= 3 and all(r["channel"] == a.channel and r["ms_from_bar"] is not None and abs(r["ms_from_bar"]) <= a.tolerance for r in rows)
-                and all(r["track1"] and ((r["program"] == 0 and 60 in r["track1"]) or (r["program"] == 1 and 72 in r["track1"])) for r in rows)
-                and {r["program"] for r in rows} == {0, 1})
-        check(good, "every scene entry sends its number on channel %d on the bar line: %d program changes in %d bars" % (a.channel, len(rows), len(bars)),
+        # v0.2: the test song has FOUR scenes (1 and 3: track 1 plays 60; 2 and 4: 72), one bar each: the numbers go 0, 1, 2, 3,
+        # 0 ... and the first scene says its number at SEQ PLAY too: as many program changes as bars
+        scenes = l.setup_state()["scenes"]
+        good = (len(rows) >= 4 and len(rows) == len(bars) and all(r["channel"] == a.channel and r["ms_from_bar"] is not None and abs(r["ms_from_bar"]) <= a.tolerance for r in rows)
+                and all(r["track1"] and (72 if r["program"] % 2 else 60) in r["track1"] for r in rows)
+                and [r["program"] for r in rows] == [k % scenes for k in range(len(rows))])
+        check(good, "every scene entry, the first at SEQ PLAY too, sends its number on channel %d on the bar line: %d program changes in %d bars, the numbers 0 to %d in turn" % (a.channel, len(rows), len(bars), scenes - 1),
               ["%s: PC %d, %s ms from the bar, track 1 %s" % (r["channel"], r["program"], r["ms_from_bar"], r["track1"]) for r in rows[:6]])
+        # 4b. v0.2 (the owner's addition of 2026-11-30): SAFE AGAINST ECHO. This computer plays the part of a device that
+        # sends everything back: every program change the SMK-37 sends on the channel is sent in again on USB, at once
+        # (--echo-delays 0) and after a delay (150 ms: a slow device; inside the same scene). The chain runs through
+        # the song's scenes. To SEE, as without the echo: one program change a bar, the numbers in turn, none twice,
+        # track 1 on the scene's pitch, and nothing queued by the echoes.
+        for delay in [float(x) for x in a.echo_delays.split(",")]:
+            t0 = T.now_ns(); seen = 0; echoed = 0; due = []
+            l.play_song(a.song - 1)
+            end = time.monotonic() + 9 * cycle + 0.6
+            while time.monotonic() < end:
+                l.messages(2)
+                pcs_now = [(t, m) for t, m in list(din.messages) if t >= t0 and len(m) == 2 and m[0] == (0xC0 | (a.channel - 1))]
+                for t, m in pcs_now[seen:]:
+                    due.append((time.monotonic() + delay / 1000.0, bytes(m)))
+                seen = len(pcs_now)
+                while due and due[0][0] <= time.monotonic():
+                    l.send(due.pop(0)[1]); echoed += 1
+            queued = l.remote_status().get("queued")
+            l.stop_song(); idle(0.6)
+            pcs, bars, lead = since(t0)
+            seq = [prog for _, ch, prog in pcs if ch == a.channel - 1]
+            pitch_ok = all(any(pp == (72 if (k % scenes) % 2 else 60) for tt, pp in lead if -10e6 <= tt - b <= 60e6) for k, b in enumerate(bars))
+            log.setdefault("echo", []).append({"delay_ms": delay, "sent_by_the_device": seq, "echoed_back": echoed, "bars": len(bars), "queued_at_the_end": queued})
+            check(len(bars) >= 8 and echoed >= 8 and seq == [k % scenes for k in range(len(seq))] and len(seq) == len(bars) and pitch_ok and queued in (None, 255),
+                  "ECHO, every program change sent back in %s: %d bars, %d program changes from the SMK-37, each scene entered once and in turn, none repeated, nothing queued" % (
+                      "at once" if not delay else "after %.0f ms" % delay, len(bars), len(seq)), "sent %s; %d echoed back; queued %s" % (seq, echoed, queued))
         # 5. received: recalls the scene. The chain held on scene 1 first (SCENES, K3; pad 1).
         l.show_page("scenes"); idle(0.3)
         if not l.setup_state().get("hold"):
@@ -147,11 +183,15 @@ def main():
         # 6. the scene that plays: nothing
         t3 = T.now_ns(); l.send(bytes([0xC0 | (a.channel - 1), 0])); same = pitch_at_next_line(t3); idle(0.3)
         st = l.remote_status()
-        check(same and 60 in same and st["row"] == 0 and not st.get("queued"), "the program change of the scene that plays changes nothing", (same, st["row"], st.get("queued")))
+        check(same and 60 in same and st["row"] == 0 and st.get("queued") in (None, 255), "the program change of the scene that plays changes nothing (no scene queued: 255)", (same, st["row"], st.get("queued")))
         # 7. another channel, and a number beyond the scenes
-        t4 = T.now_ns(); l.send(bytes([0xC0, 1])); l.send(bytes([0xC0 | (a.channel - 1), 100])); other = pitch_at_next_line(t4); idle(0.3)
+        # v0.3: only the number beyond the scenes. v0.1 and v0.2 also sent a program change on channel 1 "to see that it is
+        # not taken": it is not taken by the song, so it went where a program change on channel 1 always goes: to track
+        # 1's own sound, which it changed (PIANO 1 became ORGAN 1 on the owner's device; the screen step found it). A
+        # test does not send a program change to a track.
+        t4 = T.now_ns(); l.send(bytes([0xC0 | (a.channel - 1), 100])); other = pitch_at_next_line(t4); idle(0.3)
         st = l.remote_status()
-        check(other and 60 in other and st["row"] == 0, "a program change on channel 1, and number 100 on channel %d: nothing changes" % a.channel, (other, st["row"]))
+        check(other and 60 in other and st["row"] == 0, "number 100 on channel %d (beyond the song's scenes): nothing changes" % a.channel, (other, st["row"]))
         l.stop_song(); idle(0.6)
         # 8. stopped: reserved for SEQ PLAY
         l.send(bytes([0xC0 | (a.channel - 1), 1])); idle(0.4)

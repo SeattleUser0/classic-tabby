@@ -1,8 +1,8 @@
 {
- "guide_sha256": "113c8e8ec333e88ec8dc179856bcc78871f14ae0ac3c00f3bec16c4a9f86ce7c",
+ "guide_sha256": "c2ab7d1edbac2ac733e025ae4151037f9a8fb58827ae5e437a965d201af08bfc",
  "pictures_sha256": "beec45ab70743949ad0ddab97f9264bddcd98f99e62be57c9d8840552a209077",
  "pictures": 34,
- "bytes": 1198657,
+ "bytes": 1199619,
  "pages": 64,
  "paper": "US Letter",
  "for": "tabby-v1.7",

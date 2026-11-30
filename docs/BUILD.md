@@ -7978,3 +7978,25 @@ onto the release and merged.
 - compare-runs v0.8: the owner's standing rule (73.10): this computer's DIN / USB rows that are worse, inside the
   limit, with the device's own figure of the same play normal: ACCEPTED BY RULE, listed for the release notes.
   Tried on tabby-v1.6-rc10 against tabby-v1.5.1-rc2: PASS, the EVENT LEAD soak's rows accepted by the rule.
+
+### 74.1 tabby-v1.7-rc1: the new tests' first run; a test of mine changed a sound on the device (2026-11-30)
+
+Commit 9636cfd, build `e4f9efb0438e59aa`, 13:05 to 14:33, short. stepall 11 of 11; catchup 11 of 11; audio-gap PASS.
+
+- **scenepc 8 of 10.** (a) The scene a song starts in sent no program change: a start does not come through
+  `song_switch`. Firmware: sent at SEQ PLAY too (not at a follow start in the middle of a scene). (b) The test
+  expected two scenes; the test song has four (numbers 0 to 3 in turn). (c) "Nothing queued" reads 255; the test
+  took it for a queued scene. The device was right in (b) and (c).
+- **screen 41 of 47**: home, knob-bank, knob-bank-track, para and two of them while playing: track 1's voice read
+  ORGAN 1 where it is PIANO 1. Cause: scenepc sent a program change 1 on channel 1 "to see that the song does not
+  take it". The song did not take it, so it went where it always goes: to track 1's own sound. A program change 0 on
+  channel 1 was sent afterwards to put it back; the next candidate's screen step shows whether the page reads PIANO 1
+  again. run-scenepc v0.3 sends no program change to a track. (The project on the device is not saved by this: the
+  voice came back by the same road it left.)
+
+**The owner's addition (2026-11-30): SCENE CH safe against echo.** A program change for the scene the song is in, for
+the one it sent last (`scene_pc_sent`), or for the one that is queued is ignored. run-scenepc v0.2: this computer
+sends every program change the SMK-37 sends on the channel back to it over USB, at once and after 150 ms, while the
+chain runs through the four scenes for nine bars: one program change a bar, the numbers in turn, none twice, track
+1 on the scene's pitch, nothing queued. The guide, TESTING-GUIDE and CONTROL-MAP say that SCENE CH also listens and
+what an echo does (nothing).

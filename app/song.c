@@ -1236,6 +1236,9 @@ FM1_AUDIO_CODE void song_tick(unsigned tempo)
         for (unsigned s = 0; s <= SONG_TRACKS; ++s) streams[s].active = 0;
         armed[0] = 1; armed_row[0] = rowset[0].row; armed[1] = 0; streamed[0] = 1;
         if (fresh) { stream_begin(0, 0, 0); stream_run_one(&streams[0]); }
+        /* tabby-v1.7: the scene the song starts in says its number too (candidate 1: the first scene sent none: a start
+         * does not come through song_switch). Not at a follow start in the middle of a scene (`fresh` is 0 there). */
+        if (fresh && scene_ch) { scene_pc_sent = (uint8_t)(rowset[0].row & 127U); groove_midi_song_event(scene_ch - 1U, 0xc0, scene_pc_sent, 0); }
         memset(roll_step, 255, sizeof roll_step);
         for (unsigned t = 0; t < SONG_TRACKS; ++t) {
             struct track *k = &tr[t];
@@ -1520,7 +1523,10 @@ void song_poll(void)
         unsigned row = scene_pc_in; scene_pc_in = 255;
         if (row < record.rows) {
             if (!state) reserve_scene = (uint8_t)row;   /* stopped: SEQ PLAY starts there (scene 1 is where it starts anyway) */
-            else if (state == 1 && row != jump_row && row != rowset[cur].row) (void)song_queue_jump(row);
+            /* the owner's addition of 2026-11-30: SAFE AGAINST ECHO. A program change for the scene the song is in, for the
+             * one it sent last, or for the one that is queued already is ignored: a device (or a cable) that sends ours
+             * back cannot recall the scene again or start a loop. tools/linux/hw/run-scenepc.py echoes every one back. */
+            else if (state == 1 && row != jump_row && row != rowset[cur].row && row != scene_pc_sent) (void)song_queue_jump(row);
         }
     }
     if (!state) return;
