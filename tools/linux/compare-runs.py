@@ -78,7 +78,7 @@ IGNORED = {
     "usb_pauses_ms": "as din_pauses_ms", "din_bytes_missing": "the clock bytes inside that pause: as din_pauses_ms", "longest_pause_ms": "as din_pauses_ms", "bytes_missing": "as din_pauses_ms",
     "save_taken_ms": "how long the save takes: as din_pauses_ms",
     "eight lines, DIN as this computer times it": "two states that follow this computer (kept awake: one late time stamp in some plays), not the device; a limit in the step timing-pages; the device's own figure is compared instead",
-    "irq_peak_ms": "the longest gap between audio interrupts SINCE POWER-ON: it only rises until the next restart, so a play's figure is the history of everything before it (tabby-v1.6-rc3: 22.61 ms in every table, inherited from before the run); compared in part 4 from the run's own record, and only between runs that both began with an install",
+    "irq_peak_ms": "the audio interrupt's longest measured time SINCE POWER-ON (the board code's peak; I had called it a gap between interrupts, wrongly): it only rises until the next restart, so a play's figure is the history of everything before it (tabby-v1.6-rc3: 22.61 ms in every table, inherited from before the run); compared in part 4 from the run's own record, and only between runs that both began with an install",
     "at_min": "when in the run a segment was taken", "at_ms": "when since power-on the worst send was (a time stamp)",
     "clock_parted_ms": "this computer's clock steering", "clock_bend_ms": "this computer's clock steering", "t_ms": "a time stamp", "tolerance_ms": "a limit, not a result", "deadline_ms": "a constant",
     "band_limit_ms": "a limit", "band_limit_many_ms": "a limit", "period_ms": "the clock's period: the tempo (judged by the clock ratio in the step timing)",

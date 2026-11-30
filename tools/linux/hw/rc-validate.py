@@ -26,9 +26,10 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.32
+Version: 0.33
 
 Revision log
+    v0.33 2026-11-29  The owner's gate: no missed block left uncaught while a song runs: the step `catchup`; `audio-gap` by it.
     v0.32 2026-11-29  The step `audio-gap`: the firmware's own audio-interrupt gap record, running and stopped, THE GATE.
     v0.31 2026-11-29  The step `irq-peak`: the SDK's interrupt-gap counter after every step; whether the run began with an install.
     v0.30 2026-11-28  The step `stepinput` (run-stepinput.py, tabby-v1.6); 47 screen pictures.
@@ -95,8 +96,8 @@ RATIO_LIMITS = (0.9990, 1.0010)   # the device's tempo against this computer's r
 BLOCK_MS = 2.9           # one audio block: a render peak at or over it is an underrun in the making
 GAP_RUNNING_MS = 3.5     # v0.32: while a song runs, between two audio interrupts: one block (2.90 ms) and 0.6 ms for an interrupt that
                          # has to wait for a short masked stretch; a gap of two blocks is a block of sound that was not rendered in time
-GAP_STOPPED_MS = 21.6    # v0.32: while stopped: one flash erase (17.7 ms at most, measured; interrupts wait for it), the block that was due
-                         # (2.9) and 1 ms
+GAP_PRESS_STEPS = {"repeat", "catchup"}   # v0.33: the steps that press NOTE REPEAT or ARP: the engine may skip a block's clock hook there
+GAP_PRESS_MS = 12.0      # v0.33: in those steps: at most three missed hooks (four blocks, 11.6 ms): what the catch-up runs
 SCREEN_PICTURES = 47     # the tour of screen-tour.json v0.5 (tabby-v1.6: step-input-stopped); fewer compared pictures fails
 SCREEN_NOT_TAKEN = {"save-project", "clips-stop-to-save"}   # the two pictures the tour cannot take on the device (a save in progress)
 SOAK_DIN_SINGLE_MS = {0: 20.0, 2: 26.0}   # largest single DIN error: EVENT LEAD OFF: inside the band limit (20); 1/16: the first note at SEQ PLAY
@@ -321,6 +322,9 @@ def main():
         test("steps", "run-steps.py")
         # v0.30 (tabby-v1.6): step input that moves on by itself (PADS INPUT on the STEP page)
         test("stepinput", "run-stepinput.py")
+        # v0.33 (tabby-v1.6; the owner's gate and conditions of 2026-11-29): no missed block left uncaught while a song runs: 80
+        # presses and releases of NOTE REPEAT on the SMK-37's own clock and following this computer's
+        test("catchup", "run-catchup.py", extra=("--tag", rc_tag), timeout=900)
         test("launch", "run-launch.py", rewrite=False)
         test("launch-again", "run-launch.py")
         # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change
@@ -588,32 +592,41 @@ def main():
         faults = [o for o in own_by_step if o.get("underruns") is not None]
         clean = not faults or (faults[-1]["underruns"] == faults[0]["underruns"] and faults[-1]["dma_overruns"] == faults[0]["dma_overruns"])
         results["irq_peak"] = {"fresh_start": bool(results.get("installed_now")), "first_ms": irq[0][1], "last_ms": irq[-1][1], "rose_after": rose}
-        step("irq-peak", clean, "the longest gap between two audio interrupts since power-on: %.2f ms before the tests, %.2f ms after them (%s); it rose after: %s; underruns and DMA overruns during the run: %s" % (
+        step("irq-peak", clean, "the audio interrupt's longest measured time from its entry to its end since power-on (the board code's peak; what its large values are is not known, docs/BUILD.md 73.6): %.2f ms before the tests, %.2f ms after them (%s); it rose after: %s; underruns and DMA overruns during the run: %s" % (
             irq[0][1], irq[-1][1], "the run began with an install: a fresh count" if results.get("installed_now") else "no install in this run: the count is inherited from before it",
             ", ".join("%s %.2f" % x for x in rose) or "no step", "none" if clean else "SOME"))
-    # v0.32 (tabby-v1.6; the owner's order of 2026-11-29): THE GATE on the audio interrupt: the firmware's own record of the
-    # longest gap between two audio interrupts, read after every step (panel-state.py: since the counters' reset = that
-    # step, and since power-on), apart for the transport running and stopped, with what the device was doing.
-    #   RUNNING: no gap longer than one audio block and a small margin (GAP_RUNNING_MS) in any step.
-    #   STOPPED: no gap longer than one flash erase and the block that was due (GAP_STOPPED_MS); and a gap over two
-    #            blocks must have a flash operation with it (running at that moment, or within 250 ms).
+    # v0.33 (tabby-v1.6; the owner's order and decision of 2026-11-29, docs/BUILD.md 73.7): THE GATE on the block's clock hook.
+    # The firmware's own record of the longest time from one call of the block's clock hook to the next, read after
+    # every step (panel-state.py: since the counters' reset = that step), apart for the transport running and stopped,
+    # with what the device was doing.
+    #   RUNNING, the owner's gate: "no missed block left uncaught while a song runs". The step `catchup` proves the
+    #            catching up (run-catchup.py). Here: in every step that does not press NOTE REPEAT or ARP no gap over one
+    #            block and a small margin (GAP_RUNNING_MS: measured 2.92 to 3.04 ms); in those that do (GAP_PRESS_STEPS)
+    #            at most three missed hooks (what the catch-up runs), GAP_PRESS_MS.
+    #   STOPPED: a gap over two blocks must have a flash operation with it. Its size is not limited here: around flash
+    #            work the audio is suspended on purpose (fm1_audio_suspend) and the hook is not called: 0.07 to 0.25 s
+    #            a save; the clock's pause around a save has its limit in the step `stop`.
     gaps = [(o["after"], o["gap"]) for o in own_by_step if o.get("gap")]
     if gaps:
         def what(r):
             return "on %s%s%s, last remote command %d/%d %s ms before, last panel action %s ms before" % (
                 r["page"], ", A FLASH OPERATION RUNNING" if r["flash_running"] else ", a flash operation %s ms before" % r["flash_ms_before"] if r["flash_within_250ms"] else ", no flash operation near",
                 ", a transfer within 250 ms" if r["transfer_within_250ms"] else "", r["last_remote"][0], r["last_remote"][1], r["remote_ms_before"], r["panel_ms_before"])
-        run_worst = max(gaps, key=lambda g: g[1]["running"]["late_ms"]); stop_worst = max(gaps, key=lambda g: g[1]["stopped"]["late_ms"])
+        plain = [g for g in gaps if g[0] not in GAP_PRESS_STEPS]; press = [g for g in gaps if g[0] in GAP_PRESS_STEPS]
+        run_worst = max(plain, key=lambda g: g[1]["running"]["late_ms"]); stop_worst = max(gaps, key=lambda g: g[1]["stopped"]["late_ms"])
+        press_worst = max(press, key=lambda g: g[1]["running"]["late_ms"]) if press else None
         rw, sw = run_worst[1]["running"], stop_worst[1]["stopped"]
         no_flash = [(a_, g["stopped"]) for a_, g in gaps if g["stopped"]["late_ms"] > 2 * BLOCK_MS and not (g["stopped"]["flash_running"] or g["stopped"]["flash_within_250ms"])]
-        good = rw["late_ms"] <= GAP_RUNNING_MS and sw["late_ms"] <= GAP_STOPPED_MS and not no_flash
+        good = rw["late_ms"] <= GAP_RUNNING_MS and not no_flash and (press_worst is None or press_worst[1]["running"]["late_ms"] <= GAP_PRESS_MS)
         results["audio_gap"] = {"running_ms": rw["late_ms"], "running_after": run_worst[0], "stopped_ms": sw["late_ms"], "stopped_after": stop_worst[0],
+                                "press_steps_running_ms": None if press_worst is None else press_worst[1]["running"]["late_ms"],
                                 "by_step": [{"after": a_, "running_ms": g["running"]["late_ms"], "stopped_ms": g["stopped"]["late_ms"], "stopped_flash": bool(g["stopped"]["flash_running"] or g["stopped"]["flash_within_250ms"])} for a_, g in gaps]}
-        step("audio-gap", good, "the longest gap between two audio interrupts in any step: RUNNING %.2f ms (limit %.1f; after the step %s; %s); STOPPED %.2f ms (limit %.1f; after the step %s; %s)%s" % (
-            rw["late_ms"], GAP_RUNNING_MS, run_worst[0] or "(before the tests)", what(rw), sw["late_ms"], GAP_STOPPED_MS, stop_worst[0] or "(before the tests)", what(sw),
+        step("audio-gap", good, "the longest time between two calls of the block's clock hook in any step: RUNNING %.2f ms (limit %.1f; after the step %s; %s); in the steps that press NOTE REPEAT (%s) %s ms (limit %.1f: missed hooks are caught up, the step catchup); STOPPED %.2f ms (after the step %s; %s; the audio is suspended around flash work)%s" % (
+            rw["late_ms"], GAP_RUNNING_MS, run_worst[0] or "(before the tests)", what(rw), ", ".join(sorted(GAP_PRESS_STEPS)), "-" if press_worst is None else "%.2f" % press_worst[1]["running"]["late_ms"], GAP_PRESS_MS,
+            sw["late_ms"], stop_worst[0] or "(before the tests)", what(sw),
             "; A STOPPED GAP OVER TWO BLOCKS WITHOUT A FLASH OPERATION after: " + ", ".join("%s %.2f" % (a_ or "(before)", r["late_ms"]) for a_, r in no_flash) if no_flash else ""))
     else:
-        step("audio-gap", False, "the firmware gave no audio-interrupt gap record")
+        step("audio-gap", False, "the firmware gave no record of the block's clock hook")
     failed = [s["step"] for s in results["steps"] if not s["pass"]]
     results["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     results["unanswered_commands"] = unanswered    # v0.15

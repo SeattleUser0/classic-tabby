@@ -314,7 +314,7 @@ volatile uint32_t ct_audio_skips[7];  /* tabby-v1.6: why an audio interrupt did 
 /* tabby-v1.6: a block whose clock hook the engine did not call while a song ran (measured: NOTE REPEAT pressed, in one
  * press of five: the song and its MIDI clock then stood still for that block, 2.9 ms later from then on). fg_missed:
  * how many hooks were missed before this one; with ct_catch_up on they are run now. Counted in ct_caught_up. */
-static uint8_t fg_missed, ct_catch_up, fg_running_now; static uint32_t ct_caught_up;   /* fg_running_now: left by every control pass */
+static uint8_t fg_missed, ct_catch_up = 1, fg_running_now; static uint32_t ct_caught_up;   /* fg_running_now: left by every control pass. The catch-up is ON (the owner's condition 1 of 2026-11-29); command 25 request 17 switches it off for a test */
 static volatile uint8_t fg_run;       /* the timer was started */
 static uint8_t fg_live;               /* this block: the timer ticks, events get the look-ahead */
 static uint32_t fg_base, fg_len = FG_BLOCK, fg_block_at, fg_ticks_seen;

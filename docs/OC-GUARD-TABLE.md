@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 114 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 115 scripts.
 
 ## Makefile targets
 
@@ -134,12 +134,13 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:80 | 120 |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:81 | 121 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
 | `tools/linux/hw/run-15.py` | tools/linux/hw/run-15.py:103 |  |
 | `tools/linux/hw/run-barline.py` | tools/linux/hw/run-barline.py:46 |  |
+| `tools/linux/hw/run-catchup.py` | tools/linux/hw/run-catchup.py:50 |  |
 | `tools/linux/hw/run-chain.py` | tools/linux/hw/run-chain.py:28 |  |
 | `tools/linux/hw/run-clips.py` | tools/linux/hw/run-clips.py:37 |  |
 | `tools/linux/hw/run-follow.py` | tools/linux/hw/run-follow.py:44 |  |

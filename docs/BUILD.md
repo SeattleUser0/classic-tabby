@@ -7848,3 +7848,41 @@ it does not render (not a receive interrupt, suspended, the first after a resume
 did not render) and the suspends asked for; and a catch-up, OFF unless switched on by command 25 request 18: a hook
 that finds one to three hooks were missed while a song runs calls the block's work that many times more, so that
 the song and the clock go on in time. +256 bytes: image 495556, margin 23901.
+
+### 73.7 The skipped clock hook: what happens, the catch-up measured, the owner's gate (2026-11-29)
+
+Candidate 7 (commit 751ec95, build `c8b6fa3e9bffecfc`, 15:03 to 16:32: the measuring build; its `audio-gap` failed
+as built: the catch-up off, and the stopped limit of 21.6 ms that 73.6 shows to be a wrong premise).
+
+**What happens in the skipped block** (100 presses and releases of NOTE REPEAT while the song played, the counters
+read around each): 34 with the gap of two blocks; in none of them did any skip counter of the audio interrupt
+move (not suspended, not too early, not too late, the engine rendered), the block count went on, no underrun, no
+overrun. The interrupt runs and RENDERS the block; the engine only does not call the block's clock hook in it. So
+the sound of the block is not missing; what stands still is what the hook advances: the song's tick and the MIDI
+clock's phase. (Not recorded as audio; the render counters are the evidence.)
+
+**The catch-up measured** (tools/linux/hw/run-catchup.py, the measuring build with the catch-up switched on by
+command 25 request 18; 80 presses and releases each):
+
+| | Gaps | Caught up | The bar lines after the presses | Clock bytes |
+| --- | ---: | ---: | --- | --- |
+| own clock, catch-up ON | 24 | 24 | 0.17 to 0.81 ms from the grid of the 11 bars before | whole bars (96 a bar); intervals 18.06 to 23.50 ms of a period of 20.88: no burst |
+| own clock, catch-up OFF | 25 | 0 | 72.4 to 73.3 ms late | |
+| following this computer's clock, ON | 19 | 19 | +4.54 ms against the master's pulses; before the presses +4.38 | the SMK-37 sends none while it follows |
+| following, OFF | 21 | 0 | +3.5 to +5.2 ms against the master; before +3.5 to +4.9 | |
+
+Following, the song is not left behind even without the catch-up (the follow logic takes its place from the
+master's pulses), and the catch-up does not push it ahead.
+
+**The owner's decision (2026-11-29):** the gate is "no missed block left uncaught while a song runs", with 3.5 ms
+kept for every step that does not press NOTE REPEAT or ARP. Conditions: (1) the catch-up on by default in the
+release build; (2) tested with the SMK-37 following an outside clock as well as on its own, the bar lines against
+the master's clock; (3) the caught-up clock bytes not as a burst: no interval under half a clock period; (4) say
+whether the block's sound is missing, and if so in the guide (it is not).
+
+Built: `ct_catch_up = 1` at power-on (request 17 switches it off for a test). rc-validate v0.33: the step `catchup`
+(run-catchup.py v0.2: both ways, the five things above as checks, the catch-up found ON without being switched);
+`audio-gap`: RUNNING at most 3.5 ms in every step but `repeat` and `catchup`, there at most 12 ms (three missed
+hooks, what the catch-up runs); STOPPED: a gap over two blocks must have a flash operation with it; its size is the
+save (the audio suspended on purpose), not limited here.
+Image 495556 + the switch's default (same size), margin 23901.
