@@ -47,9 +47,12 @@ Usage
        as CARRIED even when it matches the last release: a regression the last release brought in would otherwise be
        carried forward unseen. CARRIED rows do not change the exit code.
 
-Version: 0.7
+Version: 0.8
 
 Revision log
+    v0.8  2026-11-30  The owner's standing rule: this computer's DIN / USB rows that are worse, inside the limit, with the
+                      device's own figure normal, are ACCEPTED BY RULE. Step lines whose figures are table rows are
+                      not judged a second time.
     v0.7  2026-11-29  irq_peak_ms is a since-power-on counter: not a row of the tables; compared from the run's own record
                       between runs that both began with an install.
     v0.6  2026-11-28  The bar line's zones by both ends of a press's command, as run-barline v0.6.
@@ -79,6 +82,7 @@ IGNORED = {
     "save_taken_ms": "how long the save takes: as din_pauses_ms",
     "eight lines, DIN as this computer times it": "two states that follow this computer (kept awake: one late time stamp in some plays), not the device; a limit in the step timing-pages; the device's own figure is compared instead",
     "irq_peak_ms": "the audio interrupt's longest measured time SINCE POWER-ON (the board code's peak; I had called it a gap between interrupts, wrongly): it only rises until the next restart, so a play's figure is the history of everything before it (tabby-v1.6-rc3: 22.61 ms in every table, inherited from before the run); compared in part 4 from the run's own record, and only between runs that both began with an install",
+    "a soak's summary of its segments": "the DIN and USB figures of <soak>-soak.json are copies of the rows of the segments' own tables (<soak>-NN-summary.json), which are compared, with the device's figure beside them",
     "at_min": "when in the run a segment was taken", "at_ms": "when since power-on the worst send was (a time stamp)",
     "clock_parted_ms": "this computer's clock steering", "clock_bend_ms": "this computer's clock steering", "t_ms": "a time stamp", "tolerance_ms": "a limit, not a result", "deadline_ms": "a constant",
     "band_limit_ms": "a limit", "band_limit_many_ms": "a limit", "period_ms": "the clock's period: the tempo (judged by the clock ratio in the step timing)",
@@ -231,7 +235,10 @@ def run(a):
             xf = [float(x) for x in re.findall(ms_re, xs["summary"])] if xs else []
             if len(xf) == len(of):
                 of = [max(p_, q_) for p_, q_ in zip(of, xf)]
-        if s["step"] != "lateness" and of and len(of) == len(nf):
+        in_tables = s["step"] in ("soak", "soak-lead", "soak-song", "timing", "timing-pages", "clips", "actions-plays")   # v0.8: their figures are rows of part 3
+        if in_tables:
+            pass
+        elif s["step"] != "lateness" and of and len(of) == len(nf):
             grown = [(i, o_, n_) for i, (o_, n_) in enumerate(zip(of, nf)) if time_worse(n_, o_)]
             for i, o_, n_ in grown:
                 mark = "WORSE"; worse.append("step %s: figure %d of its line is %.2f ms, before %.2f at most%s" % (s["step"], i + 1, n_, o_, " in %d runs" % len(olds) if len(olds) > 1 else ""))
@@ -303,7 +310,7 @@ def run(a):
         suffix = os.path.basename(f)[len(npre):]
         if not suffix.endswith(OWN_TABLE) and not os.path.exists(os.path.join(odir, opre + suffix)):
             say("new   %s: a table the old run did not write (nothing to compare it with)" % suffix)
-    rows = 0; left_out = {}; others = {}; rare = []
+    rows = 0; left_out = {}; others = {}; rare = []; by_rule = []
     # v0.2: the files of one family (the 19 segments of a soak, the 9 passes of the song soak, the three one-line runs)
     # are ONE table: a row is the largest value over the family. Segment against segment, the largest of 8000 events
     # in two minutes differs by itself (tried on tabby-v1.5-rc3 against tabby-v1.4-rc5: 24 "worse" rows, none in the
@@ -335,6 +342,8 @@ def run(a):
             # own figure for the same play (fg/late_max_ms) is the row that is compared.
             if what == "time" and fam.startswith("8x-") and path[0] == "din":
                 what, name = "ignored", "eight lines, DIN as this computer times it"
+            if fam.endswith("-soak.json") and path[0] == "segments" and len(path) > 1 and path[1] in ("din", "usb"):
+                what, name = "ignored", "a soak's summary of its segments"   # v0.8: copies of the rows of the segments' own tables
             per_max = [max(r_[path]) for r_ in runs_ if path in r_]; per_sum = [sum(r_[path]) for r_ in runs_ if path in r_]
             ov = [max(per_max)]
             if what == "ignored":
@@ -363,7 +372,23 @@ def run(a):
                 elif time_worse(max(nv), max(ov)):
                     look.append("table %s: %s: %.2f ms, before %s: the largest of a rare event in %d play(s): not gated (counts need %d plays)" % (fam, "/".join(path), max(nv), spread(per_max), files, RARE_PLAYS))
             elif what == "time" and time_worse(max(nv), max(ov)):
-                bad_here.append("%s: %.2f ms, before %s" % ("/".join(path), max(nv), spread(per_max)))
+                # v0.8, the owner's standing rule of 2026-11-30 (docs/BUILD.md 73.10): a row read by THIS COMPUTER (a DIN or USB
+                # band, span or error) that is worse but inside its limit (the limits are the steps'; a failed step is WORSE
+                # by itself), while the device's own figure for the same play is normal, is accepted by the session and
+                # goes into the release notes. "The same play": the file of the family in which the row is largest.
+                # "Normal": that file's fg/late_max_ms not worse than the old runs' largest by this tool's own rule.
+                mine = path[0] in ("din", "usb") or (path[0] == "segments" and len(path) > 1 and path[1] in ("din", "usb"))
+                own_ok = None
+                if mine:
+                    play = max((f for f in new_plays if path in f), key=lambda f: max(f[path]), default=None)
+                    dev = ("fg", "late_max_ms"); old_dev = [max(r_[dev]) for r_ in runs_ if dev in r_]
+                    if play is not None and dev in play and old_dev:
+                        own_ok = not time_worse(max(play[dev]), max(old_dev))
+                        own_txt = "the device's own latest send in that play %.2f ms, before %s" % (max(play[dev]), spread(old_dev))
+                if mine and own_ok:
+                    by_rule.append("table %s: %s: %.2f ms, before %s; %s" % (fam, "/".join(path), max(nv), spread(per_max), own_txt))
+                else:
+                    bad_here.append("%s: %.2f ms, before %s%s" % ("/".join(path), max(nv), spread(per_max), "" if not mine else "; AND the device's own figure is worse or missing (%s)" % (own_txt if own_ok is not None else "no figure")))
             elif what == "fault" and max(nv) > max(ov):
                 bad_here.append("%s: %s, before %s" % ("/".join(path), max(nv), max(ov)))
             elif what == "seen" and sum(nv) < min(per_sum):
@@ -372,6 +397,10 @@ def run(a):
         say("%s %-34s %3d rows compared%s%s" % ("WORSE" if bad_here else "ok   ", fam, n_here, " (%d files, the largest of each row)" % files if files > 1 else "", "".join("\n        " + x for x in bad_here)))
         worse.extend("table %s: %s" % (fam, x) for x in bad_here)
 
+    if by_rule:
+        say(); say("   ACCEPTED BY RULE (this computer's reading worse, inside its limit, the device's own figure normal): into the release notes:")
+        for x in by_rule:
+            say("      ACCEPTED BY RULE: " + x)
     if rare:
         say(); say("   Rare-event rows, gated on the count of plays (worse: more than %d above the largest count before):" % RARE_MARGIN)
         for x in rare:

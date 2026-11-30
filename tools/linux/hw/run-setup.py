@@ -19,9 +19,10 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-setup.py --song N --out DIR
 
-Version: 0.16
+Version: 0.17
 
 Revision log
+    v0.17 2026-11-30  tabby-v1.7: SCENE CH is the last line; EVENT LEAD the last but one.
     v0.15 2026-11-23  tabby-v1.4: a scene is stored with SEQ REC held and an empty pad; a pad held alone stores nothing.
     v0.13 2026-11-18  tabby-v1.0.2: the line EVENT LEAD (skipped on firmware that does not report it).
     v0.14 2026-11-20  The count-in check allows 4.0 ms between the cycle and the time from the first click to Start (Start is
@@ -427,7 +428,9 @@ def main():
         u = l.setup_state()
         if u.get("event_lead") is not None:
             row(18); u = l.setup_state(); lead0 = u["event_lead"]
-            check(u["row"] == u["rows"] - 1 and lead0 == 0, "the last line is EVENT LEAD; the test song never set it: OFF", (u["row"], u["rows"], lead0))
+            # v0.17 (tabby-v1.7): SCENE CH follows EVENT LEAD; EVENT LEAD is the last line but one then
+            tail = 2 if u.get("scene_ch") is not None else 1
+            check(u["row"] == u["rows"] - tail and lead0 == 0, "EVENT LEAD is the last line of the song's page (the last but one from tabby-v1.7); the test song never set it: OFF", (u["row"], u["rows"], lead0))
             l.knob(K1, 2); idle(0.3); two = l.setup_state()["event_lead"]
             l.knob(K1, 9); idle(0.3); top = l.setup_state()["event_lead"]
             l.knob(K1, -9); idle(0.3); back = l.setup_state()["event_lead"]

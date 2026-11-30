@@ -7955,3 +7955,26 @@ for e4d5c44), the tag, `make promote` as the release session. The acceptance fil
 the device run has no device gate: that is why the promote-only mode could not be used. To build next: the
 acceptance file read from the commit AFTER the tested one without losing the gate, when that commit touches nothing
 but the acceptance file and documents.
+
+## 74. tabby-v1.7: the scene program change; all notes of a step together (2026-11-30)
+
+The owner's order of 2026-11-28 (the scene program change first, then all events of a step; built without waiting
+unless an existing control changes) and his word of 2026-11-30 (both in one release). Built on a side branch
+(classic-tabby/next) while tabby-v1.6 waited for its promotion, so that the tested tree stayed as tested; rebased
+onto the release and merged.
+
+- **SCENE CH** (app/song.c, app/screen.c, app/midi_router.c): a song setting, `SONG_SET_SCENE_CH`, header byte 60
+  (`reserved2[4]`: 0 in every song saved before; older firmware ignores it). Sent in `song_switch` at a scene's entry,
+  after the row's own events (`groove_midi_song_event`). Received in `midi_received_body`: `song_scene_pc` takes a
+  program change on that channel (it is not passed on to a track) and the control task recalls the scene
+  (`song_queue_jump`; stopped: `reserve_scene`); the scene that plays or is queued: nothing. The CLIP SETTING page has
+  26 lines (page 4/4: K3 CC, K4 CC, EVENT LEAD, SCENE CH); the page's remote reply has 40 bytes (revision 22).
+- **ALL notes of a step** (app/song.c `song_edit_note_adjust` with `SONG_EDIT_ALL_NOTES`, app/screen.c): K1 one click
+  past the last note. All notes are taken out and put back changed, one undo level for the gesture.
+- Neither changes what an existing control does: SCENE CH is OFF until it is set; K1 stopped at the last note.
+- +640 bytes (320 each; estimates 1.0 and 0.5 KB): image 496228, margin 23229, free RAM 137164.
+- tools/linux/hw/run-scenepc.py and run-stepall.py (the steps `scenepc`, `stepall`), not yet run on a device when
+  this is written; tests/workbench/setup-sim.mjs and run-setup.py v0.17 know the new last line.
+- compare-runs v0.8: the owner's standing rule (73.10): this computer's DIN / USB rows that are worse, inside the
+  limit, with the device's own figure of the same play normal: ACCEPTED BY RULE, listed for the release notes.
+  Tried on tabby-v1.6-rc10 against tabby-v1.5.1-rc2: PASS, the EVENT LEAD soak's rows accepted by the rule.
