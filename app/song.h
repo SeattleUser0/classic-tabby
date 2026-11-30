@@ -106,6 +106,7 @@ void song_edit_info(struct song_edit_info *out);
 const uint8_t *song_edit_clip(void);                  /* the v3 payload being edited, NULL when none */
 int song_edit_note_toggle(unsigned step, unsigned pitch, unsigned velocity, unsigned length);   /* 1 added, 0 removed, SONG_FULL */
 int song_edit_step_clear(unsigned step);
+enum { SONG_EDIT_ALL_NOTES = 255 };   /* tabby-v1.7: n of song_edit_note_adjust: every note of the step together */
 int song_edit_note_adjust(unsigned step, unsigned n, unsigned field, int delta);
 int song_edit_undo(void);
 int song_edit_redo(void);

@@ -2097,6 +2097,15 @@ int song_edit_step_clear(unsigned step)
 }
 /* Change note `n` of a step: field 0 velocity, 1 start (units from the step's grid line, -239 .. 240; step 0 from
  * -240), 2 length (units), 3 the step's probability (0 = always .. 7; `n` unused). Clamped to what the step can hold. */
+/* One note's velocity (field 0), start (1) or length (2) changed by delta, within its limits. */
+static void note_adjusted(struct clip_v3_event *v, unsigned step, unsigned field, int delta)
+{
+    if (field == 0) { int x = (int)v->b + delta; v->b = (uint8_t)(x < 1 ? 1 : x > 127 ? 127 : x); }
+    else if (field == 1) {
+        int base = (int)step * UNITS, low = step ? -(HALF - 1) : -HALF, x = v->time - base + delta;
+        v->time = base + (x < low ? low : x > HALF ? HALF : x);
+    } else { int x = (int)v->length + delta; v->length = (uint16_t)(x < 1 ? 1 : x > 65535 ? 65535 : x); }
+}
 int song_edit_note_adjust(unsigned step, unsigned n, unsigned field, int delta)
 {
     uint16_t idx[16];
@@ -2114,13 +2123,27 @@ int song_edit_note_adjust(unsigned step, unsigned n, unsigned field, int delta)
         return SONG_FULL;
     }
     unsigned count = clip_v3_step_notes(edit.clip, step, idx, 16);
+    if (n == SONG_EDIT_ALL_NOTES) {
+        /* tabby-v1.7 (MC707-PARITY 10): every note of the step by the same amount, each within its own limits; one undo
+         * level for the gesture. All are taken out (the highest index first: the others keep their places) and put back
+         * changed: changing them one after the other would shuffle notes that share a time. */
+        struct clip_v3_event ev[16]; unsigned changed = 0;
+        if (!count) return SONG_EMPTY;
+        for (unsigned k = 0; k < count; ++k) {
+            struct clip_v3_event was; clip_v3_event(edit.clip, idx[k], &ev[k]); was = ev[k];
+            note_adjusted(&ev[k], step, field, delta);
+            changed |= ev[k].time != was.time || ev[k].b != was.b || ev[k].length != was.length;
+        }
+        if (!changed) return 0;
+        if (edit.gesture != gesture) edit_push();
+        for (unsigned k = count; k--; ) clip_v3_remove(edit.clip, idx[k]);
+        for (unsigned k = 0; k < count; ++k) (void)clip_v3_insert(edit.clip, &ev[k]);
+        edit.gesture = gesture; edit_changed();
+        return 0;
+    }
     if (n >= count || n >= 16) return SONG_EMPTY;
     struct clip_v3_event v, old; clip_v3_event(edit.clip, idx[n], &v); old = v;
-    if (field == 0) { int x = (int)v.b + delta; v.b = (uint8_t)(x < 1 ? 1 : x > 127 ? 127 : x); }
-    else if (field == 1) {
-        int base = (int)step * UNITS, low = step ? -(HALF - 1) : -HALF, x = v.time - base + delta;
-        v.time = base + (x < low ? low : x > HALF ? HALF : x);
-    } else { int x = (int)v.length + delta; v.length = (uint16_t)(x < 1 ? 1 : x > 65535 ? 65535 : x); }
+    note_adjusted(&v, step, field, delta);
     if (v.time == old.time && v.b == old.b && v.length == old.length) return 0;
     if (edit.gesture != gesture) edit_push();
     clip_v3_remove(edit.clip, idx[n]);

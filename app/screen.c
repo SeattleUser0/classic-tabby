@@ -1351,15 +1351,20 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             for (unsigned k = 0; k < n && k < 6; ++k) {
                 struct clip_v3_event e; clip_v3_event(clip, idx[k], &e);
                 char nn[12]; note_name(e.a, nn); nn[3] = 0;
-                color_text(4 + k * 39, 155, nn, k == step_cursor ? TEXT : DIM);
-                if (k != step_cursor) continue;
+                /* tabby-v1.7: K1 one click past the last note chooses ALL of them: every name white and underlined, the knob
+                 * line shows ALL and the first note's values */
+                unsigned all = n > 1 && step_cursor == (n > 6 ? 6U : n);
+                color_text(4 + k * 39, 155, nn, all || k == step_cursor ? TEXT : DIM);
+                if (!all && k != step_cursor) continue;
                 paint_fill(4 + k * 39, 170, 34, 2, ACCENT);
+                if (all && k) continue;
                 int start = e.time - (int)step_sel * 480;
                 char vel[12], st[12], len[12];
                 decimal(vel, e.b, 1);
                 st[0] = start < 0 ? '-' : '+'; decimal(st + 1, start < 0 ? -start : start, 3);
                 if (e.length < 10000) decimal(len, (int)e.length, 1); else { decimal(len, (int)(e.length / 480U), 1); strcat(len, "S"); }
                 note_name(e.a, nn); nn[4] = 0;
+                if (all) strcpy(nn, "ALL");
                 strip(0, "NOTE", nn, colors[0]); strip(1, "VEL", vel, colors[1]); strip(2, "STRT", st, colors[2]); strip(3, "LEN", len, colors[3]);
                 shown = 1;
             }
@@ -2267,11 +2272,15 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         if (step_sel != 255) {
             const uint8_t *clip = song_edit_clip();
             unsigned n = clip ? clip_v3_step_notes(clip, step_sel, NULL, 0) : 0;
-            if (controls->encoders[2] && n) { step_cursor = (uint8_t)clamp((int)step_cursor + controls->encoders[2], 0, (int)(n > 6 ? 6 : n) - 1); cache->middle_cache = ~0U; }
-            if (step_cursor >= n) step_cursor = 0;
-            if (controls->encoders[3]) (void)song_edit_note_adjust(step_sel, step_cursor, 0, controls->encoders[3]);
-            if (controls->encoders[4]) (void)song_edit_note_adjust(step_sel, step_cursor, 1, controls->encoders[4] * 10);
-            if (controls->encoders[5]) (void)song_edit_note_adjust(step_sel, step_cursor, 2, controls->encoders[5] * 60);
+            /* tabby-v1.7 (MC707-PARITY 10; docs/CONTROL-MAP.md 12.3, 20.7): with two notes or more on the step K1 goes one click
+             * past the last one: ALL. K2 to K4 then change every note of the step by the same amount. */
+            unsigned last = (n > 6 ? 6U : n), all_at = n > 1 ? last : 255U;
+            if (controls->encoders[2] && n) { step_cursor = (uint8_t)clamp((int)step_cursor + controls->encoders[2], 0, (int)last - (n > 1 ? 0 : 1)); cache->middle_cache = ~0U; }
+            if (step_cursor > last || (step_cursor == last && n < 2)) step_cursor = 0;
+            unsigned which = step_cursor == all_at ? SONG_EDIT_ALL_NOTES : step_cursor;
+            if (controls->encoders[3]) (void)song_edit_note_adjust(step_sel, which, 0, controls->encoders[3]);
+            if (controls->encoders[4]) (void)song_edit_note_adjust(step_sel, which, 1, controls->encoders[4] * 10);
+            if (controls->encoders[5]) (void)song_edit_note_adjust(step_sel, which, 2, controls->encoders[5] * 60);
             if (controls->encoders[6] && song_edit_note_adjust(step_sel, 0, 3, controls->encoders[6]) == SONG_FULL) announce("CLIP FULL", now + 1500U);
         }
         if (pressed & BUTTON(PLAY)) {

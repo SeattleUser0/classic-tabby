@@ -1,8 +1,8 @@
 {
- "guide_sha256": "29d1ce0154408f5a9dba74f284abb1430d2eb8121e35c2e633890a3bca097e7c",
- "pictures_sha256": "57302969f6c7a51a9795f60b07c1e3db5b6f5045e287059a01edc86fa770ab4f",
+ "guide_sha256": "555bedfcd3b974ff8cb89b3dbbb49b0812116bf7d3f48aaa305c7ab4d8c80ef1",
+ "pictures_sha256": "beec45ab70743949ad0ddab97f9264bddcd98f99e62be57c9d8840552a209077",
  "pictures": 34,
- "bytes": 1199321,
+ "bytes": 1197703,
  "pages": 64,
  "paper": "US Letter",
  "for": "tabby-v1.6",
