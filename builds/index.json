@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-30T20:11:45Z",
+  "updated": "2026-11-30T21:05:44Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1090,7 +1090,7 @@
       "page": "builds/tabby-v1.6-rc10/",
       "published": "2026-11-30",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc10.zip",
-      "note": "Release candidate; it passed the device tests and was released as tabby-v1.6."
+      "note": "Promoted: this is the build of tabby-v1.6."
     },
     {
       "tag": "tabby-v1.6-rc8",
@@ -1111,6 +1111,16 @@
       "published": "2026-11-30",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc9.zip",
       "note": "Not promoted: a short run; one step that mutes a track showed the caught-up clock hook too, which the run's rule did not yet allow there. The same firmware as tabby-v1.6."
+    },
+    {
+      "tag": "tabby-v1.7-rc1",
+      "build": "e4f9efb0438e59aa87253a05ce0c058a095936b0d5f8ece48ad0f99e606f3894",
+      "loader": "ota-SMK37e4f9efb0438e59aa",
+      "version": "tabby-v1.7",
+      "page": "builds/tabby-v1.7-rc1/",
+      "published": "2026-11-30",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc1.zip",
+      "note": "Not promoted: a short run that proved two new device tests and made the device's screen pictures for the manual. The same firmware code as tabby-v1.7."
     }
   ]
 }
