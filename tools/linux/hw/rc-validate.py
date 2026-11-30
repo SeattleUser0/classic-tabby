@@ -26,9 +26,10 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.33
+Version: 0.34
 
 Revision log
+    v0.34 2026-11-29  The steps that mute a track may show a caught-up hook gap too (proposed to the owner).
     v0.33 2026-11-29  The owner's gate: no missed block left uncaught while a song runs: the step `catchup`; `audio-gap` by it.
     v0.32 2026-11-29  The step `audio-gap`: the firmware's own audio-interrupt gap record, running and stopped, THE GATE.
     v0.31 2026-11-29  The step `irq-peak`: the SDK's interrupt-gap counter after every step; whether the run began with an install.
@@ -96,7 +97,10 @@ RATIO_LIMITS = (0.9990, 1.0010)   # the device's tempo against this computer's r
 BLOCK_MS = 2.9           # one audio block: a render peak at or over it is an underrun in the making
 GAP_RUNNING_MS = 3.5     # v0.32: while a song runs, between two audio interrupts: one block (2.90 ms) and 0.6 ms for an interrupt that
                          # has to wait for a short masked stretch; a gap of two blocks is a block of sound that was not rendered in time
-GAP_PRESS_STEPS = {"repeat", "catchup"}   # v0.33: the steps that press NOTE REPEAT or ARP: the engine may skip a block's clock hook there
+GAP_PRESS_STEPS = {"repeat", "catchup", "launch", "launch-again", "guard"}   # v0.33: the steps that press NOTE REPEAT or ARP: the engine may skip a block's
+                         # clock hook there. v0.34: and the steps that MUTE a track (launch, launch-again: KNOB BANK + pad; guard: the mixer): a mute
+                         # is an engine setting too and does the same (candidate 9; docs/BUILD.md 73.9). PROPOSED to the owner, whose gate names
+                         # NOTE REPEAT and ARP only: a candidate judged with this list is not promoted without his word.
 GAP_PRESS_MS = 12.0      # v0.33: in those steps: at most three missed hooks (four blocks, 11.6 ms): what the catch-up runs
 SCREEN_PICTURES = 47     # the tour of screen-tour.json v0.5 (tabby-v1.6: step-input-stopped); fewer compared pictures fails
 SCREEN_NOT_TAKEN = {"save-project", "clips-stop-to-save"}   # the two pictures the tour cannot take on the device (a save in progress)

@@ -134,7 +134,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:81 | 121 |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:82 | 125 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |

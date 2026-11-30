@@ -7898,3 +7898,28 @@ came right behind a save (that step sends one at the stop). The record takes "no
 left; the save keeps the control task for the whole write and stamps its flash operations with the real time, so
 the stamp lay after "now" and the age came out as a very large number. An age that would be negative is 0 now
 (`GAP_AGE`). The device was right; the record's arithmetic was mine.
+
+### 73.9 tabby-v1.6-rc9: a mute skips a clock hook too (2026-11-29)
+
+Commit 23991f7, build `b2bbcf9fab71cc8c`, 18:29 to 20:15, the release build, short. `catchup` 11 of 11; every device
+test passed; the stopped rule holds now (73.8). `audio-gap` FAILED on RUNNING: 5.82 ms after the step `launch`, which
+presses neither NOTE REPEAT nor ARP. That step mutes track 2 with KNOB BANK + pad 10. Probed on the device, the
+test song playing, the record reset before each action:
+
+| Action while the song plays | Times | With a hook gap of two blocks | Caught up |
+| --- | ---: | ---: | ---: |
+| nothing | 20 | 0 | 0 |
+| KNOB BANK + pad 10 held (mute / unmute track 2, a MIDI track) | 30 | 2 | 2 |
+| KNOB BANK + pad 14 held (mute / unmute track 6, an internal sound) | 30 | 6 | 6 |
+| KNOB BANK + pad 2, pad 1 (select a track) | 15 | 0 | 0 |
+| a clip launch | 10 | 0 | 0 |
+
+So it is not NOTE REPEAT as such: a call that changes a setting of the engine while it plays (the arpeggiator on
+or off, a mute) makes it leave out one block's clock call now and then; and every one of them was caught up. What
+I told the owner ("NOTE REPEAT or ARP") was too narrow, and his gate was worded after it.
+(The probe left track 6's mixer mute changed, "internal sound only" turned to "on" by the KNOB BANK mute; put back
+on the mixer page and read back as found.)
+
+**Proposed, not decided:** the 3.5 ms holds in every step that makes no such call; the steps that do (repeat,
+catchup, launch, launch-again, guard) may show a gap of up to three missed hooks, caught up. rc-validate v0.34
+judges so; a candidate judged with it is not promoted without the owner's word.

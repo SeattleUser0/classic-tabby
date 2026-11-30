@@ -18,7 +18,8 @@ Step input on the STEP page: play the notes one after the other and the step mov
   test's own time stamp (docs/BUILD.md 73.2); candidates 3 and 4, the same firmware, passed every step and were held back to trace one counter of the device
   (the longest gap between audio interrupts; 73.3, 73.4). Candidates 5 to 7 brought the firmware's own record and found the NOTE REPEAT
   fault with it (73.5 to 73.7); candidates 8 and 9 are short runs of the release build (8: the record read a flash operation's
-  age wrongly right behind a save), candidate 10 the full one.
+  age wrongly right behind a save; 9: a mute also makes the engine skip a clock call, caught up, which the run's
+  rule did not allow in that step yet), candidate 10 the full one.
 
 ## What changed
 
