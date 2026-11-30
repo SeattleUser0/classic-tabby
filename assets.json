@@ -1,10 +1,10 @@
 {
-  "build": "9867cdab400d5af97daca3ecf16e57e0839c5c8713556e92d5d08dfbfdc4e635",
+  "build": "b2bbcf9fab71cc8cc95923809005e0097b9e791e84873173fa2aa5e5a2a54036",
   "release": "V01",
-  "version": "tabby-v1.5.1",
-  "entryBytes": 391501,
-  "initialBytes": 1463596,
-  "standaloneBytes": 3242477,
+  "version": "tabby-v1.6",
+  "entryBytes": 392079,
+  "initialBytes": 1465925,
+  "standaloneBytes": 3250851,
   "assets": [
     {
       "name": "assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin",
@@ -12,19 +12,19 @@
       "sha256": "2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0"
     },
     {
-      "name": "assets/smk37/1990080da1f38bef21b26d00d1fdfd18127505afe2578e253b24e1dc222c16ae.bin",
-      "bytes": 533044,
-      "sha256": "1990080da1f38bef21b26d00d1fdfd18127505afe2578e253b24e1dc222c16ae"
+      "name": "assets/smk37/4353c5bdf8cecfe4b8bc27d326f7bdcebe11a25b80923b5e05b71048d2fd7591.bin",
+      "bytes": 537140,
+      "sha256": "4353c5bdf8cecfe4b8bc27d326f7bdcebe11a25b80923b5e05b71048d2fd7591"
     },
     {
-      "name": "assets/smk37/83b3262ef4d2fc75e1abc1c5eb7ac6a2d8d0fdef0d0e4fdea9398eb2308e38a8.wasm",
-      "bytes": 386617,
-      "sha256": "83b3262ef4d2fc75e1abc1c5eb7ac6a2d8d0fdef0d0e4fdea9398eb2308e38a8"
+      "name": "assets/smk37/7c01405899fea823f9573a695cb49d66700eca9e0c397a23b5fff07b278ae5ec.wasm",
+      "bytes": 388372,
+      "sha256": "7c01405899fea823f9573a695cb49d66700eca9e0c397a23b5fff07b278ae5ec"
     },
     {
-      "name": "assets/smk37/b4824591c6e2ec9e7a654359bcfa264505087b60251ea88621d197ed56f8a706.js",
-      "bytes": 613059,
-      "sha256": "b4824591c6e2ec9e7a654359bcfa264505087b60251ea88621d197ed56f8a706"
+      "name": "assets/smk37/c54cbbc1265b822127a05387577982ac4fd4ab0df4afbd5dc551a2de2ce9afc5.js",
+      "bytes": 613055,
+      "sha256": "c54cbbc1265b822127a05387577982ac4fd4ab0df4afbd5dc551a2de2ce9afc5"
     },
     {
       "name": "assets/smk37/4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b.js",
@@ -38,18 +38,18 @@
     },
     {
       "name": "index.html",
-      "bytes": 391501,
-      "sha256": "b11e12d151711a1fec59e58268c7d907fd67777190f41e6641b36086be22f2a5"
+      "bytes": 392079,
+      "sha256": "8f29e98684ccdf5e18d231ede06e066a172ab627dc8e27b976b97d975e3e0adf"
     },
     {
       "name": "smk37-workbench.html",
-      "bytes": 391501,
-      "sha256": "b11e12d151711a1fec59e58268c7d907fd67777190f41e6641b36086be22f2a5"
+      "bytes": 392079,
+      "sha256": "8f29e98684ccdf5e18d231ede06e066a172ab627dc8e27b976b97d975e3e0adf"
     },
     {
       "name": "SMK37-Open-Source.html",
-      "bytes": 3242477,
-      "sha256": "69e1a52248ea169a92856a84fb8d9cbcf40c59f457f9421c8b9617171d6c20b5"
+      "bytes": 3250851,
+      "sha256": "6bee4a476cf965e198248e0eb016c15c9bbe3c15b564a0cb31903b00603abe08"
     }
   ]
 }
