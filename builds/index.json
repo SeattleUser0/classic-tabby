@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-30T02:37:19Z",
+  "updated": "2026-11-30T09:31:13Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1073,6 +1073,16 @@
       "note": "Not promoted: a build for measuring (why an audio block's clock is sometimes skipped when NOTE REPEAT is pressed while a song plays). An earlier build than tabby-v1.6."
     },
     {
+      "tag": "tabby-v1.6-rc10",
+      "build": "b2bbcf9fab71cc8cc95923809005e0097b9e791e84873173fa2aa5e5a2a54036",
+      "loader": "ota-SMK37b2bbcf9fab71cc8c",
+      "version": "tabby-v1.6",
+      "page": "builds/tabby-v1.6-rc10/",
+      "published": "2026-11-30",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc10.zip",
+      "note": "Release candidate of tabby-v1.6: not a release. Use the main page unless you were asked to test this build."
+    },
+    {
       "tag": "tabby-v1.6-rc8",
       "build": "d367962b1db0b90a0cf0ea19bef7c7579653e465d6ca463ae4507b065b8938f7",
       "loader": "ota-SMK37d367962b1db0b90a",
@@ -1090,7 +1100,7 @@
       "page": "builds/tabby-v1.6-rc9/",
       "published": "2026-11-30",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.6-rc9.zip",
-      "note": "Not promoted: a short run of the release build. The same firmware as tabby-v1.6."
+      "note": "Not promoted: a short run; one step that mutes a track showed the caught-up clock hook too, which the run's rule did not yet allow there. The same firmware as tabby-v1.6."
     }
   ]
 }
