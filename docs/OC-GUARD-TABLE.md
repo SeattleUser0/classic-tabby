@@ -124,7 +124,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/build-web.py` | tools/linux/build-web.py:68 |  |
 | `tools/linux/build.py` | tools/linux/build.py:125 |  |
 | `tools/linux/builds-index.py` | tools/linux/builds-index.py:56 |  |
-| `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:69 |  |
+| `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:75 |  |
 | `tools/linux/crosscheck-compare.sh` | tools/linux/crosscheck-compare.sh:19 |  |
 | `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 |  |
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
@@ -134,7 +134,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:83 | 127 |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:85 | 129 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
@@ -157,7 +157,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:42 |  |
 | `tools/linux/hw/run-scenes.py` | tools/linux/hw/run-scenes.py:25 |  |
 | `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:25 |  |
-| `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:56 |  |
+| `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:60 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:40 | 74, 75 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:24 | 55 |
 | `tools/linux/hw/run-stepall.py` | tools/linux/hw/run-stepall.py:32 |  |
