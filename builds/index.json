@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-30T22:42:51Z",
+  "updated": "2026-12-01T07:57:53Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1130,7 +1130,17 @@
       "page": "builds/tabby-v1.7-rc2/",
       "published": "2026-11-30",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc2.zip",
-      "note": "Not promoted: a short run that made the device's screen pictures for the manual. The same firmware code as tabby-v1.7."
+      "note": "Not promoted: a short run, cut off by a power failure of the test computer after 25 of its steps had passed (the new tests among them); it made the device's screen pictures for the manual. The same firmware as tabby-v1.7."
+    },
+    {
+      "tag": "tabby-v1.7-rc3",
+      "build": "01d826d202ca2f223dc2a8bee8a889649a0952ba67e79612ded08df7cd5cc085",
+      "loader": "ota-SMK3701d826d202ca2f22",
+      "version": "tabby-v1.7",
+      "page": "builds/tabby-v1.7-rc3/",
+      "published": "2026-12-01",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc3.zip",
+      "note": "Release candidate of tabby-v1.7: not a release. Use the main page unless you were asked to test this build."
     }
   ]
 }
