@@ -15,8 +15,8 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
 - Released through the candidate flow, every stage behind the Orange Cat soak guard: a candidate tested in full with
   promotion off, its tables compared with tabby-v1.6's run, then promoted. Candidate 1 was a short run, the first
   of the two new device tests (it found that a song's first scene sent no program change; fixed). Candidate 2, short,
-  proved the corrected tests and the echo test and made the device's picture of the changed SETTING page; candidate 3
-  is the full run.
+  proved the corrected tests and the echo test and made the device's picture of the changed SETTING page; a power
+  failure of the test computer cut it off after 25 steps (neither passed nor failed). Candidate 3 is the full run.
 
 ## What changed
 

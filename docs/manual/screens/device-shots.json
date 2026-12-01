@@ -1,9 +1,9 @@
 {
  "tool": "tools/linux/hw/run-screen.py v0.1",
  "tour": "0.5 (2026-11-28, tabby-v1.6: step-input-stopped, the STEP page in PADS INPUT); 0.4 (2026-11-23, tabby-v1.4: 150 ms after each bar line before a press, outside the launch grace of 20 ms: both the simulator and the device then land on the NEXT line)",
- "build": "8c576e7ae0cfe28111c47c962b851e6f531f12b7628b060d78dcd75980f5d994",
+ "build": "01d826d202ca2f223dc2a8bee8a889649a0952ba67e79612ded08df7cd5cc085",
  "song": "wrong-room-song.json",
- "seconds": 254.5,
+ "seconds": 255.4,
  "largest_heap_block_with_the_copy_on": 65536,
  "levels": [
   88,
@@ -40,7 +40,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.34
+   "read_s": 0.37
   },
   {
    "op": "shot",
@@ -65,7 +65,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.36
+   "read_s": 0.4
   },
   {
    "op": "shot",
@@ -90,7 +90,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.56
+   "read_s": 0.44
   },
   {
    "op": "shot",
@@ -115,7 +115,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.29
+   "read_s": 0.27
   },
   {
    "op": "shot",
@@ -140,7 +140,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.26
+   "read_s": 0.39
   },
   {
    "op": "shot",
@@ -165,7 +165,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.3
+   "read_s": 0.36
   },
   {
    "op": "shot",
@@ -190,7 +190,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.25
+   "read_s": 0.4
   },
   {
    "op": "shot",
@@ -215,7 +215,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.24
+   "read_s": 0.4
   },
   {
    "op": "shot",
@@ -240,7 +240,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.28
+   "read_s": 0.34
   },
   {
    "op": "shot",
@@ -265,7 +265,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.26
+   "read_s": 0.31
   },
   {
    "op": "shot",
@@ -290,7 +290,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.32
+   "read_s": 0.36
   },
   {
    "op": "shot",
@@ -315,7 +315,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.32
+   "read_s": 0.42
   },
   {
    "op": "shot",
@@ -340,7 +340,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.3
+   "read_s": 0.34
   },
   {
    "op": "shot",
@@ -365,7 +365,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.44
+   "read_s": 0.42
   },
   {
    "op": "shot",
@@ -390,7 +390,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.53
+   "read_s": 0.6
   },
   {
    "op": "shot",
@@ -415,7 +415,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.49
+   "read_s": 0.56
   },
   {
    "op": "shot",
@@ -440,7 +440,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.52
+   "read_s": 0.51
   },
   {
    "op": "shot",
@@ -465,7 +465,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.35
+   "read_s": 0.41
   },
   {
    "op": "shot",
@@ -490,7 +490,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.44
+   "read_s": 0.59
   },
   {
    "op": "shot",
@@ -515,7 +515,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.35
+   "read_s": 0.45
   },
   {
    "op": "shot",
@@ -540,7 +540,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.39
+   "read_s": 0.32
   },
   {
    "op": "shot",
@@ -565,7 +565,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.32
+   "read_s": 0.25
   },
   {
    "op": "shot",
@@ -590,7 +590,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.36
+   "read_s": 0.29
   },
   {
    "op": "shot",
@@ -615,7 +615,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.25
+   "read_s": 0.26
   },
   {
    "op": "shot",
@@ -640,7 +640,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.7
+   "read_s": 0.54
   },
   {
    "op": "shot",
@@ -665,7 +665,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.95
+   "read_s": 0.86
   },
   {
    "op": "at",
@@ -696,10 +696,10 @@
     1,
     1,
     0,
-    19,
+    18,
     5,
     0,
-    19,
+    18,
     1,
     0,
     0,
@@ -711,7 +711,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 1.0
+   "read_s": 0.69
   },
   {
    "op": "shot",
@@ -721,10 +721,10 @@
     1,
     1,
     0,
-    40,
+    38,
     8,
     0,
-    40,
+    38,
     255,
     0,
     0,
@@ -736,7 +736,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.85
+   "read_s": 0.83
   },
   {
    "op": "at",
@@ -745,10 +745,10 @@
     1,
     1,
     0,
-    51,
+    48,
     9,
     0,
-    51,
+    48,
     255,
     0,
     0,
@@ -767,10 +767,10 @@
     1,
     1,
     0,
-    54,
+    51,
     9,
     0,
-    54,
+    51,
     255,
     0,
     0,
@@ -782,7 +782,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.74
+   "read_s": 0.85
   },
   {
    "op": "at",
@@ -828,7 +828,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.63
+   "read_s": 0.75
   },
   {
    "op": "at",
@@ -837,10 +837,10 @@
     1,
     1,
     0,
-    16,
+    17,
     15,
     0,
-    16,
+    17,
     255,
     0,
     0,
@@ -859,10 +859,10 @@
     1,
     1,
     0,
-    20,
+    21,
     15,
     0,
-    20,
+    21,
     255,
     0,
     0,
@@ -874,7 +874,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.76
+   "read_s": 0.79
   },
   {
    "op": "at",
@@ -883,10 +883,10 @@
     1,
     1,
     0,
-    49,
+    51,
     17,
     0,
-    49,
+    51,
     255,
     0,
     0,
@@ -905,10 +905,10 @@
     1,
     0,
     0,
-    37,
+    38,
     20,
     0,
-    37,
+    38,
     255,
     0,
     0,
@@ -920,7 +920,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.83
+   "read_s": 0.73
   },
   {
    "op": "shot",
@@ -945,7 +945,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.61
+   "read_s": 0.4
   },
   {
    "op": "shot",
@@ -955,10 +955,10 @@
     1,
     1,
     0,
-    36,
+    35,
     24,
     0,
-    36,
+    35,
     255,
     0,
     0,
@@ -970,7 +970,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.71
+   "read_s": 0.57
   },
   {
    "op": "shot",
@@ -980,10 +980,10 @@
     1,
     0,
     0,
-    24,
+    21,
     27,
     0,
-    24,
+    21,
     255,
     0,
     0,
@@ -995,7 +995,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.59
+   "read_s": 0.53
   },
   {
    "op": "shot",
@@ -1005,10 +1005,10 @@
     1,
     1,
     0,
-    10,
+    7,
     30,
     0,
-    10,
+    7,
     255,
     0,
     0,
@@ -1020,7 +1020,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.54
+   "read_s": 0.41
   },
   {
    "op": "shot",
@@ -1030,10 +1030,10 @@
     1,
     1,
     0,
-    60,
+    57,
     33,
     0,
-    60,
+    57,
     255,
     0,
     0,
@@ -1045,7 +1045,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.55
+   "read_s": 0.49
   },
   {
    "op": "shot",
@@ -1055,10 +1055,10 @@
     1,
     0,
     0,
-    57,
+    53,
     37,
     0,
-    57,
+    53,
     255,
     0,
     0,
@@ -1070,7 +1070,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.34
+   "read_s": 0.38
   },
   {
    "op": "shot",
@@ -1080,10 +1080,10 @@
     1,
     1,
     0,
-    45,
+    40,
     40,
     0,
-    45,
+    40,
     255,
     0,
     0,
@@ -1095,7 +1095,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.44
+   "read_s": 0.45
   },
   {
    "op": "shot",
@@ -1105,10 +1105,10 @@
     1,
     0,
     0,
-    33,
-    44,
+    29,
+    43,
     0,
-    33,
+    29,
     255,
     0,
     0,
@@ -1120,7 +1120,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.54
+   "read_s": 0.51
   },
   {
    "op": "shot",
@@ -1130,10 +1130,10 @@
     1,
     1,
     0,
-    59,
+    55,
     49,
     0,
-    59,
+    55,
     255,
     0,
     0,
@@ -1145,7 +1145,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.86
+   "read_s": 0.61
   },
   {
    "op": "shot",
@@ -1155,10 +1155,10 @@
     1,
     0,
     0,
-    9,
+    3,
     50,
     0,
-    9,
+    3,
     255,
     0,
     0,
@@ -1170,7 +1170,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.87
+   "read_s": 0.8
   },
   {
    "op": "shot",
@@ -1180,10 +1180,10 @@
     1,
     0,
     0,
-    63,
+    57,
     53,
     0,
-    63,
+    57,
     255,
     0,
     0,
@@ -1195,7 +1195,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.45
+   "read_s": 0.4
   },
   {
    "op": "shot",
@@ -1205,10 +1205,10 @@
     1,
     1,
     0,
-    27,
+    21,
     55,
     0,
-    27,
+    21,
     255,
     0,
     0,
@@ -1220,7 +1220,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.47
+   "read_s": 0.43
   },
   {
    "op": "shot",
@@ -1230,10 +1230,10 @@
     1,
     1,
     0,
-    56,
+    48,
     57,
     0,
-    56,
+    48,
     255,
     0,
     0,
@@ -1245,7 +1245,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.45
+   "read_s": 0.4
   },
   {
    "op": "shot",
@@ -1255,10 +1255,10 @@
     1,
     0,
     0,
-    20,
-    59,
+    12,
+    58,
     0,
-    20,
+    12,
     255,
     0,
     0,
@@ -1270,7 +1270,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.27
+   "read_s": 0.28
   },
   {
    "op": "at",
@@ -1316,7 +1316,7 @@
    ],
    "unpainted": 0,
    "errors": 0,
-   "read_s": 0.64
+   "read_s": 0.77
   }
  ]
 }

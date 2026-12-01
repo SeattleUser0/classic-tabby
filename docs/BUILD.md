@@ -8000,3 +8000,22 @@ sends every program change the SMK-37 sends on the channel back to it over USB, 
 chain runs through the four scenes for nine bars: one program change a bar, the numbers in turn, none twice, track
 1 on the scene's pitch, nothing queued. The guide, TESTING-GUIDE and CONTROL-MAP say that SCENE CH also listens and
 what an echo does (nothing).
+
+### 74.2 tabby-v1.7-rc2: cut off by a power failure after 25 steps (2026-11-30)
+
+Commit 8882109, build `01d826d202ca2f22`, started 14:43, short. This computer lost power at about 15:54, in the step
+timing-pages (a play: nothing was being written to the device), and came up again at 23:46. The run is neither
+passed nor failed. What had passed by then, in its log: every step up to `timing`, among them:
+
+- scenepc 12 of 12: every scene entry, the first at SEQ PLAY too, sends its number (6 program changes in 6 bars, 0 to
+  3 in turn, 1.9 to 2.0 ms before the bar's note); **the echo test**: every program change sent back at once, and
+  after 150 ms: 10 bars, 10 program changes, each scene entered once and in turn, none repeated, nothing queued;
+  a program change recalls its scene; the one of the scene that plays changes nothing; stopped: SEQ PLAY starts in
+  the called scene.
+- stepall 11 of 11; stepinput 12 of 12; catchup 11 of 11; the bar line; setup 41 of 41.
+- screen 47 of 47: track 1 reads PIANO 1 again (74.1), and SETTING 4/4 with SCENE CH is the simulator's picture.
+
+The SMK-37 kept its power (its block counter stood at nine hours when read at 23:50): stopped, overview, the mutes
+as found, no underrun, song slot 6 empty; the timing song was still the loaded one (song 7 selected again). The
+47 device pictures of this candidate are adopted into docs/manual/screens (the firmware build is the same).
+/tmp is empty after the restart: no soak flag; the guard goes by the file, as the rule says.

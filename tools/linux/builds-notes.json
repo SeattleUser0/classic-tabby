@@ -2,7 +2,7 @@
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
     "tabby-v1.7-rc2": {
-      "text": "Not promoted: a short run that made the device's screen pictures for the manual. The same firmware code as tabby-v1.7.",
+      "text": "Not promoted: a short run, cut off by a power failure of the test computer after 25 of its steps had passed (the new tests among them); it made the device's screen pictures for the manual. The same firmware as tabby-v1.7.",
       "link": "tabby-v1.7"
     },
     "tabby-v1.7-rc1": {
