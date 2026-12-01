@@ -26,9 +26,11 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.35
+Version: 0.36
 
 Revision log
+    v0.36 2026-12-01  This computer's load after each step is kept (own_lateness_by_step.computer_load) and told in the
+                      line `computer` (information): candidate 3 of tabby-v1.7 measured beside another session's suite.
     v0.35 2026-11-30  The steps `scenepc` (run-scenepc.py) and `stepall` (run-stepall.py), tabby-v1.7.
     v0.34 2026-11-29  The steps that mute a track may show a caught-up hook gap too (proposed to the owner).
     v0.33 2026-11-29  The owner's gate: no missed block left uncaught while a song runs: the step `catchup`; `audio-gap` by it.
@@ -265,7 +267,8 @@ def main():
             own_by_step.append({"after": after or "(before the tests)", "latest_ms": now["own_latest_ms"], "at_4ms_or_more": now.get("own_4ms_or_more"), "sent": now.get("own_sent"),
                                 "worst": now.get("worst"), "worst_boot": now.get("worst_boot"),
                                 "irq_peak_ms": now.get("irq_peak_ms"), "underruns": now.get("underruns"), "dma_overruns": now.get("dma_overruns"),
-                                "gap": now.get("gap"), "gap_boot": now.get("gap_boot")})
+                                "gap": now.get("gap"), "gap_boot": now.get("gap_boot"),
+                                "computer_load": [float(x) for x in open("/proc/loadavg").read().split()[:2]]})   # v0.36: 1 and 5 minutes
         if not base:
             base.update(now); return True
         # v0.17: every test starts from the state the first one found: the song stopped, the overview, the same track. What
@@ -642,6 +645,13 @@ def main():
     results["unanswered_commands"] = unanswered    # v0.15
     results["left_by_tests"] = left                # v0.17
     results["own_lateness_by_step"] = own_by_step   # v0.20
+    # v0.36: this computer's load after each step. INFORMATION (no limit: the device's own figures do not pass through this
+    # computer; its DIN and USB bands do): it shows when another session's work ran beside the measuring (tabby-v1.7-rc3)
+    loads = [(o_["computer_load"][1], o_["after"]) for o_ in own_by_step if o_.get("computer_load")]
+    if loads:
+        top = max(loads)
+        step("computer", True, "information, no limit: this computer's load (5 minute average) after each step: %.1f at most (after %s); over 3.0 after: %s" % (
+            top[0], top[1], ", ".join("%s %.1f" % (n_, v_) for v_, n_ in loads if v_ > 3.0) or "no step"))
     results["timing_song_scenes"] = songs_seen      # v0.24
     file.write_text(json.dumps(results, indent=1) + "\n")
     if failed:

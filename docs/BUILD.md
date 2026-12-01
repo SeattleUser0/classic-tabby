@@ -8018,4 +8018,34 @@ passed nor failed. What had passed by then, in its log: every step up to `timing
 The SMK-37 kept its power (its block counter stood at nine hours when read at 23:50): stopped, overview, the mutes
 as found, no underrun, song slot 6 empty; the timing song was still the loaded one (song 7 selected again). The
 47 device pictures of this candidate are adopted into docs/manual/screens (the firmware build is the same).
-/tmp is empty after the restart: no soak flag; the guard goes by the file, as the rule says.
+No soak flag exists after the restart (/tmp itself kept its other files; "empty" was wrong); the guard goes by the
+file, as the rule says.
+
+### 74.3 tabby-v1.7-rc3: not passed; what each worse row was (2026-12-01)
+
+The full candidate 3 (23:57 to 03:18, promotion off, no install: the build was on the device) failed one step
+and the comparison with tabby-v1.6 named eight rows. Nothing was promoted. Row by row:
+
+| Row | What it was | How it is known |
+|---|---|---|
+| step `setup`: 39 of 41, the internal click not heard, CLICK LEVEL peaks 0, 0, 0 | The test computer's audio interface (AUDIO4c) delivers digital silence on all 8 inputs since the power failure: not even the noise of inputs 1 and 2 (about 31 before, 0 now). Not the SMK-37. | Second reader, as the rule asks: the SMK-37's own USB audio (hw:Open) recorded beside the same test shows the four clicks 501 ms apart, 7 ms long, peaks 2300 / 4600 / 9200 for LOW / MID / HIGH. A plain 2 s arecord of the interface outside any test: 0 on all 8. |
+| the device's own latest send while a song ran: 5.92 ms (before 3.92); the same in stop.json | A since-power-on figure. It was made 4281 s after the device's start at 14:43, that is 15:54:44: the moment this computer lost power in the middle of a play (276 sends 4 ms or more late). The run's own largest after any step is 3.99 ms. | The record's own time stamp (at_ms 4281378) and the figure being there already before the first step. |
+| step `audio-gap`: "figure 4 of its line 49 ms" | Not a measure: "last remote command 49 ms before" in the line's circumstances, read as a figure by the comparison. The gap itself: 3.02 ms (before 3.05), pressing steps 5.79 (5.81). | The run's record `audio_gap`. |
+| catchup.json, following a master: bars 0.94 to 2.44 ms from the master's grid (before -1.52 to +0.35) | Open. This computer is the master and the reader there; the step's own checks passed. | To be seen again in the next runs. |
+| meridian-soak.json: the device's own latest send 4.36 ms in pass 3 of 9 (the others 2.15 to 2.84; tabby-v1.6 2.37 to 2.83, tabby-v1.5.1 3.00 at most; limit 10) | Open. A device-side figure. | - |
+| EVENT LEAD soak: the song section's largest time over 2.44 ms in 4 of 19 segments (2.45 to 2.56; tabby-v1.6: 0 of 19 there, 1 of 19 in its other soak; tabby-v1.5.1: 1 and 2 of 19) | Open. A device-side figure; the value itself is the known rare one, its count is higher. | - |
+
+What was different about this run: another session's host suite ran on this computer from 01:47 (its lock file;
+load average 6 to 7 at the run's end), that is during all three soaks; and the SMK-37 had been running since
+candidate 2's install, through this computer's power failure. Whether either explains the two open device-side
+rows is NOT known and is not assumed: a full run decides.
+
+Tools corrected (no firmware change, the build stays 01d826d202ca2f22):
+- run-setup.py v0.18: every click capture is also recorded from the SMK-37's own USB audio, and that recording is
+  judged when the interface's is digital silence on all 8 inputs; the line says which was read. On the device:
+  41 of 41, peaks 2304 / 4607 / 9219 (x2.00, x2.00).
+- compare-runs.py v0.9: since-power-on figures (worst_boot, gap_boot) are history and not rows; the latest send
+  while a song ran is each run's own largest after any step (the since-power-on figure is shown as information);
+  the step audio-gap is compared from the run's record, not from the figures of its line.
+- rc-validate.py v0.36: this computer's load after each step is kept and told in a line `computer` (information,
+  no limit: it shows when other work ran beside the measuring).

@@ -47,9 +47,15 @@ Usage
        as CARRIED even when it matches the last release: a regression the last release brought in would otherwise be
        carried forward unseen. CARRIED rows do not change the exit code.
 
-Version: 0.8
+Version: 0.9
 
 Revision log
+    v0.9  2026-12-01  tabby-v1.7-rc3: figures SINCE POWER-ON are history, not the run: worst_boot and gap_boot rows are
+                      not rows of the tables, and the device's own latest send while a song ran is each run's own
+                      largest after any step (the counters are reset per step); the since-power-on figure is shown
+                      as information (5.92 ms there was the test computer's power failure, 71 minutes after the
+                      device's start). The step audio-gap is compared from the run's record (running, and in the
+                      pressing steps), not from the figures of its line, which carry circumstances (ms before).
     v0.8  2026-11-30  The owner's standing rule: this computer's DIN / USB rows that are worse, inside the limit, with the
                       device's own figure normal, are ACCEPTED BY RULE. Step lines whose figures are table rows are
                       not judged a second time.
@@ -81,6 +87,8 @@ IGNORED = {
     "usb_pauses_ms": "as din_pauses_ms", "din_bytes_missing": "the clock bytes inside that pause: as din_pauses_ms", "longest_pause_ms": "as din_pauses_ms", "bytes_missing": "as din_pauses_ms",
     "save_taken_ms": "how long the save takes: as din_pauses_ms",
     "eight lines, DIN as this computer times it": "two states that follow this computer (kept awake: one late time stamp in some plays), not the device; a limit in the step timing-pages; the device's own figure is compared instead",
+    "worst_boot": "the latest send SINCE POWER-ON: the history of everything before the play, not the run (tabby-v1.7-rc3 carried 5.92 ms from the moment the test computer lost power); each run's own largest after any step is compared in part 4",
+    "gap_boot": "the clock hook's longest gap SINCE POWER-ON: as worst_boot; the run's own figures are compared in part 4",
     "irq_peak_ms": "the audio interrupt's longest measured time SINCE POWER-ON (the board code's peak; I had called it a gap between interrupts, wrongly): it only rises until the next restart, so a play's figure is the history of everything before it (tabby-v1.6-rc3: 22.61 ms in every table, inherited from before the run); compared in part 4 from the run's own record, and only between runs that both began with an install",
     "a soak's summary of its segments": "the DIN and USB figures of <soak>-soak.json are copies of the rows of the segments' own tables (<soak>-NN-summary.json), which are compared, with the device's figure beside them",
     "at_min": "when in the run a segment was taken", "at_ms": "when since power-on the worst send was (a time stamp)",
@@ -238,11 +246,11 @@ def run(a):
         in_tables = s["step"] in ("soak", "soak-lead", "soak-song", "timing", "timing-pages", "clips", "actions-plays")   # v0.8: their figures are rows of part 3
         if in_tables:
             pass
-        elif s["step"] != "lateness" and of and len(of) == len(nf):
+        elif s["step"] not in ("lateness", "audio-gap") and of and len(of) == len(nf):
             grown = [(i, o_, n_) for i, (o_, n_) in enumerate(zip(of, nf)) if time_worse(n_, o_)]
             for i, o_, n_ in grown:
                 mark = "WORSE"; worse.append("step %s: figure %d of its line is %.2f ms, before %.2f at most%s" % (s["step"], i + 1, n_, o_, " in %d runs" % len(olds) if len(olds) > 1 else ""))
-        elif s["step"] != "lateness" and of and nf and time_worse(max(nf), max(of)):
+        elif s["step"] not in ("lateness", "audio-gap") and of and nf and time_worse(max(nf), max(of)):
             mark = "WORSE"; worse.append("step %s: its largest figure is %.2f ms, before %.2f (the lines differ in shape: largest against largest)" % (s["step"], max(nf), max(of)))
         say("%s %-13s old: %s" % (mark, s["step"], s["summary"][:400])); say("      %-13s new: %s" % ("", n["summary"][:400]))
     for name in ns:
@@ -413,11 +421,23 @@ def run(a):
     if nu > ou:
         worse.append("unanswered remote commands: %d, before %d" % (nu, ou))
     say("info  tests that left another page or track selected (put back by the run): %d, before %d" % (len(new.get("left_by_tests") or []), len(old.get("left_by_tests") or [])))
-    run_late = lambda r: max([o_["worst_boot"]["running"]["late_ms"] for o_ in (r.get("own_lateness_by_step") or []) if o_.get("worst_boot")] or [0.0])
+    # v0.9: each run's OWN largest (the counters are reset before every step); the since-power-on figure is history
+    run_late = lambda r: max([o_["worst"]["running"]["late_ms"] for o_ in (r.get("own_lateness_by_step") or []) if o_.get("worst")] or [0.0])
+    boot_late = lambda r: max([o_["worst_boot"]["running"]["late_ms"] for o_ in (r.get("own_lateness_by_step") or []) if o_.get("worst_boot")] or [0.0])
     ol, nl = max([run_late(old)] + [run_late(x) for x in extra_results]), run_late(new)
-    say("%s the device's own latest send while a song ran, the largest after any step: %.2f ms, before %.2f" % ("WORSE" if time_worse(nl, ol) else "ok   ", nl, ol))
+    say("%s the device's own latest send while a song ran, the run's own largest after any step: %.2f ms, before %.2f" % ("WORSE" if time_worse(nl, ol) else "ok   ", nl, ol))
     if time_worse(nl, ol):
         worse.append("the device's own latest send while a song ran: %.2f ms, before %.2f" % (nl, ol))
+    say("info  the same since power-on (history, also of what came before the run; not compared): %.2f ms, before %.2f" % (boot_late(new), boot_late(old)))
+    for key, what in (("running_ms", "the clock hook's longest gap while a song ran, steps with no engine-setting call"), ("press_steps_running_ms", "the same in the steps that make an engine-setting call (caught up)")):
+        og = [x for x in [(r.get("audio_gap") or {}).get(key) for r in [old] + extra_results] if x is not None]; ng = (new.get("audio_gap") or {}).get(key)
+        if ng is None or not og:
+            say("info  %s: %s ms; not compared: one of the runs has no such record" % (what, ng))
+        else:
+            bad = time_worse(ng, max(og))
+            say("%s %s: %.2f ms, before %.2f" % ("WORSE" if bad else "ok   ", what, ng, max(og)))
+            if bad:
+                worse.append("%s: %.2f ms, before %.2f" % (what, ng, max(og)))
     def irq_record(res, prefix):
         """A run's interrupt-gap record; for a run older than rc-validate v0.31 it is read from its tables: the largest
         health_after figure of its plays, and whether its install step wrote the firmware (a restart)."""

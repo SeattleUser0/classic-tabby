@@ -19,9 +19,13 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-setup.py --song N --out DIR
 
-Version: 0.17
+Version: 0.18
 
 Revision log
+    v0.18 2026-12-01  A second reader of the click (tabby-v1.7-rc3: since the test computer's power failure the audio
+                      interface delivers digital silence on all 8 inputs, not even their noise; the SMK-37's click
+                      was there): every capture is also recorded from the SMK-37's own USB audio (hw:Open), and
+                      that recording is judged when the interface's is digital silence. The line says which was read.
     v0.17 2026-11-30  tabby-v1.7: SCENE CH is the last line; EVENT LEAD the last but one.
     v0.15 2026-11-23  tabby-v1.4: a scene is stored with SEQ REC held and an empty pad; a pad held alone stores nothing.
     v0.13 2026-11-18  tabby-v1.0.2: the line EVENT LEAD (skipped on firmware that does not report it).
@@ -353,7 +357,9 @@ def main():
             def capture(name):
                 """A count-in recorded from the audio interface: (onsets in ms, the first click's peak)."""
                 wav = os.path.join(a.out, name)
+                wav_usb = wav[:-4] + "-usb.wav"
                 rec = subprocess.Popen(["arecord", "-q", "-D", "hw:AUDIO4c", "-c", "8", "-f", "S32_LE", "-r", "48000", "-d", "6", wav])
+                usb = subprocess.Popen(["arecord", "-q", "-D", "hw:Open", "-c", "2", "-f", "S24_3LE", "-r", "44100", "-d", "6", wav_usb])
                 idle(1.0)
                 m0 = T.now_ns(); before = l.clips_state(); st0 = l.steps_state()
                 l.press("REC"); idle(0.3); st1 = l.steps_state(); l.press("PLAY"); idle(0.6); cnt = l.setup_state()["counting"]; idle((cycle or 2000.0) / 1000.0 + 0.4)
@@ -363,12 +369,27 @@ def main():
                 seen = [(round((x - m0) / 1e6), m[0], m[1]) for x, m in since(m0, lambda m: len(m) == 3 and (m[0] & 0xF0) == 0x90 and m[2])]
                 capture.detail = "selected pad %s, recording %s -> %s after REC, count-in beats left %s, notes on DIN (ms, status, note) %s" % (
                     before["selected"], st0.get("recording"), st1.get("recording"), cnt, seen[:10])
-                w = wave.open(wav); n = w.getnframes(); raw = w.readframes(n)
-                x = struct.unpack("<%di" % (n * 8), raw)
+                usb.wait()
+
+                def read(path):
+                    """The file's channels as lists scaled to 16 bits, and its rate."""
+                    w = wave.open(path); n = w.getnframes(); c = w.getnchannels(); wd = w.getsampwidth(); raw = w.readframes(n); n = len(raw) // (c * wd)
+                    if wd == 4:
+                        x = [q >> 16 for q in struct.unpack("<%di" % (n * c), raw[:n * c * 4])]
+                    else:               # 24 bits in 3 bytes
+                        x = [int.from_bytes(raw[i:i + 3], "little", signed=True) >> 8 for i in range(0, n * c * 3, 3)]
+                    return [x[k::c] for k in range(c)], w.getframerate()
+
+                chans, rate = read(wav); picked = chans[2:4]; reader = "the audio interface, inputs 3 and 4"
+                if not any(any(v) for v in chans):
+                    # v0.18: digital silence on all 8 inputs (not even the inputs' noise) is the interface not delivering, not
+                    # a silent SMK-37: the click is read from the SMK-37's own USB audio instead, and the line says so
+                    picked, rate = read(wav_usb); reader = "the SMK-37's own USB audio (the audio interface delivers digital silence on all 8 inputs)"
+                capture.reader = reader
                 onsets = []; peak = 0
-                for cnum in (2, 3):
-                    v = x[cnum::8]; win = 48                    # 1 ms
-                    env = [max(abs(q) for q in v[i:i + win]) >> 16 for i in range(0, n - win, win)]
+                for v in picked:
+                    win = rate // 1000; n = len(v)                    # about 1 ms
+                    env = [max(abs(q) for q in v[i:i + win]) for i in range(0, n - win, win)]
                     thr = max(6 * sorted(env)[len(env) // 2], 600)
                     on = []; last = -1000
                     for i, e in enumerate(env):
@@ -377,14 +398,14 @@ def main():
                         if e > thr:
                             last = i
                     if len(on) > len(onsets):
-                        onsets = on
+                        onsets = [round(i * win * 1000.0 / rate) for i in on]
                         peak = max(env[on[1]:on[1] + 30]) if len(on) > 1 else 0     # the second click: not the louder first of the cycle
                 return onsets, peak
 
             onsets, mid = capture("click.wav")
             gaps = [y - x for x, y in zip(onsets, onsets[1:])]
             first4 = gaps[:3]
-            check(ok and len(onsets) >= 4 and all(abs(g - beat) <= 6 for g in first4), "the internal click: bursts on the audio output a quarter note apart during the count-in", "onsets at ms %s; %s" % (onsets[:8], capture.detail))
+            check(ok and len(onsets) >= 4 and all(abs(g - beat) <= 6 for g in first4), "the internal click: bursts on the audio output a quarter note apart during the count-in", "read from %s; onsets at ms %s; %s" % (capture.reader, onsets[:8], capture.detail))
             measured["internal_click_gaps_ms"] = gaps[:6]
             # ---- tabby-v04.14: CLICK LEVEL: LOW, MID (a song never set), HIGH, each twice the one before ----
             l.press("FX"); idle(0.4)
@@ -396,8 +417,8 @@ def main():
             _, high = capture("click-high.wav")
             r1, r2 = (mid / low if low else 0), (high / mid if mid else 0)
             check(was_mid and ok_low and ok_high and 1.6 <= r1 <= 2.5 and 1.6 <= r2 <= 2.5, "CLICK LEVEL: a song never set is on MID; LOW, MID and HIGH are each about twice the one before",
-                  "peaks %d, %d, %d (x%.2f, x%.2f)" % (low, mid, high, r1, r2))
-            measured["click_peaks_low_mid_high"] = [low, mid, high]
+                  "read from %s; peaks %d, %d, %d (x%.2f, x%.2f)" % (capture.reader, low, mid, high, r1, r2))
+            measured["click_peaks_low_mid_high"] = [low, mid, high]; measured["click_read_from"] = capture.reader
             l.press("FX"); idle(0.4); setting(13, "click_level", 1); l.press("FX"); idle(0.3)
         else:
             l.press("REC"); idle(0.2); l.press("REC"); idle(0.2)
