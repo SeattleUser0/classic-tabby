@@ -1,6 +1,10 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7-rc4": {
+      "text": "Not promoted: every test passed; a run for measuring two figures of candidate 3 again (both normal), without one of the three long plays of a release run. The same firmware as tabby-v1.7.",
+      "link": "tabby-v1.7"
+    },
     "tabby-v1.7-rc3": {
       "text": "Not promoted: one check could not hear the click (the test computer's audio interface was silent after its power failure; the SMK-37's click was there), and two of the device's timing figures in the long plays were higher than in tabby-v1.6, inside their limits; measured again in the next candidate. The same firmware as tabby-v1.7.",
       "link": "tabby-v1.7"

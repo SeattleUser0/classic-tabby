@@ -47,9 +47,12 @@ Usage
        as CARRIED even when it matches the last release: a regression the last release brought in would otherwise be
        carried forward unseen. CARRIED rows do not change the exit code.
 
-Version: 0.9
+Version: 0.10
 
 Revision log
+    v0.10 2026-12-01  The catch-up test's bar-line rows are this computer's reading (and, following a master, its
+                      sending): under the standing rule they are ACCEPTED BY RULE when the step passed and the
+                      device caught up every skipped clock call.
     v0.9  2026-12-01  tabby-v1.7-rc3: figures SINCE POWER-ON are history, not the run: worst_boot and gap_boot rows are
                       not rows of the tables, and the device's own latest send while a song ran is each run's own
                       largest after any step (the counters are reset per step); the since-power-on figure is shown
@@ -393,6 +396,16 @@ def run(a):
                     if play is not None and dev in play and old_dev:
                         own_ok = not time_worse(max(play[dev]), max(old_dev))
                         own_txt = "the device's own latest send in that play %.2f ms, before %s" % (max(play[dev]), spread(old_dev))
+                # v0.10: the catch-up test's bar lines are timed by this computer on DIN, and in the part that follows a
+                # master this computer IS the master (its pulses carry its own load: tabby-v1.7-rc3 and -rc4, load 6 to 7.7,
+                # the bars BEFORE any press 3.4 to 7.9 ms against 2.9 to 5.2). The device's own figure of that play: every
+                # skipped clock call caught up; the limit: the step catchup's own checks.
+                if fam == "catchup.json" and path[0] == "runs" and len(path) > 1 and path[1].startswith("bars_"):
+                    mine = True
+                    cu = json.load(open(a.new + "-catchup.json", encoding="utf-8")).get("runs", [])
+                    step_ok = any(q["step"] == "catchup" and q["pass"] for q in new["steps"])
+                    own_ok = bool(cu) and step_ok and all(r_.get("gaps") == r_.get("caught_up") for r_ in cu)
+                    own_txt = "the device's own count in that test: %s clock calls skipped, %s caught up; the step's limits passed" % (sum(r_.get("gaps", 0) for r_ in cu), sum(r_.get("caught_up", 0) for r_ in cu))
                 if mine and own_ok:
                     by_rule.append("table %s: %s: %.2f ms, before %s; %s" % (fam, "/".join(path), max(nv), spread(per_max), own_txt))
                 else:

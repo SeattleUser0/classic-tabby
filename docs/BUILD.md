@@ -8049,3 +8049,26 @@ Tools corrected (no firmware change, the build stays 01d826d202ca2f22):
   the step audio-gap is compared from the run's record, not from the figures of its line.
 - rc-validate.py v0.36: this computer's load after each step is kept and told in a line `computer` (information,
   no limit: it shows when other work ran beside the measuring).
+
+### 74.4 tabby-v1.7-rc4: every step passed; the two open rows did not repeat (2026-12-01)
+
+Candidate 4 (03:36 to 06:25, promotion off, the usual tests and the two long plays that had shown the open rows;
+the EVENT LEAD OFF soak left out, so it is a measuring run and not the release run). 30 steps, all passed; setup
+41 of 41 with the click read from the SMK-37's own USB audio.
+
+| Row open after candidate 3 | Candidate 3 | Candidate 4 | tabby-v1.6 |
+|---|---|---|---|
+| Song soak, the device's own latest send, 9 passes (ms) | 2.15 to 2.84 and one 4.36 | 2.22 to 2.66 | 2.37 to 2.83 |
+| EVENT LEAD soak, segments of 19 with the song section over 2.44 ms | 4 | 1 | 0 (1 in its other soak) |
+| Catch-up following a master: bars after the presses from the master's grid (ms) | 0.94 to 2.44 | 0.11 to 1.44 | -1.52 to +0.35 |
+
+This computer's load was 6.0 to 7.7 after every step of candidate 4 (another session's work, as during
+candidate 3's soaks): the two device-side rows came back to normal under the same load, so the load is not what
+made them, and nothing else is shown to be. They stand as seen once in one run, inside their limits; the rare
+song-section time is counted over the plays as before.
+
+The catch-up rows are this computer's: it times the bars on DIN and, in the part that follows a master, it IS
+the master. Under load its own pulses spread: the bars BEFORE any press were 3.4 to 7.9 ms against the master
+(tabby-v1.6: 2.9 to 5.2). compare-runs v0.10 puts these rows under the owner's standing rule (73.10): accepted
+when the step catchup passed and the device caught up every skipped clock call (32 of 32 in both candidates).
+
