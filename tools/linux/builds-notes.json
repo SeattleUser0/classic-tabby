@@ -1,20 +1,24 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7-rc6": {
+      "text": "Not promoted: every test passed but one screen picture: after a change to HOME while a song plays, the old page's title row stayed for up to two seconds. Fixed in the next candidate. An earlier build than tabby-v1.7.",
+      "link": "tabby-v1.7"
+    },
     "tabby-v1.7-rc5": {
-      "text": "Not promoted: the panel was used by hand during one long play of the test run (five of its segments do not count), and one screen picture differed once, not explained yet. The same firmware as tabby-v1.7.",
+      "text": "Not promoted: the panel was used by hand during one long play of the test run (five of its segments do not count), and one screen picture differed once, not explained yet. An earlier build than tabby-v1.7 (without the fix of the title row on HOME).",
       "link": "tabby-v1.7"
     },
     "tabby-v1.7-rc4": {
-      "text": "Not promoted: every test passed; a run for measuring two figures of candidate 3 again (both normal), without one of the three long plays of a release run. The same firmware as tabby-v1.7.",
+      "text": "Not promoted: every test passed; a run for measuring two figures of candidate 3 again (both normal), without one of the three long plays of a release run. An earlier build than tabby-v1.7 (without the fix of the title row on HOME).",
       "link": "tabby-v1.7"
     },
     "tabby-v1.7-rc3": {
-      "text": "Not promoted: one check could not hear the click (the test computer's audio interface was silent after its power failure; the SMK-37's click was there), and two of the device's timing figures in the long plays were higher than in tabby-v1.6, inside their limits; measured again in the next candidate. The same firmware as tabby-v1.7.",
+      "text": "Not promoted: one check could not hear the click (the test computer's audio interface was silent after its power failure; the SMK-37's click was there), and two of the device's timing figures in the long plays were higher than in tabby-v1.6, inside their limits; measured again in the next candidate. An earlier build than tabby-v1.7 (without the fix of the title row on HOME).",
       "link": "tabby-v1.7"
     },
     "tabby-v1.7-rc2": {
-      "text": "Not promoted: a short run, cut off by a power failure of the test computer after 25 of its steps had passed (the new tests among them); it made the device's screen pictures for the manual. The same firmware as tabby-v1.7.",
+      "text": "Not promoted: a short run, cut off by a power failure of the test computer after 25 of its steps had passed (the new tests among them); it made the device's screen pictures for the manual. An earlier build than tabby-v1.7 (without the fix of the title row on HOME).",
       "link": "tabby-v1.7"
     },
     "tabby-v1.7-rc1": {

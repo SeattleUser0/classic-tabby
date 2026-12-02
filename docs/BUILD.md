@@ -8111,3 +8111,30 @@ Built (tools only; the firmware's input log of tabby-v1.4 already has the source
 - Limit of the times: a step that injects more than 128 events after a real press pushes it out of the log; the
   count stays and the step is still marked, its time is then the step's.
 
+### 74.6 tabby-v1.7-rc6: the torn HOME picture again, with no hand on the panel; measured; the fix (2026-12-02)
+
+Candidate 6 (full, 22:56 to 02:22, the first run under the DISTURBED rule: `presses`: none). Every step passed
+but screen: home-playing, the same 1135 pixels as in candidate 5: the title row of HOME (band 2, rows 32 to 47)
+still showed the CLIPS header 2.4 s after PATCH. Both soaks and the song soak clean (latest send 2.60 ms; the
+song section's rare time not over the count). So candidate 5's picture was not a hand either.
+
+It is the fault of tabby-v1.2-rc5 and tabby-v1.2.1-rc1 a third time (66.x), and that picture is taken "now", 2.4 s
+after the page change, not when the picture is whole (on HOME a meter band always waits). MEASURED before any
+change, on the build of candidates 2 to 6 (a scratch probe: the Wrong Room song playing, CLIPS for 0.8 to 3 s,
+PATCH, the screen copy frozen D seconds later, band 2 compared with a good HOME picture; 15 tries per D):
+
+| D after PATCH (s) | 0.25 | 0.5 | 1.0 | 1.5 | 2.4 | 4.0 |
+|---|---|---|---|---|---|---|
+| tries with the CLIPS row still on HOME, of 15 | 13 | 9 | 5 | 5 | 1 | 0 |
+
+So a player sees the old header for about a second after most changes to HOME while a song plays, now and then
+for over two. Why (read from `paint_flush`, app/screen.c; the mechanism is from the code, the figures above are
+what was measured): every second band goes "in plain rotation" from `paint_next`, but `paint_next` is set behind
+EVERY band that goes out, the fresh meter bands too. A meter band taken on an odd turn carries the pointer past
+the title row; the row is reached only when the pointer comes round to it on an even turn. The two earlier fixes
+bounded the waits in front of a band (a due MIDI event, the pass budget); neither made the rotation arrive.
+
+Fix: a band that has waited four starvation periods (240 ms) goes first, the longest-waiting one, out of turn
+(the rotation pointer stays). +96 bytes: image 496388, margin 23069 (7709 above the reserve).
+To SEE after it, with the same probe: no try with the old row at 0.5 s or later.
+

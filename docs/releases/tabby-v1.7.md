@@ -2,8 +2,8 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
 
 # Classic Tabby tabby-v1.7: the scene program change; all notes of a step together
 
-- Firmware package build ID: `01d826d202ca2f22` (first 16 hex digits). App image 496292 bytes (measured), margin 23165 bytes
-  below the 519457-byte limit. From tabby-v1.6 (`b2bbcf9fab71cc8c`): +704 bytes. At least 15360 bytes stay free for
+- Firmware package build ID: `01d826d202ca2f22` (first 16 hex digits). App image 496388 bytes (measured), margin 23069 bytes
+  below the 519457-byte limit. From tabby-v1.6 (`b2bbcf9fab71cc8c`): +800 bytes. At least 15360 bytes stay free for
   fixes. Free RAM 137100 bytes.
 - Installing over tabby-v04.2 to tabby-v1.6 keeps storage as it is. Take a Full backup first anyway.
 - **Going back to older firmware:** songs saved on tabby-v04.10 or later cannot be read by older firmware. Go back to
@@ -18,7 +18,9 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
   proved the corrected tests and the echo test and made the device's picture of the changed SETTING page; a power
   failure of the test computer cut it off after 25 steps (neither passed nor failed). Candidate 3, a full run, did
   not pass (the test computer's audio interface was silent after the power failure; two device figures of the long
-  plays to be measured again): docs/BUILD.md 74.3.
+  plays to be measured again): docs/BUILD.md 74.3. Candidate 4 measured those two
+  again (normal); candidate 5 was disturbed by hands at the panel; candidate 6 passed everything but one screen
+  picture, which led to the title-row fix (docs/BUILD.md 74.4 to 74.6).
 
 ## What changed
 
@@ -36,6 +38,10 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
   last note chooses ALL: every note name is white and underlined, and K2 (velocity), K3 (start) and K4 (length)
   change every note of the step by the same amount, each within its own limits; one undo for the turn. K1 used to
   stop at the last note; on single notes it works as before.
+- **Fixed: the old page's title row on HOME.** After a change to HOME while a song plays, the row under the top line
+  (the project's name, KEY, PLAY) kept the header of the page before for about a second after most changes, now and
+  then for over two (measured: still there 1 s after in 5 of 15 tries). Every version since the readable screen has
+  it; two earlier fixes did not reach it. A row that has waited a quarter of a second is now painted first.
 - The guide, the manual and docs/CONTROL-MAP.md (11, 12.3, 20.7, 20.8) have both.
 
 ## Validation

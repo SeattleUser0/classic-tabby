@@ -1810,8 +1810,19 @@ static void paint_flush(void)
          * bands on every compose while a song plays; served first every time, they left a band of the page before
          * (after a page change) unpainted for seconds: found by the screen copy: the name row still showed pieces of
          * CLIPS 2.4 s after PATCH. */
+        /* tabby-v1.7 (the third time for this row; measured on the device, docs/BUILD.md 74.6): the plain rotation did
+         * not reach a band either. `paint_next` follows every band that goes out, the fresh ones too, so it jumped
+         * over the page change's band to behind each meter band, and came back to it only by the chance of an even
+         * turn: the title row of CLIPS stood on HOME 0.5 s after PATCH in 9 of 15 tries, 1 s after in 5 of 15, 2.4 s
+         * after in 1 of 15 (and in two release runs). A band that has waited four starvation periods goes first, the one
+         * that has waited longest: no band waits behind bands marked after it. */
         static unsigned paint_turn;
-        if (paint_priority && !starving && (++paint_turn & 1U))
+        unsigned overdue = PAINT_BANDS;
+        { uint32_t now_ms = fm1_millis(), longest = 4U * CT_PASS_STARVE_MS;
+          for (unsigned i = 0; i < PAINT_BANDS; ++i)
+              if (paint_left[i] < paint_right[i] && now_ms - paint_since[i] >= longest) { longest = now_ms - paint_since[i]; overdue = i; } }
+        if (overdue < PAINT_BANDS) band = overdue;
+        else if (paint_priority && !starving && (++paint_turn & 1U))
             for (unsigned i = 0; i < PAINT_BANDS; ++i) {
                 unsigned candidate = (paint_next + i) % PAINT_BANDS;
                 if (paint_priority & (1U << candidate)) { band = candidate; break; }
@@ -1840,7 +1851,7 @@ static void paint_flush(void)
             break;
         }
 #endif
-        paint_next = (band + 1U) % PAINT_BANDS;
+        if (band != overdue) paint_next = (band + 1U) % PAINT_BANDS;   /* an overdue band is taken out of turn: the rotation stays where it was */
         uint32_t band_start = ct_diag_ticks();
         paint_top = band * PAINT_ROWS;
         paint_x = left;
