@@ -47,4 +47,32 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
 
 ## Validation
 
-VALIDATION
+Candidate 8 (2026-12-02, 04:34 to 08:02, the build of this release, every stage behind the soak guard), compared
+with tabby-v1.6's run before promotion: no row worse. Real panel presses during the run (counted by the firmware):
+none.
+
+| | tabby-v1.6 | tabby-v1.7 | limit |
+|---|---|---|---|
+| Flash margin (bytes) | 23869 | 23069 | reserve 15360 |
+| Scene program change, with the echo test | - | 12 of 12 | |
+| All notes of a step | - | 11 of 11 | |
+| Old title row on HOME after a page change, 0.25 to 4 s after (tries) | 33 of 90 (the build before the fix) | 0 of 90 | |
+| One line, worst page (DIN ms) | 1.86 | 1.87 | 2.0 |
+| Eight lines, the device's own (ms) | 1.90 to 2.04 | 1.96 to 2.00 on the first two pages | 3.5 |
+| Latest send while a song ran, largest after any step (ms) | 3.92 | 4.12 | 10 |
+| Clock call, song running (ms) | 3.05 | 3.03 | 3.5 |
+| NOTE REPEAT x80, own clock: clock calls skipped / caught up | 22 / 22 | 24 / 24; bars -0.01 to +0.48 ms from the grid; clock bytes 18.20 to 23.62 ms apart | |
+| Song soak, the device's own latest send (ms) | 2.83 | 2.76 | 10 |
+
+- Soaks 40 + 40 + 30 minutes: 19 + 19 segments and 9 passes, none bad. Screen: 47 of 47 device pictures pixel for
+  pixel the simulator's. Full backup, restore, verify: PASS (41 items identical).
+- Accepted under the owner's standing rule (a row this computer reads, inside its limit, the device's own figure
+  normal): in the catch-up test's part that follows a master, where this computer is the master, the bars before
+  any press spread 4.35 ms against its pulses (tabby-v1.6: 2.25); the device caught up 37 of 37 skipped clock
+  calls. This computer was loaded by other work during the run (load 4.7 to 8.4).
+- To look at, not gated (one play): the screen's longest time on the mixer page 2.05 ms (tabby-v1.6: 1.37;
+  tabby-v1.5.1 had 2.05).
+- Earlier candidates of this release: docs/BUILD.md 74.1 to 74.7 (a power failure of the test computer, its
+  silent audio interface, hands at the panel during one run, and the title-row fault found by the screen step).
+- The click of the count-in was checked on the SMK-37's own USB audio: the test computer's audio interface has
+  delivered silence since its power failure.

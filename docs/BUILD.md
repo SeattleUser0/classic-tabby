@@ -8163,3 +8163,17 @@ Two steps failed, both the test's aim, not the device:
 
 The 47 device pictures of this candidate are in docs/manual/screens (build 3856d211350f02ce).
 
+### 74.8 tabby-v1.7 released: candidate 8 (2026-12-02)
+
+Candidate 8 (full, 04:34 to 08:02, commit a80ebde, build `3856d211350f02ce`, no install: the build was on the
+device from candidate 7): every step passed; `presses`: none; the bar-line and launch tests passed with their
+corrected aim. The comparison with tabby-v1.6 and tabby-v1.5.1: 0 rows worse; accepted by rule: the catch-up
+test's bars against this computer's own master pulses (4.35 ms span, before 2.25; 37 of 37 caught up); to look
+at: the mixer page's screen time 2.05 ms in one play. The device's own latest send while a song ran: 4.12 ms at
+most in this run (program; tabby-v1.6 3.92; the 4.71 of candidate 7 was in its record step and did not come
+again: 1.63 there). Promoted by the promote-only step at 08:05 behind the guard, release notes with the
+validation table, ../firmware fast-forwarded.
+
+Still open: the test computer's audio interface (silent since the power failure); what the 22.5 ms
+inside-the-interrupt figure is; the DISTURBED rule's second pass has not yet had a real press to replay.
+
