@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-02T07:01:55Z",
+  "updated": "2026-12-02T10:49:57Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1130,7 +1130,7 @@
       "page": "builds/tabby-v1.7-rc2/",
       "published": "2026-11-30",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc2.zip",
-      "note": "Not promoted: a short run, cut off by a power failure of the test computer after 25 of its steps had passed (the new tests among them); it made the device's screen pictures for the manual. The same firmware as tabby-v1.7."
+      "note": "Not promoted: a short run, cut off by a power failure of the test computer after 25 of its steps had passed (the new tests among them); it made the device's screen pictures for the manual. An earlier build than tabby-v1.7 (without the fix of the title row on HOME)."
     },
     {
       "tag": "tabby-v1.7-rc3",
@@ -1140,7 +1140,7 @@
       "page": "builds/tabby-v1.7-rc3/",
       "published": "2026-12-01",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc3.zip",
-      "note": "Not promoted: one check could not hear the click (the test computer's audio interface was silent after its power failure; the SMK-37's click was there), and two of the device's timing figures in the long plays were higher than in tabby-v1.6, inside their limits; measured again in the next candidate. The same firmware as tabby-v1.7."
+      "note": "Not promoted: one check could not hear the click (the test computer's audio interface was silent after its power failure; the SMK-37's click was there), and two of the device's timing figures in the long plays were higher than in tabby-v1.6, inside their limits; measured again in the next candidate. An earlier build than tabby-v1.7 (without the fix of the title row on HOME)."
     },
     {
       "tag": "tabby-v1.7-rc4",
@@ -1150,7 +1150,7 @@
       "page": "builds/tabby-v1.7-rc4/",
       "published": "2026-12-01",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc4.zip",
-      "note": "Not promoted: every test passed; a run for measuring two figures of candidate 3 again (both normal), without one of the three long plays of a release run. The same firmware as tabby-v1.7."
+      "note": "Not promoted: every test passed; a run for measuring two figures of candidate 3 again (both normal), without one of the three long plays of a release run. An earlier build than tabby-v1.7 (without the fix of the title row on HOME)."
     },
     {
       "tag": "tabby-v1.7-rc5",
@@ -1160,7 +1160,7 @@
       "page": "builds/tabby-v1.7-rc5/",
       "published": "2026-12-01",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc5.zip",
-      "note": "Not promoted: the panel was used by hand during one long play of the test run (five of its segments do not count), and one screen picture differed once, not explained yet. The same firmware as tabby-v1.7."
+      "note": "Not promoted: the panel was used by hand during one long play of the test run (five of its segments do not count), and one screen picture differed once, not explained yet. An earlier build than tabby-v1.7 (without the fix of the title row on HOME)."
     },
     {
       "tag": "tabby-v1.7-rc6",
@@ -1170,6 +1170,16 @@
       "page": "builds/tabby-v1.7-rc6/",
       "published": "2026-12-02",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc6.zip",
+      "note": "Not promoted: every test passed but one screen picture: after a change to HOME while a song plays, the old page's title row stayed for up to two seconds. Fixed in the next candidate. An earlier build than tabby-v1.7."
+    },
+    {
+      "tag": "tabby-v1.7-rc7",
+      "build": "3856d211350f02ce1dff7ac248aef968b178d65d68d32dbb6b5cabd43b3a906e",
+      "loader": "ota-SMK373856d211350f02ce",
+      "version": "tabby-v1.7",
+      "page": "builds/tabby-v1.7-rc7/",
+      "published": "2026-12-02",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc7.zip",
       "note": "Release candidate of tabby-v1.7: not a release. Use the main page unless you were asked to test this build."
     }
   ]
