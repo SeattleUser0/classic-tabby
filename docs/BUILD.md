@@ -8177,3 +8177,20 @@ validation table, ../firmware fast-forwarded.
 Still open: the test computer's audio interface (silent since the power failure); what the 22.5 ms
 inside-the-interrupt figure is; the DISTURBED rule's second pass has not yet had a real press to replay.
 
+## 75. tabby-v1.7.1: the Help brought up to tabby-v1.7; a candidate page only (2026-12-02)
+
+The owner disconnected the SMK-37 to play it (no device or H4MIDI work until he says it is back; its absence is
+not a fault) and asked for the main page's Help to be checked against tabby-v1.7. All 22 chapters of the live
+page read (its HTML, as served). Right already: SCENE CH with the echo safety (05), PADS INPUT (05), the 15 ms
+window (05, twice), SEQ REC + an empty pad stores a scene (00, 05, 12). Stale, corrected in sdk/Update.html.in:
+the quick reference (12: SCENE CH, ALL, PADS INPUT, a row for the 15 ms window), the STEP table of 05 (ALL),
+chapter 00 (title and first sentence ended at tabby-v04.9; the title-row fix), "SCENES page" twice in 05 where
+the screen's title is SONG.
+
+The Help is inside the firmware package (sdk/manifest.json carries its hash), so the build ID is new:
+`2145cfb34e72b41b`, the code that of tabby-v1.7. The device gate lets only a build that passed on the device
+reach the main page, and that was not worked around: make suite passed on the commit (acfc8a4), and candidate 1
+is published at builds/tabby-v1.7.1-rc1/ only. The main page stays tabby-v1.7 (3856d211350f02ce) with the old
+Help until the device is back: then the candidate flow from candidate 1's page (install after a full backup,
+the full run, promotion).
+
