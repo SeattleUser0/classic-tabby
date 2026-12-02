@@ -2,7 +2,7 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
 
 # Classic Tabby tabby-v1.7: the scene program change; all notes of a step together
 
-- Firmware package build ID: `01d826d202ca2f22` (first 16 hex digits). App image 496388 bytes (measured), margin 23069 bytes
+- Firmware package build ID: `3856d211350f02ce` (first 16 hex digits). App image 496388 bytes (measured), margin 23069 bytes
   below the 519457-byte limit. From tabby-v1.6 (`b2bbcf9fab71cc8c`): +800 bytes. At least 15360 bytes stay free for
   fixes. Free RAM 137100 bytes.
 - Installing over tabby-v04.2 to tabby-v1.6 keeps storage as it is. Take a Full backup first anyway.
@@ -40,7 +40,8 @@ Scenes over MIDI: each scene can send its number as a program change, and a prog
   stop at the last note; on single notes it works as before.
 - **Fixed: the old page's title row on HOME.** After a change to HOME while a song plays, the row under the top line
   (the project's name, KEY, PLAY) kept the header of the page before for about a second after most changes, now and
-  then for over two (measured: still there 1 s after in 5 of 15 tries). Every version since the readable screen has
+  then for over two (measured: still there 1 s after in 5 of 15 tries; with the fix in 0 of 90 from a quarter of
+  a second on). Every version since the readable screen has
   it; two earlier fixes did not reach it. A row that has waited a quarter of a second is now painted first.
 - The guide, the manual and docs/CONTROL-MAP.md (11, 12.3, 20.7, 20.8) have both.
 

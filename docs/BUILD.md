@@ -8138,3 +8138,28 @@ Fix: a band that has waited four starvation periods (240 ms) goes first, the lon
 (the rotation pointer stays). +96 bytes: image 496388, margin 23069 (7709 above the reserve).
 To SEE after it, with the same probe: no try with the old row at 0.5 s or later.
 
+### 74.7 tabby-v1.7-rc7: the fix measured; two checks failed on their own aim (2026-12-02)
+
+The fix's commit, build `3856d211350f02ce`, installed after a full backup ("Firmware ready" in 11 s), short
+run 02:42 to 04:19; `presses`: none. Then the probe of 74.6 on the new build:
+
+| D after PATCH (s) | 0.25 | 0.5 | 1.0 | 1.5 | 2.4 | 4.0 |
+|---|---|---|---|---|---|---|
+| old row still on HOME, of 15: before the fix | 13 | 9 | 5 | 5 | 1 | 0 |
+| after the fix | 0 | 0 | 0 | 0 | 0 | 0 |
+
+screen 47 of 47; one line DIN 1.66, 1.71, 1.65 ms; the device's own latest send while a song ran, per step: 4.71
+at most (record; the unfixed build's runs: 2.99 to 4.32 in that step, 4.29 in program): the full run's
+comparison judges it. This computer's load was 4.4 to 11.2 through the run (another session).
+
+Two steps failed, both the test's aim, not the device:
+- **launch, 39 of 40:** ENV was pressed 21 ms before a cycle; the press reached the SMK-37 inside the grace after
+  the line and landed on it, as CONTROL-MAP says it must, its first note 4.74 ms behind the clock byte (the
+  device's own count of late sends in the test: 0). The check read that as wrong. run-launch v0.11 presses ENV in
+  the middle of a cycle. launch-again passed 40 of 40.
+- **barline:** every press landed or waited as it must; in the case page+clip only 2 presses fell into the window
+  "up to 3 ms after the line", and the tool wants 3 to call the window tried. rc-validate v0.38 plays a bar-line
+  run again once when a window was not tried and nothing else failed.
+
+The 47 device pictures of this candidate are in docs/manual/screens (build 3856d211350f02ce).
+

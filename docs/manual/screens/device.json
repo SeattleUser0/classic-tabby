@@ -1,7 +1,7 @@
 {
  "what": "These pictures are the device's: the pixels the firmware handed to its LCD, read back over USB (remote command 29 {19}) and compared with the simulator's, pixel for pixel.",
  "tool": "tools/linux/screens.mjs v0.3",
- "build": "01d826d202ca2f223dc2a8bee8a889649a0952ba67e79612ded08df7cd5cc085",
+ "build": "3856d211350f02ce1dff7ac248aef968b178d65d68d32dbb6b5cabd43b3a906e",
  "tour": "0.5 (2026-11-28, tabby-v1.6: step-input-stopped, the STEP page in PADS INPUT); 0.4 (2026-11-23, tabby-v1.4: 150 ms after each bar line before a press, outside the launch grace of 20 ms: both the simulator and the device then land on the NEXT line)",
  "levels": [
   88,
@@ -368,7 +368,7 @@
   },
   "home-playing": {
    "from": "the device",
-   "png_sha256": "fdf2749ae548cd1d43d40d29c55f686d3b8d4647429c69b20ef3153ba88a630e",
+   "png_sha256": "c92f7a17014e4022712c88c09f564a95827798d19c55116fbd4c5b2d2b894799",
    "sim_sha256": "dadc92994ab6e1e6fd5efd87c69a6848c9f565c10c1822fa649ab35ba6d78719",
    "playing": true,
    "compared": 55168,
@@ -479,8 +479,8 @@
   },
   "step-selected-playing": {
    "from": "the device",
-   "png_sha256": "048cb3a7a8715c803cfe3d073373de7c011b475b65382a7548b2336352ecb3a1",
-   "sim_sha256": "4f424b4da4f8b0874391c14d1c6c9c2d91ff92a0af19140ebe5c1124eb4c8f84",
+   "png_sha256": "1717a3234808d2776bbddb0034752b808433d649681c5bd9755e3b1781f2561c",
+   "sim_sha256": "bb0d8147b79324362ed2ed9cf2b5a48563d0a17b154289283ae2b333907ddfa5",
    "playing": true,
    "compared": 56928,
    "left_out": 672,

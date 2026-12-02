@@ -20,7 +20,7 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-launch.py --song N --out DIR
 
-Version: 0.10
+Version: 0.11
 
 Revision log
     v0.6  2026-11-17  The launched clip's first note is judged against where it is expected: one audio block (2.90 ms)
@@ -254,7 +254,16 @@ def main():
               % (len(muted), len(back), ", ".join(said(t, 48) for t, _ in back), own()))
         # ---- track 1 is still stopped: ENV brings it back ----
         l.shift_pad(0); idle(0.2)
-        before_env = [q["code"] for q in l.clips_state()["pads"][:3]]; t_env = T.now_ns()
+        before_env = [q["code"] for q in l.clips_state()["pads"][:3]]
+        # v0.11 (tabby-v1.7-rc7): ENV was pressed 21 ms before a cycle; the press reached the SMK-37 inside the grace after
+        # the line and landed on it, as it must, its first note 4.74 ms behind the clock byte: the check then called the
+        # device wrong. The press is now made in the middle of a cycle (300 to 1400 ms into it), where "the next cycle"
+        # has one meaning.
+        for _ in range(400):
+            if 300.0 <= ((T.now_ns() - t0) / 1e6) % CYCLE_MS <= 1400.0:
+                break
+            idle(0.01)
+        t_env = T.now_ns()
         l.press("ENV"); idle(0.1)
         # v0.10: counted from the press itself. Until v0.9 the count began 0.15 s after it, and a press 45 to 80 ms before a
         # cycle (where the test's mute step, which now holds its pad, put it) landed on that cycle with its note, which

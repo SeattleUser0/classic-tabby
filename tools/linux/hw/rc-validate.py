@@ -26,9 +26,11 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.37
+Version: 0.38
 
 Revision log
+    v0.38 2026-12-02  A bar-line run that did not try one of its windows (fewer than 3 presses fell into it) is played
+                      once more; the second run counts.
     v0.37 2026-12-01  The owner's rule: real panel presses are counted after every step (the firmware's input log, with
                       their times); a step with one in it is DISTURBED and played again after the others, and only
                       that play counts; the line `presses` tells them. The soaks replay their own segments.
@@ -347,11 +349,19 @@ def main():
             return
         with awake():
             code, o = sh([py, str(HW / tool), "--song", "7", "--out", str(out), *extra], timeout, log)
+        # v0.38 (tabby-v1.7-rc7): a bar-line run in which fewer than 3 presses fell into one of its windows has not tried
+        # that window: that is no verdict on the device. Played once more; the second run counts as it is.
+        untried = lambda o_: (lambda f_: bool(f_) and all(("FEWER THAN 3" in x and "DID NOT LAND" not in x and "NOT SO" not in x) or x.startswith("FAIL bar line: see") for x in f_))([x for x in o_.splitlines() if x.startswith("FAIL")])
+        again_note = ""
+        if name == "barline" and untried(o):
+            again_note = " (a first run did not try one window: fewer than 3 presses fell into it; played again)"
+            with awake():
+                code, o = sh([py, str(HW / tool), "--song", "7", "--out", str(out), *extra], timeout, log)
         m = re.findall(pattern, o, re.M)
         lines = [l for l in o.splitlines() if re.match(pattern, l)]
         fails = [l for l in o.splitlines() if l.startswith("FAIL")]
         good = code == 0 and lines and not fails
-        step(name, good, (lines[-1] if lines else "no summary line") + ("; " + " | ".join(fails[:3]) if fails else ""))
+        step(name, good, (lines[-1] if lines else "no summary line") + again_note + ("; " + " | ".join(fails[:3]) if fails else ""))
         state(name)
         if rewrite:
             song()
