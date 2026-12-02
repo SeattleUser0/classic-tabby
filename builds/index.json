@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-02T16:03:34Z",
+  "updated": "2026-12-02T16:53:12Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1200,7 +1200,17 @@
       "page": "builds/tabby-v1.7-rc8/",
       "published": "2026-12-02",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7-rc8.zip",
-      "note": "Release candidate; it passed the device tests and was released as tabby-v1.7."
+      "note": "Promoted: this is the build of tabby-v1.7."
+    },
+    {
+      "tag": "tabby-v1.7.1-rc1",
+      "build": "2145cfb34e72b41b85664b529660aff80e0d428dede24470ad78ac427f775ae4",
+      "loader": "ota-SMK372145cfb34e72b41b",
+      "version": "tabby-v1.7.1",
+      "page": "builds/tabby-v1.7.1-rc1/",
+      "published": "2026-12-02",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.1-rc1.zip",
+      "note": "Release candidate of tabby-v1.7.1: not a release. Use the main page unless you were asked to test this build."
     }
   ]
 }

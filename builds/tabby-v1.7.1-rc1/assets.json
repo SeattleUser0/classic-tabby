@@ -1,0 +1,55 @@
+{
+  "build": "2145cfb34e72b41b85664b529660aff80e0d428dede24470ad78ac427f775ae4",
+  "release": "V01",
+  "version": "tabby-v1.7.1",
+  "entryBytes": 394003,
+  "initialBytes": 1469490,
+  "standaloneBytes": 3254959,
+  "assets": [
+    {
+      "name": "assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin",
+      "bytes": 705252,
+      "sha256": "2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0"
+    },
+    {
+      "name": "assets/smk37/d10bcbe66d3c6006bfb45d794d7a8b55c64bbc51bf82e320d8a99dc17e67d4ab.bin",
+      "bytes": 537140,
+      "sha256": "d10bcbe66d3c6006bfb45d794d7a8b55c64bbc51bf82e320d8a99dc17e67d4ab"
+    },
+    {
+      "name": "assets/smk37/c89f8b2ecb9d6d57baaa31961b7143298b0762466fb76d6eaa03f411c3435fbd.wasm",
+      "bytes": 390009,
+      "sha256": "c89f8b2ecb9d6d57baaa31961b7143298b0762466fb76d6eaa03f411c3435fbd"
+    },
+    {
+      "name": "assets/smk37/9a3e1d0b1c7389ee43f3b2aeb344f33bfaf3a1cee4a905682e63ce488ade4830.js",
+      "bytes": 613059,
+      "sha256": "9a3e1d0b1c7389ee43f3b2aeb344f33bfaf3a1cee4a905682e63ce488ade4830"
+    },
+    {
+      "name": "assets/smk37/4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b.js",
+      "bytes": 71912,
+      "sha256": "4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b"
+    },
+    {
+      "name": "assets/smk37/1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232.js",
+      "bytes": 507,
+      "sha256": "1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232"
+    },
+    {
+      "name": "index.html",
+      "bytes": 394224,
+      "sha256": "723c15fa0f6605c9a6aeb79fe5b7d1164e10c7c402ec92c7595065e755fbcf5d"
+    },
+    {
+      "name": "smk37-workbench.html",
+      "bytes": 394224,
+      "sha256": "723c15fa0f6605c9a6aeb79fe5b7d1164e10c7c402ec92c7595065e755fbcf5d"
+    },
+    {
+      "name": "SMK37-Open-Source.html",
+      "bytes": 3254959,
+      "sha256": "7dc80709819f34937cea900928b112f3f32a0d150a548483ab227a3d07045248"
+    }
+  ]
+}
