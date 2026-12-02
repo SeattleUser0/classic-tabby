@@ -26,9 +26,12 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.36
+Version: 0.37
 
 Revision log
+    v0.37 2026-12-01  The owner's rule: real panel presses are counted after every step (the firmware's input log, with
+                      their times); a step with one in it is DISTURBED and played again after the others, and only
+                      that play counts; the line `presses` tells them. The soaks replay their own segments.
     v0.36 2026-12-01  This computer's load after each step is kept (own_lateness_by_step.computer_load) and told in the
                       line `computer` (information): candidate 3 of tabby-v1.7 measured beside another session's suite.
     v0.35 2026-11-30  The steps `scenepc` (run-scenepc.py) and `stepall` (run-stepall.py), tabby-v1.7.
@@ -177,7 +180,18 @@ def main():
                "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "steps": []}
     file = out / (rc_tag + "-results.json")
 
+    hands = {}; passno = [0]; GROUP = {"actions-plays": ("clips", "timing", "timing-pages", "actions-plays")}; IN_TOOL = ("soak", "soak-lead", "soak-song")
+    def want(name):
+        """Is this step played in this pass? All in the first; in the second those a real press disturbed in the first."""
+        return not passno[0] or (name in hands and not hands[name].get("again"))
     def step(name, ok, summary):
+        if passno[0] and name in hands:      # the second play of a disturbed step: this is the one that counts
+            old = next(s_ for s_ in results["steps"] if s_["step"] == name)
+            hands[name]["first"] = {"pass": old["pass"], "summary": old["summary"]}; hands[name]["played_again"] = True
+            old.update({"pass": bool(ok), "summary": ("(played again after a real press in its first play) " + summary)[:400]})
+            results["disturbed"] = hands; file.write_text(json.dumps(results, indent=1) + "\n")
+            print("%s %-13s %s" % ("PASS" if ok else "FAIL", name, old["summary"][:300]), flush=True)
+            return bool(ok)
         results["steps"].append({"step": name, "pass": bool(ok), "summary": summary[:400]})
         file.write_text(json.dumps(results, indent=1) + "\n")
         print("%s %-13s %s" % ("PASS" if ok else "FAIL", name, summary[:300]), flush=True)
@@ -244,7 +258,7 @@ def main():
 
     # v0.10: the panel state a test must leave as it found it (tools/linux/hw/panel-state.py): read before the tests,
     # after every test and at the end; the step that changed it fails, and the mutes are put back.
-    base = {}; left = []; own_by_step = []
+    base = {}; left = []; own_by_step = []; seen_presses = []
     # v0.24: the timing songs must be as they were stored. In tabby-v1.3-rc2 the one-line song in slot 16 got a second
     # scene during a run (a scene is stored by a pad held on SCENES while the song plays; nothing in the run holds one)
     # and played on past its end from then on: 1001 notes for 960, which failed `timing` in rc4 and rc5 without a word
@@ -269,6 +283,26 @@ def main():
                                 "irq_peak_ms": now.get("irq_peak_ms"), "underruns": now.get("underruns"), "dma_overruns": now.get("dma_overruns"),
                                 "gap": now.get("gap"), "gap_boot": now.get("gap_boot"),
                                 "computer_load": [float(x) for x in open("/proc/loadavg").read().split()[:2]]})   # v0.36: 1 and 5 minutes
+        # v0.37: real panel presses since the last reading (tabby_link.real_presses): the step they fell in is DISTURBED
+        c_, o_ = sh([py, "-c", "import sys, json; sys.path.insert(0, %r); import tabby_link as T; print(json.dumps(T.real_presses()))" % str(HW)], 60, log)
+        rp = last_json(o_)
+        if rp.get("panel") is not None:
+            if seen_presses and after:
+                n_ = rp["panel"] - seen_presses[0]["panel"]
+                if n_ > 0:
+                    mine = [e for e in rp["seen"] if e["n"] >= seen_presses[0]["events"]]
+                    rec = {"presses": n_, "times": sorted({e["at"] for e in mine}), "what": ["%s %s" % (e["kind"], e["id"]) for e in mine][:40]}
+                    for name_ in GROUP.get(after, (after,)):
+                        if name_ in hands and passno[0]:
+                            hands[name_]["again"] = rec       # disturbed in its second play too: not counted
+                        elif after not in IN_TOOL:
+                            hands[name_] = dict(rec)
+                        else:
+                            results.setdefault("presses_in_soaks", {})[name_] = rec     # the soak replayed its own segments
+                    results["disturbed"] = hands
+                    print("DISTURBED %-13s %d real panel press(es) at %s (%s)%s" % (after, n_, ", ".join(rec["times"]) or "a time the input log no longer holds", ", ".join(rec["what"][:6]),
+                          "" if after in IN_TOOL else "; its second play did not count either" if passno[0] else "; it is played again at the end of the tests"), flush=True)
+            seen_presses[:] = [rp]
         if not base:
             base.update(now); return True
         # v0.17: every test starts from the state the first one found: the song stopped, the overview, the same track. What
@@ -309,6 +343,8 @@ def main():
             for p in self.p:
                 p.wait()
     def test(name, tool, extra=(), timeout=700, rewrite=True, pattern=r"^(PASS|FAIL) .*checks passed.*$"):
+        if not want(name):
+            return
         with awake():
             code, o = sh([py, str(HW / tool), "--song", "7", "--out", str(out), *extra], timeout, log)
         m = re.findall(pattern, o, re.M)
@@ -319,232 +355,247 @@ def main():
         state(name)
         if rewrite:
             song()
-    if ok:
-        test("program", "run-program.py")
-        test("chain", "run-chain.py")
-        test("scenechain", "run-scenechain.py")
-        test("sceneedit", "run-sceneedit.py")
-        test("takeedit", "run-takeedit.py")
-        test("repeat", "run-repeat.py")
-        test("setup", "run-setup.py")
-        test("record", "run-record.py")
-        test("steps", "run-steps.py")
-        # v0.30 (tabby-v1.6): step input that moves on by itself (PADS INPUT on the STEP page)
-        test("stepinput", "run-stepinput.py")
-        # v0.33 (tabby-v1.6; the owner's gate and conditions of 2026-11-29): no missed block left uncaught while a song runs: 80
-        # presses and releases of NOTE REPEAT on the SMK-37's own clock and following this computer's
-        test("catchup", "run-catchup.py", extra=("--tag", rc_tag), timeout=900)
-        # v0.35 (tabby-v1.7): the scene program change on the song's SCENE CH, sent and received
-        test("scenepc", "run-scenepc.py")
-        # v0.35 (tabby-v1.7): all notes of a step changed together (K1 past the last note = ALL)
-        test("stepall", "run-stepall.py")
-        test("launch", "run-launch.py", rewrite=False)
-        test("launch-again", "run-launch.py")
-        # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change
-        test("stop", "run-stop.py", extra=("--tag", rc_tag))
-        # v0.25 (tabby-v1.4; the user's question of 2026-11-22): a launch pressed 12 ms or more before the bar line lands on it, with its first note
-        test("barline", "run-barline.py", extra=("--tag", rc_tag, "--limit", "12"), timeout=2700, pattern=r"^(PASS|FAIL) bar line.*$")
-        # v0.28 (the user's decision of 2026-11-25, CONTROL-MAP 13.1): SEQ REC inside the grace after the bar line starts the take on
-        # that line; outside it the take is armed for the next line
-        test("recline", "run-recline.py", extra=("--tag", rc_tag), timeout=900)
-        # v0.12 (tabby-v1.2): the device's own pixels. The Wrong Room song goes into slot 6 (index 5; only if that slot is
-        # empty), run-screen.py runs the tour of screen-tour.json and reads the screen copy for every page, at rest and
-        # while playing; screens.mjs --match runs the simulator through the same tour and compares every pixel.
-        shots = out / ("screen-%s" % rc_tag)
-        shots.mkdir(parents=True, exist_ok=True)
-        link = "import sys; sys.path.insert(0, %r); import tabby_link as T, time; l = T.Link(); time.sleep(0.3)\n" % str(HW)
-        c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
-        if "EMPTY" in o0:
-            r = subprocess.run(["node", str(HW / "rig-song.mjs"), str(ROOT / "tests/midi-import/fixtures/wrong-room-all.mid"), "--loop"], cwd=str(ROOT), capture_output=True, text=True)
-            (shots / "wrong-room-song.json").write_text(r.stdout)
-            c1, o1 = sh(W + ["song", "--url", url, "--song-json", str(shots / "wrong-room-song.json"), "--slot", "5", "--log", wb_log], 600, log)
-            c2, o2 = sh([py, str(HW / "run-screen.py"), "--out", str(shots), "--song", "wrong-room-song.json", "--build", build], 1500, log) if c1 == 0 else (1, "the song could not be written")
-            c3, o3 = sh(["node", str(ROOT / "tools/linux/screens.mjs"), "--match", str(shots)], 600, log) if c2 == 0 else (1, "")
-            sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.remote(16, 2)\nexcept Exception:\n    pass\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
-            fails = [l for l in (o2 + "\n" + o3).splitlines() if l.startswith("FAIL")]
-            last = [l for l in (o3 or o2).splitlines() if l.startswith(("PASS", "FAIL"))]
-            # v0.28: the number of pictures compared and the list of those not taken were printed and compared with nothing:
-            # a tour that lost pictures would have passed
-            sline = last[-1] if last else ""
-            m = re.search(r"(\d+) of (\d+) pictures", sline)
-            not_taken = set(x.strip() for x in (re.search(r"not taken on the device: (.*)$", sline) or ["", ""])[1].split(",") if x.strip())
-            tour_ok = bool(m) and int(m.group(1)) == int(m.group(2)) >= SCREEN_PICTURES and not_taken <= SCREEN_NOT_TAKEN
-            step("screen", c2 == 0 and c3 == 0 and tour_ok, (last[-1] if last else (o2 or o1)[-200:]) + ("; " + " | ".join(f[:110] for f in fails[:4]) if fails and (c2 or c3) else "")
-                 + ("" if tour_ok or c2 or c3 else "; FEWER THAN %d PICTURES COMPARED, OR OTHERS NOT TAKEN THAN %s" % (SCREEN_PICTURES, ", ".join(sorted(SCREEN_NOT_TAKEN)))))
-        else:
-            step("screen", False, "song slot 6 is not empty: the tour's song could not be written")
-        state("screen")
-        song()
-        # v0.16 (tabby-v1.2.1): the CPU guard with the Wrong Room song as it is, and with every internal sound muted on the
-        # mixer: a muted sound must not load the engine (run-guard.py). The song goes into slot 6 as for the screen step.
-        c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
-        if "EMPTY" in o0:
-            c1, o1 = sh(W + ["song", "--url", url, "--song-json", str(shots / "wrong-room-song.json"), "--slot", "5", "--log", wb_log], 600, log)
-            c2, o2 = sh([py, str(HW / "run-guard.py"), "--song", "6", "--seconds", "20", "--only", "as it is,internal sounds muted", "--out", str(out / ("guard-%s" % rc_tag))], 400, log) if c1 == 0 else (1, o1)
-            sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
-            last = [x for x in o2.splitlines() if x.startswith(("PASS", "FAIL"))]
-            # v0.28: the song as it is: its block must be rendered inside the block's time (printed until now, not judged)
-            m = re.search(r"as it is [\d.]+ adaptations a second, a block ([\d.]+) ms \(of ([\d.]+)\)", last[-1] if last else "")
-            in_time = bool(m) and float(m.group(1)) < float(m.group(2))
-            step("guard", c2 == 0 and bool(last) and in_time, (last[-1] if last else o2[-200:]) + ("" if in_time or not last else "; THE SONG'S BLOCK IS NOT RENDERED INSIDE ITS TIME"))
-        else:
-            step("guard", False, "song slot 6 is not empty: the song could not be written")
-        state("guard")
-        song()
-        # the timing song (slot 13 of the device, as imported) and the one-line timing run
-        with awake():
-            code, o = sh([py, str(HW / "run-clips.py"), "--song", "13", "--expected", a.expected, "--out", str(out), "--tag", rc_tag + "-s13"], 600, log)
-        lines = [l for l in o.splitlines() if l.startswith(("PASS", "FAIL"))]
-        # v0.28: the render peak, the CPU guard and the tempo were printed and not judged: the timing song must render inside
-        # a block, never wake the guard, and run at the device's tempo
-        peak = figures(r"render peak ([\d.]+) ms", o); woke = figures(r"CPU GUARD \+(\d+)", o); tempo = figures(r"tempo x ([\d.]+)", o)
-        calm = bool(peak) and max(peak) < BLOCK_MS and bool(woke) and not any(woke) and len(tempo) >= 2 and all(RATIO_LIMITS[0] <= x <= RATIO_LIMITS[1] for x in tempo)
-        step("clips", code == 0 and lines and not any(l.startswith("FAIL") for l in lines) and calm, (" | ".join(l[:120] for l in lines[-3:]) or o[-200:])
-             + ("; render peak %s ms, CPU GUARD %s, tempo %s%s" % (peak, woke, tempo, "" if calm else ": NOT inside a block of %.1f ms / the guard woke / the tempo outside %s" % (BLOCK_MS, (RATIO_LIMITS,)))))
-        bands = {}
-        runs = []
-        own = []    # v0.13: the device's own figure: the latest a timed event left after its due time
-        rests = []  # v0.18: (the DIN band without the first note, the first note's place) per run
-        for n in range(3):
-            with awake():
-                code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", "16", "--page", "overview", "--tag", "%s-1x16-%d" % (rc_tag, n + 1), "--out", str(out)], 500, log)
-            m = re.search(r"^F \+ G: .*latest ([\d.]+) ms", o, re.M)
-            own.append(float(m.group(1)) if m else None)
-            rests.append(din_without_first("%s-1x16-%d" % (rc_tag, n + 1)))
-            for port in ("DIN", "USB"):
-                m = re.search(r"^%s: (\d+) notes on 1 line\(s\); band per line [\d.]+\.\.([\d.]+) ms.*clock ratio ([\d.]+)" % port, o, re.M)
-                if m:
-                    bands.setdefault(port, []).append((int(m.group(1)), float(m.group(2)), m.group(3)))
-            runs.append(code)
-        din, usb = bands.get("DIN", []), bands.get("USB", [])
-        good = (len(din) == 3 and len(usb) == 3 and all(n == 960 for n, _, _ in din + usb) and all(b < PAGE_LIMIT_MS for _, b, _ in usb) and not any(runs)
-                and all(x is not None and x < PAGE_LIMIT_MS for x in own) and all(r is not None and r < PAGE_LIMIT_MS and f < FIRST_NOTE_MS for r, f in rests)
-                # v0.28: the clock ratio was printed and not judged
-                and all(RATIO_LIMITS[0] <= float(r) <= RATIO_LIMITS[1] for _, _, r in din + usb))
-        step("timing", good, ("" if all(n == 960 for n, _, _ in din + usb) else "NOTES %s, NOT 960: THE TIMING SONG IN SLOT 16 IS NOT AS STORED. " % sorted(set(n for n, _, _ in din + usb))) + "one line, 960 notes, three runs: DIN %s ms (the first note at SEQ PLAY %s behind Start; with it %s); USB %s ms; the device's own latest send %s ms; clock ratio %s" % (
-            ", ".join("?" if r is None else "%.2f" % r for r, _ in rests), ", ".join("?" if f is None else "%+.2f" % f for _, f in rests), ", ".join("%.2f" % b for _, b, _ in din),
-            ", ".join("%.2f" % b for _, b, _ in usb), ", ".join("?" if x is None else "%.2f" % x for x in own), ", ".join(sorted({r for _, _, r in din}))))
-        # v0.11 (tabby-v1.1, the readable screen): the same one-line song with each of the other pages on the screen, and
-        # the eight-line song (slot 15) on the three pages looked at while playing. One line must stay under 2 ms on every
-        # page (the user's limit); eight lines under EIGHT_LIMIT_MS for every line.
-        got, bad = [], 0
-        for lines_n, slot, page in [(1, "16", pg) for pg in ("clips", "scenes", "steps", "actions", "mixer")] + [(8, "15", pg) for pg in ("overview", "clips", "scenes")]:
-            with awake():
-                code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", slot, "--page", page, "--tag", "%s-%dx-%s" % (rc_tag, lines_n, page), "--out", str(out)], 500, log)
-            m = re.search(r"^F \+ G: .*latest ([\d.]+) ms", o, re.M)
-            latest = float(m.group(1)) if m else None
-            # v0.22: the figure while the song ran, from the firmware's record (run-15 v0.16). The F + G figure also counts
-            # the clock bytes before SEQ PLAY and after the stop: a save by itself there read 115.92 ms on SCENES in
-            # tabby-v1.3-rc2 and failed a run whose song was never late.
-            m = re.search(r"^RUNNING latest ([\d.]+) ms", o, re.M)
-            if m:
-                latest = float(m.group(1))
-            worst = {}
-            for port in ("DIN", "USB"):
-                m = re.search(r"^%s: (\d+) notes on %d line\(s\); band per line [\d.]+\.\.([\d.]+) ms" % (port, lines_n), o, re.M)
-                if m:
-                    worst[port] = float(m.group(2))
-            limit = PAGE_LIMIT_MS if lines_n == 1 else EIGHT_LIMIT_MS
-            # the device's own figure counts every timed event. On ACTIONS it has been 3.2 to 4.0 ms in every version
-            # (tabby-v1.1: 3.99): the page reads the song storage twice a second and about ten events of 8000 leave
-            # late, none of them a note of the line. It is reported there, not judged (v0.14).
-            rest, first = din_without_first("%s-%dx-%s" % (rc_tag, lines_n, page))
-            ok = (code == 0 and len(worst) == 2 and worst["USB"] < limit and rest is not None and rest < limit and first < FIRST_NOTE_MS + (0.0 if lines_n == 1 else 7 * 0.96)
-                  # v0.28: on ACTIONS and with eight lines the device's own figure was "reported, not judged": it has the limit
-                  # of the lateness step there (10 ms: one screen band and one control pass); elsewhere one line's 2 ms
-                  # v0.29 (the owner's decision of 2026-11-27, docs/BUILD.md 72): with eight lines THE GATE is the device's own
-                  # figure, under the eight-line limit: the DIN band as this computer times it has two states that follow
-                  # this computer (2.0 to 2.3 or, with one late time stamp, 2.6 to 2.96 ms); it stays a limit check above
-                  and latest is not None and latest < (EIGHT_LIMIT_MS if lines_n > 1 else LATE_LIMIT_MS if page == "actions" else PAGE_LIMIT_MS))
-            bad += not ok
-            got.append("%s %s %s/%s/%s" % ("1L" if lines_n == 1 else "8L", page, "?" if rest is None else "%.2f" % rest, "%.2f" % worst["USB"] if "USB" in worst else "?", "?" if latest is None else "%.2f" % latest))
-        step("timing-pages", not bad, "worst line DIN (without each line's first note at SEQ PLAY) / USB / the device's own latest send, ms: " + "; ".join(got))
-        # v0.30 (the owner's decision of 2026-11-28; docs/BUILD.md 72.1): the long control pass and the late send on ACTIONS come
-        # in one or two plays of ten, in every version: one play says little. Four more plays of the one-line song on
-        # ACTIONS, so that compare-runs can gate on the COUNT of plays (the table 1x-actions-NN). Each within the limits
-        # of the first.
-        again = []; bad = 0
-        for n in range(2, 6):
-            with awake():
-                code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", "16", "--page", "actions", "--tag", "%s-1x-actions-%d" % (rc_tag, n), "--out", str(out)], 500, log)
-            m = re.search(r"^RUNNING latest ([\d.]+) ms", o, re.M); latest = float(m.group(1)) if m else None
-            m = re.search(r"^USB: (\d+) notes on 1 line\(s\); band per line [\d.]+\.\.([\d.]+) ms", o, re.M)
-            usb_band = float(m.group(2)) if m and int(m.group(1)) == 960 else None
-            ok = code == 0 and usb_band is not None and usb_band < PAGE_LIMIT_MS and latest is not None and latest < LATE_LIMIT_MS
-            bad += not ok
-            again.append("%s/%s" % ("?" if usb_band is None else "%.2f" % usb_band, "?" if latest is None else "%.2f" % latest))
-        step("actions-plays", not bad, "four more plays of one line on ACTIONS, USB band / the device's own latest send, ms: " + "; ".join(again))
-        song()
+    # v0.37 (the owner's rule of 2026-12-01): the tests run in a loop of two passes. The second pass plays again only the
+    # steps in which the firmware's input log counted a REAL panel press (DISTURBED: neither passed nor failed); only that
+    # second play counts. The soaks replay their own disturbed segments (run-soak v0.5, run-songsoak v0.2) and are not
+    # played a second time here.
+    for attempt in (0, 1):
+        passno[0] = attempt
+        if attempt and not any(want(n_) for n_ in list(hands)):
+            break
+        if attempt and oc_guard.blocked():
+            print('INTERRUPTED before the second play of the disturbed steps: ' + oc_guard.message('the second play', oc_guard.blocked()), flush=True); break
+        if ok:
+            test("program", "run-program.py")
+            test("chain", "run-chain.py")
+            test("scenechain", "run-scenechain.py")
+            test("sceneedit", "run-sceneedit.py")
+            test("takeedit", "run-takeedit.py")
+            test("repeat", "run-repeat.py")
+            test("setup", "run-setup.py")
+            test("record", "run-record.py")
+            test("steps", "run-steps.py")
+            # v0.30 (tabby-v1.6): step input that moves on by itself (PADS INPUT on the STEP page)
+            test("stepinput", "run-stepinput.py")
+            # v0.33 (tabby-v1.6; the owner's gate and conditions of 2026-11-29): no missed block left uncaught while a song runs: 80
+            # presses and releases of NOTE REPEAT on the SMK-37's own clock and following this computer's
+            test("catchup", "run-catchup.py", extra=("--tag", rc_tag), timeout=900)
+            # v0.35 (tabby-v1.7): the scene program change on the song's SCENE CH, sent and received
+            test("scenepc", "run-scenepc.py")
+            # v0.35 (tabby-v1.7): all notes of a step changed together (K1 past the last note = ALL)
+            test("stepall", "run-stepall.py")
+            test("launch", "run-launch.py", rewrite=False)
+            test("launch-again", "run-launch.py")
+            # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change
+            test("stop", "run-stop.py", extra=("--tag", rc_tag))
+            # v0.25 (tabby-v1.4; the user's question of 2026-11-22): a launch pressed 12 ms or more before the bar line lands on it, with its first note
+            test("barline", "run-barline.py", extra=("--tag", rc_tag, "--limit", "12"), timeout=2700, pattern=r"^(PASS|FAIL) bar line.*$")
+            # v0.28 (the user's decision of 2026-11-25, CONTROL-MAP 13.1): SEQ REC inside the grace after the bar line starts the take on
+            # that line; outside it the take is armed for the next line
+            test("recline", "run-recline.py", extra=("--tag", rc_tag), timeout=900)
+            if want('screen'):
+                # v0.12 (tabby-v1.2): the device's own pixels. The Wrong Room song goes into slot 6 (index 5; only if that slot is
+                # empty), run-screen.py runs the tour of screen-tour.json and reads the screen copy for every page, at rest and
+                # while playing; screens.mjs --match runs the simulator through the same tour and compares every pixel.
+                shots = out / ("screen-%s" % rc_tag)
+                shots.mkdir(parents=True, exist_ok=True)
+                link = "import sys; sys.path.insert(0, %r); import tabby_link as T, time; l = T.Link(); time.sleep(0.3)\n" % str(HW)
+                c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
+                if "EMPTY" in o0:
+                    r = subprocess.run(["node", str(HW / "rig-song.mjs"), str(ROOT / "tests/midi-import/fixtures/wrong-room-all.mid"), "--loop"], cwd=str(ROOT), capture_output=True, text=True)
+                    (shots / "wrong-room-song.json").write_text(r.stdout)
+                    c1, o1 = sh(W + ["song", "--url", url, "--song-json", str(shots / "wrong-room-song.json"), "--slot", "5", "--log", wb_log], 600, log)
+                    c2, o2 = sh([py, str(HW / "run-screen.py"), "--out", str(shots), "--song", "wrong-room-song.json", "--build", build], 1500, log) if c1 == 0 else (1, "the song could not be written")
+                    c3, o3 = sh(["node", str(ROOT / "tools/linux/screens.mjs"), "--match", str(shots)], 600, log) if c2 == 0 else (1, "")
+                    sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.remote(16, 2)\nexcept Exception:\n    pass\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
+                    fails = [l for l in (o2 + "\n" + o3).splitlines() if l.startswith("FAIL")]
+                    last = [l for l in (o3 or o2).splitlines() if l.startswith(("PASS", "FAIL"))]
+                    # v0.28: the number of pictures compared and the list of those not taken were printed and compared with nothing:
+                    # a tour that lost pictures would have passed
+                    sline = last[-1] if last else ""
+                    m = re.search(r"(\d+) of (\d+) pictures", sline)
+                    not_taken = set(x.strip() for x in (re.search(r"not taken on the device: (.*)$", sline) or ["", ""])[1].split(",") if x.strip())
+                    tour_ok = bool(m) and int(m.group(1)) == int(m.group(2)) >= SCREEN_PICTURES and not_taken <= SCREEN_NOT_TAKEN
+                    step("screen", c2 == 0 and c3 == 0 and tour_ok, (last[-1] if last else (o2 or o1)[-200:]) + ("; " + " | ".join(f[:110] for f in fails[:4]) if fails and (c2 or c3) else "")
+                         + ("" if tour_ok or c2 or c3 else "; FEWER THAN %d PICTURES COMPARED, OR OTHERS NOT TAKEN THAN %s" % (SCREEN_PICTURES, ", ".join(sorted(SCREEN_NOT_TAKEN)))))
+                else:
+                    step("screen", False, "song slot 6 is not empty: the tour's song could not be written")
+                state("screen")
+                song()
+            if want('guard'):
+                # v0.16 (tabby-v1.2.1): the CPU guard with the Wrong Room song as it is, and with every internal sound muted on the
+                # mixer: a muted sound must not load the engine (run-guard.py). The song goes into slot 6 as for the screen step.
+                c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
+                if "EMPTY" in o0:
+                    c1, o1 = sh(W + ["song", "--url", url, "--song-json", str(shots / "wrong-room-song.json"), "--slot", "5", "--log", wb_log], 600, log)
+                    c2, o2 = sh([py, str(HW / "run-guard.py"), "--song", "6", "--seconds", "20", "--only", "as it is,internal sounds muted", "--out", str(out / ("guard-%s" % rc_tag))], 400, log) if c1 == 0 else (1, o1)
+                    sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
+                    last = [x for x in o2.splitlines() if x.startswith(("PASS", "FAIL"))]
+                    # v0.28: the song as it is: its block must be rendered inside the block's time (printed until now, not judged)
+                    m = re.search(r"as it is [\d.]+ adaptations a second, a block ([\d.]+) ms \(of ([\d.]+)\)", last[-1] if last else "")
+                    in_time = bool(m) and float(m.group(1)) < float(m.group(2))
+                    step("guard", c2 == 0 and bool(last) and in_time, (last[-1] if last else o2[-200:]) + ("" if in_time or not last else "; THE SONG'S BLOCK IS NOT RENDERED INSIDE ITS TIME"))
+                else:
+                    step("guard", False, "song slot 6 is not empty: the song could not be written")
+                state("guard")
+                song()
+            if want('actions-plays'):
+                # the timing song (slot 13 of the device, as imported) and the one-line timing run
+                with awake():
+                    code, o = sh([py, str(HW / "run-clips.py"), "--song", "13", "--expected", a.expected, "--out", str(out), "--tag", rc_tag + "-s13"], 600, log)
+                lines = [l for l in o.splitlines() if l.startswith(("PASS", "FAIL"))]
+                # v0.28: the render peak, the CPU guard and the tempo were printed and not judged: the timing song must render inside
+                # a block, never wake the guard, and run at the device's tempo
+                peak = figures(r"render peak ([\d.]+) ms", o); woke = figures(r"CPU GUARD \+(\d+)", o); tempo = figures(r"tempo x ([\d.]+)", o)
+                calm = bool(peak) and max(peak) < BLOCK_MS and bool(woke) and not any(woke) and len(tempo) >= 2 and all(RATIO_LIMITS[0] <= x <= RATIO_LIMITS[1] for x in tempo)
+                step("clips", code == 0 and lines and not any(l.startswith("FAIL") for l in lines) and calm, (" | ".join(l[:120] for l in lines[-3:]) or o[-200:])
+                     + ("; render peak %s ms, CPU GUARD %s, tempo %s%s" % (peak, woke, tempo, "" if calm else ": NOT inside a block of %.1f ms / the guard woke / the tempo outside %s" % (BLOCK_MS, (RATIO_LIMITS,)))))
+                bands = {}
+                runs = []
+                own = []    # v0.13: the device's own figure: the latest a timed event left after its due time
+                rests = []  # v0.18: (the DIN band without the first note, the first note's place) per run
+                for n in range(3):
+                    with awake():
+                        code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", "16", "--page", "overview", "--tag", "%s-1x16-%d" % (rc_tag, n + 1), "--out", str(out)], 500, log)
+                    m = re.search(r"^F \+ G: .*latest ([\d.]+) ms", o, re.M)
+                    own.append(float(m.group(1)) if m else None)
+                    rests.append(din_without_first("%s-1x16-%d" % (rc_tag, n + 1)))
+                    for port in ("DIN", "USB"):
+                        m = re.search(r"^%s: (\d+) notes on 1 line\(s\); band per line [\d.]+\.\.([\d.]+) ms.*clock ratio ([\d.]+)" % port, o, re.M)
+                        if m:
+                            bands.setdefault(port, []).append((int(m.group(1)), float(m.group(2)), m.group(3)))
+                    runs.append(code)
+                din, usb = bands.get("DIN", []), bands.get("USB", [])
+                good = (len(din) == 3 and len(usb) == 3 and all(n == 960 for n, _, _ in din + usb) and all(b < PAGE_LIMIT_MS for _, b, _ in usb) and not any(runs)
+                        and all(x is not None and x < PAGE_LIMIT_MS for x in own) and all(r is not None and r < PAGE_LIMIT_MS and f < FIRST_NOTE_MS for r, f in rests)
+                        # v0.28: the clock ratio was printed and not judged
+                        and all(RATIO_LIMITS[0] <= float(r) <= RATIO_LIMITS[1] for _, _, r in din + usb))
+                step("timing", good, ("" if all(n == 960 for n, _, _ in din + usb) else "NOTES %s, NOT 960: THE TIMING SONG IN SLOT 16 IS NOT AS STORED. " % sorted(set(n for n, _, _ in din + usb))) + "one line, 960 notes, three runs: DIN %s ms (the first note at SEQ PLAY %s behind Start; with it %s); USB %s ms; the device's own latest send %s ms; clock ratio %s" % (
+                    ", ".join("?" if r is None else "%.2f" % r for r, _ in rests), ", ".join("?" if f is None else "%+.2f" % f for _, f in rests), ", ".join("%.2f" % b for _, b, _ in din),
+                    ", ".join("%.2f" % b for _, b, _ in usb), ", ".join("?" if x is None else "%.2f" % x for x in own), ", ".join(sorted({r for _, _, r in din}))))
+                # v0.11 (tabby-v1.1, the readable screen): the same one-line song with each of the other pages on the screen, and
+                # the eight-line song (slot 15) on the three pages looked at while playing. One line must stay under 2 ms on every
+                # page (the user's limit); eight lines under EIGHT_LIMIT_MS for every line.
+                got, bad = [], 0
+                for lines_n, slot, page in [(1, "16", pg) for pg in ("clips", "scenes", "steps", "actions", "mixer")] + [(8, "15", pg) for pg in ("overview", "clips", "scenes")]:
+                    with awake():
+                        code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", slot, "--page", page, "--tag", "%s-%dx-%s" % (rc_tag, lines_n, page), "--out", str(out)], 500, log)
+                    m = re.search(r"^F \+ G: .*latest ([\d.]+) ms", o, re.M)
+                    latest = float(m.group(1)) if m else None
+                    # v0.22: the figure while the song ran, from the firmware's record (run-15 v0.16). The F + G figure also counts
+                    # the clock bytes before SEQ PLAY and after the stop: a save by itself there read 115.92 ms on SCENES in
+                    # tabby-v1.3-rc2 and failed a run whose song was never late.
+                    m = re.search(r"^RUNNING latest ([\d.]+) ms", o, re.M)
+                    if m:
+                        latest = float(m.group(1))
+                    worst = {}
+                    for port in ("DIN", "USB"):
+                        m = re.search(r"^%s: (\d+) notes on %d line\(s\); band per line [\d.]+\.\.([\d.]+) ms" % (port, lines_n), o, re.M)
+                        if m:
+                            worst[port] = float(m.group(2))
+                    limit = PAGE_LIMIT_MS if lines_n == 1 else EIGHT_LIMIT_MS
+                    # the device's own figure counts every timed event. On ACTIONS it has been 3.2 to 4.0 ms in every version
+                    # (tabby-v1.1: 3.99): the page reads the song storage twice a second and about ten events of 8000 leave
+                    # late, none of them a note of the line. It is reported there, not judged (v0.14).
+                    rest, first = din_without_first("%s-%dx-%s" % (rc_tag, lines_n, page))
+                    ok = (code == 0 and len(worst) == 2 and worst["USB"] < limit and rest is not None and rest < limit and first < FIRST_NOTE_MS + (0.0 if lines_n == 1 else 7 * 0.96)
+                          # v0.28: on ACTIONS and with eight lines the device's own figure was "reported, not judged": it has the limit
+                          # of the lateness step there (10 ms: one screen band and one control pass); elsewhere one line's 2 ms
+                          # v0.29 (the owner's decision of 2026-11-27, docs/BUILD.md 72): with eight lines THE GATE is the device's own
+                          # figure, under the eight-line limit: the DIN band as this computer times it has two states that follow
+                          # this computer (2.0 to 2.3 or, with one late time stamp, 2.6 to 2.96 ms); it stays a limit check above
+                          and latest is not None and latest < (EIGHT_LIMIT_MS if lines_n > 1 else LATE_LIMIT_MS if page == "actions" else PAGE_LIMIT_MS))
+                    bad += not ok
+                    got.append("%s %s %s/%s/%s" % ("1L" if lines_n == 1 else "8L", page, "?" if rest is None else "%.2f" % rest, "%.2f" % worst["USB"] if "USB" in worst else "?", "?" if latest is None else "%.2f" % latest))
+                step("timing-pages", not bad, "worst line DIN (without each line's first note at SEQ PLAY) / USB / the device's own latest send, ms: " + "; ".join(got))
+                # v0.30 (the owner's decision of 2026-11-28; docs/BUILD.md 72.1): the long control pass and the late send on ACTIONS come
+                # in one or two plays of ten, in every version: one play says little. Four more plays of the one-line song on
+                # ACTIONS, so that compare-runs can gate on the COUNT of plays (the table 1x-actions-NN). Each within the limits
+                # of the first.
+                again = []; bad = 0
+                for n in range(2, 6):
+                    with awake():
+                        code, o = sh([py, str(HW / "run-15.py"), "l2", "--a2", "keep", "--seconds", "125", "--play", "16", "--page", "actions", "--tag", "%s-1x-actions-%d" % (rc_tag, n), "--out", str(out)], 500, log)
+                    m = re.search(r"^RUNNING latest ([\d.]+) ms", o, re.M); latest = float(m.group(1)) if m else None
+                    m = re.search(r"^USB: (\d+) notes on 1 line\(s\); band per line [\d.]+\.\.([\d.]+) ms", o, re.M)
+                    usb_band = float(m.group(2)) if m and int(m.group(1)) == 960 else None
+                    ok = code == 0 and usb_band is not None and usb_band < PAGE_LIMIT_MS and latest is not None and latest < LATE_LIMIT_MS
+                    bad += not ok
+                    again.append("%s/%s" % ("?" if usb_band is None else "%.2f" % usb_band, "?" if latest is None else "%.2f" % latest))
+                step("actions-plays", not bad, "four more plays of one line on ACTIONS, USB band / the device's own latest send, ms: " + "; ".join(again))
+                state('actions-plays')
+                song()
 
-    # v0.7: the soak with the Wrong Room song (slot 6 on the screen, index 5; only if that slot is empty)
-    # v0.9: twice: with EVENT LEAD OFF (as every song has it that never set it) and with EVENT LEAD 1/16
-    unanswered = []
-    for name, minutes, lead, extra in (("soak", a.soak_minutes, 0, ["--din-band-limit", "20"]),
-                                       ("soak-lead", a.soak_lead_minutes, 2, ["--events-ahead-ms", "80", "--skip-first-note"])):
-        if minutes <= 0:
-            continue
-        link = "import sys; sys.path.insert(0, %r); import tabby_link as T, time; l = T.Link(); time.sleep(0.3)\n" % str(HW)
-        c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
-        if "EMPTY" not in o0 and "HOLDS A SONG" not in o0:    # v0.14: one unanswered remote command (tabby-v1.2-rc5): ask once more
-            # v0.15: and keep what is known: the error now says what the port brought meanwhile (tabby_link v0.26); the
-            # device's MIDI-in drop count and flash times are read with the second question
-            unanswered.append({"before": name, "error": o0.strip().splitlines()[-1][:300] if o0.strip() else "no output"})
-            time.sleep(2)
-            c0, o0 = sh([py, "-c", link + "h = l.health(); d = l.diag(0); print('AFTER NO REPLY: midi_dropped %d, flash erase max %.1f ms' % (h['midi_dropped'], d['flash']['erase_max_ms']))\ntry:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
-            unanswered[-1]["second"] = " | ".join(o0.strip().splitlines()[-2:])[:300]
-        songfile = str(out / ("wrong-room-song-lead%d.json" % lead))
-        c1 = 1
-        if "EMPTY" in o0:
-            r = subprocess.run(["node", str(HW / "rig-song.mjs"), str(ROOT / "tests/midi-import/fixtures/wrong-room-all.mid"), "--loop", "--event-lead", str(lead)], cwd=str(ROOT), capture_output=True, text=True)
-            Path(songfile).write_text(r.stdout)
-            c1, o1 = sh(W + ["song", "--url", url, "--song-json", songfile, "--slot", "5", "--log", wb_log], 600, log)
-        if c1 == 0:
-            tag = rc_tag + ("-wrongroom" if not lead else "-wrongroom-lead")
-            c2, o2 = sh([py, str(HW / "run-soak.py"), "--minutes", str(minutes), "--songs", "6:8", "--seconds", "125", "--events", "--row-events", "17,6", "--row-seconds", "8",
-                         *extra, "--tag", tag, "--out", str(out)], int(minutes * 60 + 900), log)
-            tail = [l for l in o2.splitlines() if l.startswith(tag + ":") or "lines," in l or l.startswith("BAD")]
-            sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
-            # v0.28: "largest single error" was printed and not judged (with EVENT LEAD the first note at SEQ PLAY is left
-            # out of the band, and nothing else looked at it)
-            single = re.search(r"DIN band [\d.]+ to [\d.]+ ms, largest single error ([\d.]+) ms; USB band [\d.]+ to [\d.]+ ms, largest single error ([\d.]+) ms", o2)
-            within = bool(single) and float(single.group(1)) <= SOAK_DIN_SINGLE_MS[lead] and float(single.group(2)) <= SOAK_USB_SINGLE_MS
-            step(name, c2 == 0 and within, ("EVENT LEAD %s: " % ("1/16" if lead else "OFF")) + (" | ".join(tail[:4]) or o2[-300:])
-                 + ("" if within or c2 else "; A SINGLE ERROR OVER ITS LIMIT (DIN %.0f ms, USB %.1f ms)" % (SOAK_DIN_SINGLE_MS[lead], SOAK_USB_SINGLE_MS)))
-        else:
-            step(name, False, "song slot 6 is not empty, or the Wrong Room song could not be written: %s" % (o0.strip()[-80:]))
-        state(name)
-        song()
-
-    # v0.21 (the user's answer of 2026-11-21): a soak with one of the user's own songs: the densest MIDI file of theirs on
-    # this computer, tests/fixtures/meridian_fault.mid (2189 note-ons in the file, 1532 in the eight tracks the import
-    # keeps, up to 9 due together). To SEE in every pass: every note of the file, in order, on DIN and USB; USB within
-    # 4 ms of a straight line, DIN within 4 ms plus the cable time of the notes due together; the song ends by itself.
-    if a.soak_song_minutes > 0:
-        link = "import sys; sys.path.insert(0, %r); import tabby_link as T, time; l = T.Link(); time.sleep(0.3)\n" % str(HW)
-        c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
-        # its own name and a copy outside the repository: `mid` is the test song's file, which song() writes anew
-        # (tabby-v1.3-rc1: this block called its file `mid` too, and song() then wrote the test song over the fixture)
-        user_mid = str(out / "meridian_fault.mid"); opts = '{"record":"scenes"}'
-        Path(user_mid).write_bytes((ROOT / "tests/fixtures/meridian_fault.mid").read_bytes())
-        if "EMPTY" in o0:
-            r = subprocess.run(["node", str(HW / "expected-events.mjs"), user_mid, "--options", opts], cwd=str(ROOT), capture_output=True, text=True)
-            exp = out / "meridian-expected.json"; exp.write_text(r.stdout)
-            c1, o1 = sh(W + ["song", "--url", url, "--mid", user_mid, "--slot", "5", "--options", opts, "--log", wb_log], 600, log)
+        # v0.7: the soak with the Wrong Room song (slot 6 on the screen, index 5; only if that slot is empty)
+        # v0.9: twice: with EVENT LEAD OFF (as every song has it that never set it) and with EVENT LEAD 1/16
+        if not attempt:
+            unanswered = []
+        for name, minutes, lead, extra in (("soak", a.soak_minutes, 0, ["--din-band-limit", "20"]),
+                                           ("soak-lead", a.soak_lead_minutes, 2, ["--events-ahead-ms", "80", "--skip-first-note"])):
+            if minutes <= 0 or attempt:
+                continue
+            link = "import sys; sys.path.insert(0, %r); import tabby_link as T, time; l = T.Link(); time.sleep(0.3)\n" % str(HW)
+            c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
+            if "EMPTY" not in o0 and "HOLDS A SONG" not in o0:    # v0.14: one unanswered remote command (tabby-v1.2-rc5): ask once more
+                # v0.15: and keep what is known: the error now says what the port brought meanwhile (tabby_link v0.26); the
+                # device's MIDI-in drop count and flash times are read with the second question
+                unanswered.append({"before": name, "error": o0.strip().splitlines()[-1][:300] if o0.strip() else "no output"})
+                time.sleep(2)
+                c0, o0 = sh([py, "-c", link + "h = l.health(); d = l.diag(0); print('AFTER NO REPLY: midi_dropped %d, flash erase max %.1f ms' % (h['midi_dropped'], d['flash']['erase_max_ms']))\ntry:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
+                unanswered[-1]["second"] = " | ".join(o0.strip().splitlines()[-2:])[:300]
+            songfile = str(out / ("wrong-room-song-lead%d.json" % lead))
+            c1 = 1
+            if "EMPTY" in o0:
+                r = subprocess.run(["node", str(HW / "rig-song.mjs"), str(ROOT / "tests/midi-import/fixtures/wrong-room-all.mid"), "--loop", "--event-lead", str(lead)], cwd=str(ROOT), capture_output=True, text=True)
+                Path(songfile).write_text(r.stdout)
+                c1, o1 = sh(W + ["song", "--url", url, "--song-json", songfile, "--slot", "5", "--log", wb_log], 600, log)
             if c1 == 0:
-                tag = rc_tag + "-meridian"
-                c2, o2 = sh([py, str(HW / "run-songsoak.py"), "--song", "6", "--expected", str(exp), "--minutes", str(a.soak_song_minutes), "--tag", tag, "--out", str(out)], int(a.soak_song_minutes * 60 + 900), log)
+                tag = rc_tag + ("-wrongroom" if not lead else "-wrongroom-lead")
+                c2, o2 = sh([py, str(HW / "run-soak.py"), "--minutes", str(minutes), "--songs", "6:8", "--seconds", "125", "--events", "--row-events", "17,6", "--row-seconds", "8",
+                             *extra, "--tag", tag, "--out", str(out)], int(minutes * 60 + 900), log)
+                tail = [l for l in o2.splitlines() if l.startswith(tag + ":") or "lines," in l or l.startswith("BAD")]
                 sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
-                tail = [x for x in o2.splitlines() if x.startswith(("PASS " + tag + ":", "FAIL " + tag + ":"))]
-                # v0.28: the device's own latest send in the song soak was printed and not judged
-                own_song = figures(r"the device's own latest send ([\d.]+) ms", tail[-1] if tail else "")
-                on_time = bool(own_song) and own_song[0] < LATE_LIMIT_MS
-                step("soak-song", c2 == 0 and on_time, "Meridian Fault: " + (tail[-1] if tail else o2[-300:]) + ("" if on_time or c2 else "; THE DEVICE'S OWN LATEST SEND IS NOT UNDER %.0f ms" % LATE_LIMIT_MS))
+                # v0.28: "largest single error" was printed and not judged (with EVENT LEAD the first note at SEQ PLAY is left
+                # out of the band, and nothing else looked at it)
+                single = re.search(r"DIN band [\d.]+ to [\d.]+ ms, largest single error ([\d.]+) ms; USB band [\d.]+ to [\d.]+ ms, largest single error ([\d.]+) ms", o2)
+                within = bool(single) and float(single.group(1)) <= SOAK_DIN_SINGLE_MS[lead] and float(single.group(2)) <= SOAK_USB_SINGLE_MS
+                step(name, c2 == 0 and within, ("EVENT LEAD %s: " % ("1/16" if lead else "OFF")) + (" | ".join(tail[:4]) or o2[-300:])
+                     + ("" if within or c2 else "; A SINGLE ERROR OVER ITS LIMIT (DIN %.0f ms, USB %.1f ms)" % (SOAK_DIN_SINGLE_MS[lead], SOAK_USB_SINGLE_MS)))
             else:
-                step("soak-song", False, "the song could not be written: %s" % o1.strip()[-200:])
-        else:
-            step("soak-song", False, "song slot 6 is not empty: %s" % o0.strip()[-80:])
-        state("soak-song")
-        song()
+                step(name, False, "song slot 6 is not empty, or the Wrong Room song could not be written: %s" % (o0.strip()[-80:]))
+            state(name)
+            song()
+
+        # v0.21 (the user's answer of 2026-11-21): a soak with one of the user's own songs: the densest MIDI file of theirs on
+        # this computer, tests/fixtures/meridian_fault.mid (2189 note-ons in the file, 1532 in the eight tracks the import
+        # keeps, up to 9 due together). To SEE in every pass: every note of the file, in order, on DIN and USB; USB within
+        # 4 ms of a straight line, DIN within 4 ms plus the cable time of the notes due together; the song ends by itself.
+        if a.soak_song_minutes > 0 and not attempt:
+            link = "import sys; sys.path.insert(0, %r); import tabby_link as T, time; l = T.Link(); time.sleep(0.3)\n" % str(HW)
+            c0, o0 = sh([py, "-c", link + "try:\n    l.stop_song(); l.select_song(5); print('HOLDS A SONG')\nexcept T.DeviceError:\n    print('EMPTY')\nl.close()"], 60, log)
+            # its own name and a copy outside the repository: `mid` is the test song's file, which song() writes anew
+            # (tabby-v1.3-rc1: this block called its file `mid` too, and song() then wrote the test song over the fixture)
+            user_mid = str(out / "meridian_fault.mid"); opts = '{"record":"scenes"}'
+            Path(user_mid).write_bytes((ROOT / "tests/fixtures/meridian_fault.mid").read_bytes())
+            if "EMPTY" in o0:
+                r = subprocess.run(["node", str(HW / "expected-events.mjs"), user_mid, "--options", opts], cwd=str(ROOT), capture_output=True, text=True)
+                exp = out / "meridian-expected.json"; exp.write_text(r.stdout)
+                c1, o1 = sh(W + ["song", "--url", url, "--mid", user_mid, "--slot", "5", "--options", opts, "--log", wb_log], 600, log)
+                if c1 == 0:
+                    tag = rc_tag + "-meridian"
+                    c2, o2 = sh([py, str(HW / "run-songsoak.py"), "--song", "6", "--expected", str(exp), "--minutes", str(a.soak_song_minutes), "--tag", tag, "--out", str(out)], int(a.soak_song_minutes * 60 + 900), log)
+                    sh([py, "-c", link + "l.stop_song(); time.sleep(0.5)\ntry:\n    l.select_song(6)\nexcept T.DeviceError:\n    pass\nl.song_delete(5); l.close()"], 120, log)
+                    tail = [x for x in o2.splitlines() if x.startswith(("PASS " + tag + ":", "FAIL " + tag + ":"))]
+                    # v0.28: the device's own latest send in the song soak was printed and not judged
+                    own_song = figures(r"the device's own latest send ([\d.]+) ms", tail[-1] if tail else "")
+                    on_time = bool(own_song) and own_song[0] < LATE_LIMIT_MS
+                    step("soak-song", c2 == 0 and on_time, "Meridian Fault: " + (tail[-1] if tail else o2[-300:]) + ("" if on_time or c2 else "; THE DEVICE'S OWN LATEST SEND IS NOT UNDER %.0f ms" % LATE_LIMIT_MS))
+                else:
+                    step("soak-song", False, "the song could not be written: %s" % o1.strip()[-200:])
+            else:
+                step("soak-song", False, "song slot 6 is not empty: %s" % o0.strip()[-80:])
+            state("soak-song")
+            song()
 
     # backup, restore, verify through the release candidate's page
     after = str(Path(a.backups) / ("after-%s.json" % rc_tag))
@@ -640,7 +691,18 @@ def main():
             "; A STOPPED GAP OVER TWO BLOCKS WITHOUT A FLASH OPERATION after: " + ", ".join("%s %.2f" % (a_ or "(before)", r["late_ms"]) for a_, r in no_flash) if no_flash else ""))
     else:
         step("audio-gap", False, "the firmware gave no record of the block's clock hook")
-    failed = [s["step"] for s in results["steps"] if not s["pass"]]
+    # v0.37: a step disturbed by a real press and not played again (no time, or disturbed twice) is neither passed nor failed:
+    # the run is then not complete and nothing is marked; a disturbed step played again counts by its second play
+    open_hands = [n_ for n_, h_ in hands.items() if not h_.get("played_again") or h_.get("again")]
+    all_presses = sorted({t_ for h_ in list(hands.values()) + list((results.get("presses_in_soaks") or {}).values()) for t_ in h_["times"] + (h_.get("again") or {}).get("times", [])})
+    step("presses", not open_hands, "real panel presses during the run (the firmware's input log; faders and wheels are not in it): %s" % (
+        "none" if not hands and not results.get("presses_in_soaks") else "%d step(s) disturbed: %s; in the soaks: %s; times %s; %s" % (
+            len(hands), ", ".join("%s (%d)" % (n_, h_["presses"]) for n_, h_ in hands.items()) or "none",
+            ", ".join("%s (%d)" % (n_, h_["presses"]) for n_, h_ in (results.get("presses_in_soaks") or {}).items()) or "none", ", ".join(all_presses) or "not held by the log",
+            "every disturbed step was played again and counts by that play" if not open_hands else "NOT PLAYED AGAIN UNDISTURBED: %s: neither passed nor failed, the run is not complete" % ", ".join(open_hands))))
+    failed = [s["step"] for s in results["steps"] if not s["pass"] and not (s["step"] in hands and not hands[s["step"]].get("played_again"))]
+    if open_hands and "presses" not in failed:
+        failed.append("presses")
     results["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     results["unanswered_commands"] = unanswered    # v0.15
     results["left_by_tests"] = left                # v0.17

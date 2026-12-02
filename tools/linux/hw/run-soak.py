@@ -20,9 +20,12 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-soak.py --minutes 65 --tag soak-v0423 --out DIR
 
-Version: 0.4
+Version: 0.5
 
 Revision log
+    v0.5  2026-12-01  The owner's rule: a segment with a real panel press in it (the firmware's input log) is DISTURBED,
+                      not bad; it is played again after the others and only that play counts; its summary file is
+                      set aside (.disturbed). Disturbed twice: the soak does not pass (neither counted).
     v0.4  2026-11-18  tabby-v1.0.2 (EVENT LEAD): --events-ahead-ms N: on both ports every scene entry after the first must
                       have sent its last event message at least N ms before the next note-on, with no note-on inside
                       the burst; --skip-first-note: the first note of a line (at SEQ PLAY, where the first scene's
@@ -46,6 +49,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import tabby_link as T
 
 
 def main():
@@ -70,11 +75,19 @@ def main():
     pages = a.pages.split(",")
     end = time.monotonic() + a.minutes * 60.0
     rows = []; n = 0; t_begin = time.time()
-    while time.monotonic() < end:
+    # v0.5 (the owner's rule of 2026-12-01): a segment with a REAL panel press in it (the firmware's input log knows a hand
+    # from a remote command) is DISTURBED, not bad: it is played once more after the others, and only that play counts
+    again = []; seen = T.real_presses()
+    while time.monotonic() < end or again:
+        rerun = None
+        if time.monotonic() >= end:
+            rerun = again.pop(0)
         if oc_guard.blocked():      # OC-GUARD: between the segments: the Orange Cat soak began: stop, exit code 75 (interrupted)
             print("INTERRUPTED: " + oc_guard.message("the next segment", oc_guard.blocked()), flush=True); sys.exit(oc_guard.EXIT_INTERRUPTED)
         slot, lines = songs[n % len(songs)]
         page = pages[(n // len(songs)) % len(pages)]
+        if rerun:
+            slot, lines, page = rerun["song"], rerun["lines"], rerun["page"]
         tag = "%s-%02d" % (a.tag, n + 1)
         cmd = [sys.executable, os.path.join(HERE, "run-15.py"), "l2", "--a2", "on", "--seconds", str(a.seconds), "--play", str(slot), "--page", page, "--tag", tag, "--out", a.out]
         t0 = time.time()
@@ -144,15 +157,29 @@ def main():
             row["bad"] = bad
         except Exception as e:
             row["bad"] = ["no summary: %r; %s" % (e, r.stdout[-300:].replace("\n", " | "))]
+        now = T.real_presses(); hand = T.presses_between(seen, now); seen = now
+        if rerun:
+            row["rerun_of"] = rerun["segment"]
+        if hand:
+            row["disturbed"] = dict(hand, would_have_been=row["bad"]); row["bad"] = []
+            f_ = os.path.join(a.out, tag + "-summary.json")
+            if os.path.exists(f_):
+                os.replace(f_, f_ + ".disturbed")      # its figures are a hand's, not the firmware's: not a table of the run
+            if not rerun:
+                again.append(row)
         rows.append(row); n += 1
         d, u, c = row.get("din", {}), row.get("usb", {}), row.get("clock", {})
         print("%2d %5.1f min  song %2d (%d line%s)  %-8s  DIN band %s  worst %s | USB band %s  worst %s | NUC clock %s ppm, bend %s ms | %s" % (
             row["segment"], row["at_min"], slot, lines, "" if lines == 1 else "s", page, d.get("band_max_ms"), d.get("worst_error_ms"), u.get("band_max_ms"), u.get("worst_error_ms"),
-            c.get("steer_ppm"), c.get("bend_ms"), ("ok" + (" (PC %d, CC %d)" % (row["events"]["program"][0], row["events"]["cc"][0]) if a.events and row.get("events") else "")) if not row["bad"] else "BAD: " + "; ".join(row["bad"])), flush=True)
+            c.get("steer_ppm"), c.get("bend_ms"), "DISTURBED: %d real press(es) at %s%s" % (row["disturbed"]["presses"], ", ".join(row["disturbed"]["times"]) or "a time the log no longer holds", "; played again at the end" if not rerun else "; AGAIN in its second play: not counted") if row.get("disturbed") else ("ok" + (" (PC %d, CC %d)" % (row["events"]["program"][0], row["events"]["cc"][0]) if a.events and row.get("events") else "")) if not row["bad"] else "BAD: " + "; ".join(row["bad"])), flush=True)
         with open(os.path.join(a.out, a.tag + "-soak.json"), "w") as f:
             json.dump({"tag": a.tag, "band_limit_ms": a.band_limit, "band_limit_many_ms": a.band_limit_many, "segments": rows}, f, indent=1)
-    good = [r for r in rows if not r["bad"]]
-    lines_out = ["%s: %d segments in %.0f minutes, %d bad" % (a.tag, len(rows), (time.time() - t_begin) / 60.0, len(rows) - len(good))]
+    hands = [r for r in rows if r.get("disturbed")]
+    good = [r for r in rows if not r["bad"] and not r.get("disturbed")]
+    twice = [r for r in hands if r.get("rerun_of")]
+    lines_out = ["%s: %d segments in %.0f minutes, %d bad" % (a.tag, len(rows), (time.time() - t_begin) / 60.0, len(rows) - len(good) - len(hands))
+                 + ("" if not hands else "; %d DISTURBED by real presses (%s), played again: %s" % (len(hands), "; ".join("segment %d: %d at %s" % (r["segment"], r["disturbed"]["presses"], ", ".join(r["disturbed"]["times"]) or "?") for r in hands),
+                    "all counted" if not twice else "%d disturbed a second time, NOT COUNTED" % len(twice)))]
     for lines in sorted({r["lines"] for r in rows}):
         g = [r for r in good if r["lines"] == lines]
         if g:
@@ -170,7 +197,7 @@ def main():
     with open(os.path.join(a.out, a.tag + "-soak.txt"), "w") as f:
         f.write(text + "\n")
     print(text)
-    return 0 if len(good) == len(rows) else 1
+    return 0 if len(good) + len(hands) == len(rows) and not twice else 1
 
 
 if __name__ == "__main__":

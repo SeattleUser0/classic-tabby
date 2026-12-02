@@ -25,7 +25,7 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.34
+Version: 0.35
 
 Revision log
     v0.25 2026-11-19  now_ns() is THE clock of the device tools: every tool takes its marks ("notes since now") from it and not
@@ -1012,3 +1012,29 @@ class Capture(threading.Thread):
 def write_wav(path, samples, rate=48000):
     with wave.open(path, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(bytes(samples))
+
+
+def real_presses(link=None):
+    """v0.35 (the owner's rule of 2026-12-01): what the firmware's input log knows of REAL panel actions (pads, buttons, keys,
+    encoders worked by a hand; a remote command's presses have another source): the count since the log's reset, and those
+    still among the log's last 128 events with this computer's time of day for each. Faders and wheels are not in this count."""
+    l = link or Link()
+    try:
+        c = l.input_counts(); wall = time.time()
+        ev = [e for e in l.input_events(max(0, c["events"] - 128)) if e["source"] == "panel"]
+    finally:
+        if link is None:
+            l.close()
+    return {"panel": c["panel"], "events": c["events"], "now_ms": c["now_ms"],
+            "seen": [{"n": e["n"], "kind": e["kind"], "id": e["id"], "value": e["value"],
+                      "at": time.strftime("%H:%M:%S", time.localtime(wall - (c["now_ms"] - e["at_ms"]) / 1000.0))} for e in ev]}
+
+
+def presses_between(before, after):
+    """The real panel actions between two real_presses() readings: None when there were none, else their count and the times
+    of those the log still held (a step that injects more than 128 events after a press pushes it out: the count stays)."""
+    n = after["panel"] - before["panel"]
+    if n <= 0:
+        return None
+    seen = [e for e in after["seen"] if e["n"] >= before["events"]]
+    return {"presses": n, "times": sorted({e["at"] for e in seen}), "what": ["%s %s" % (e["kind"], e["id"]) for e in seen][:40]}

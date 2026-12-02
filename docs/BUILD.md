@@ -8072,3 +8072,42 @@ the master. Under load its own pulses spread: the bars BEFORE any press were 3.4
 (tabby-v1.6: 2.9 to 5.2). compare-runs v0.10 puts these rows under the owner's standing rule (73.10): accepted
 when the step catchup passed and the device caught up every skipped clock call (32 of 32 in both candidates).
 
+### 74.5 tabby-v1.7-rc5: disturbed by hands at the panel; the 20 screen checks hung; the DISTURBED rule (2026-12-01)
+
+Candidate 5 (full, 07:20 to 10:45; the 07:00 soak's flag never appeared, the queued wait let go at its 07:20
+cut-off) failed two steps:
+
+| What | When | What the records say |
+|---|---|---|
+| screen: home-playing, the title row torn (half of the CLIPS header where UNTITLED KEY PLAY belongs), 1135 pixels | 08:17:31 | The picture is the device's own frame memory, read over USB: this computer cannot tear it. Nothing of another session ran then (first Orange Cat file of the morning 09:15); load about 4 (this run's own tools); kernel log: `usb 1-2.1: usb_submit_urb: -1` at 08:17:29 on the SMK-37's port, a line that comes 28 times a day when a tool opens the device, also in runs with 47 of 47. The owner was not at the panel. NOT EXPLAINED. Seen once: candidates 2, 3, 4 and the repeats below matched (home-playing in all). |
+| soak (EVENT LEAD OFF): segments 13 to 17 bad | 09:18 to 09:29 | The panel was being worked: the firmware's last-panel-action record in those segments names knob 0 on CLIPS, buttons 3, 9, 11, keys 48 and 63; the pages shown were STEPS, SONG, PROJECT, ARP EDIT (the soak opens none of them); 3 to 10 extra notes; the song stopped inside segments 14 and 15. DIN and USB agree (the device played that). The owner's message "I was just pressing key" came at 09:28. Another session's suites started 09:15 (oc-wave-engine, oc-int-suite; load 6 to 11 until 13:45): they explain no extra note. |
+
+After the owner stopped: EVENT LEAD soak 19 of 19 good, the song section never over 2.44 ms; song soak 9 of 9,
+latest send 2.73 ms at most. The two rows open since candidate 3 (74.3) were normal a second time.
+
+The 20 repeats of the screen step (a scratch loop, 10:50 on): 1 matched 47 of 47; 2 to 6 (10:54 to 11:12)
+differed in ONE picture, clips-stopped, by the same 172 pixels each time (a state, not a tear; the owner was at
+the panel between 10 and 11); in the 7th the simulator's comparison on this computer (node screens.mjs) hung at
+11:16 and the loop had no time limit: it sat until 22:47, nothing woke the session, candidate 6 did not run.
+My fault: a queued command without a time limit. Every queued command now runs under `timeout`.
+
+The device's input log counts 459 real panel actions since its start on Monday 14:43; their times are gone
+(the log holds the last 128 events, all remote by now).
+
+**The owner's rule of 2026-12-01 (in his words):** "the firmware knows a real panel press from an injected one.
+Count real presses during every release run, with their times. Any step or soak segment with a real press in it
+is marked DISTURBED, not failed, and rerun at the end of the run if time allows. Only a disturbed segment that
+fails again on rerun counts. Report the press times, but don't wait for me to confirm them."
+
+Built (tools only; the firmware's input log of tabby-v1.4 already has the source of every event):
+- tabby_link v0.35 `real_presses()`, `presses_between()`: the count of panel-sourced events and the times of
+  those still in the log. Faders and wheels are not in that log's count.
+- rc-validate v0.37: read after every step; a step with a real press is DISTURBED and played again in a second
+  pass after the tests; the second play replaces the first (the first is kept in results.json under
+  `disturbed`). Disturbed twice, or not played again: neither passed nor failed, nothing is marked. The line
+  `presses` tells counts and times. The timing plays (clips, timing, timing-pages, actions-plays) are one group.
+- run-soak v0.5, run-songsoak v0.2: per segment / pass; a disturbed one is played again after the others, its
+  table set aside (`.disturbed`), only the second play counts.
+- Limit of the times: a step that injects more than 128 events after a real press pushes it out of the log; the
+  count stays and the step is still marked, its time is then the step's.
+

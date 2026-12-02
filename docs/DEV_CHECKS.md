@@ -289,3 +289,15 @@ dcc903fe02bd9506a469ad193abf7166eceb978b842d502ae1860f7ded2ab600  build/pro/sdk.
 ```
 
 identical for both, and `make suite` green on the rebased head.
+
+## Real presses during a release run (the owner's rule of 2026-12-01)
+
+"The firmware knows a real panel press from an injected one. Count real presses during every release run, with
+their times. Any step or soak segment with a real press in it is marked DISTURBED, not failed, and rerun at the
+end of the run if time allows. Only a disturbed segment that fails again on rerun counts. Report the press times,
+but don't wait for me to confirm them." Built into rc-validate.py, run-soak.py and run-songsoak.py (docs/BUILD.md
+74.5).
+
+Every queued background command runs under `timeout` (2026-12-01: a comparison hung for eleven hours and nothing
+woke the session).
+
