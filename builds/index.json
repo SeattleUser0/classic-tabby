@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-02T16:53:12Z",
+  "updated": "2026-12-03T16:58:28Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1210,7 +1210,17 @@
       "page": "builds/tabby-v1.7.1-rc1/",
       "published": "2026-12-02",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.1-rc1.zip",
-      "note": "Release candidate of tabby-v1.7.1: not a release. Use the main page unless you were asked to test this build."
+      "note": "Not promoted: the Help brought up to tabby-v1.7, still with British spellings; candidate 2 follows it. Never installed on a device."
+    },
+    {
+      "tag": "tabby-v1.7.1-rc2",
+      "build": "71c6bc48b407efaa5f30ba937fbb6828d5cc5198aaa437ca6d466fd3a7371c4d",
+      "loader": "ota-SMK3771c6bc48b407efaa",
+      "version": "tabby-v1.7.1",
+      "page": "builds/tabby-v1.7.1-rc2/",
+      "published": "2026-12-03",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.1-rc2.zip",
+      "note": "Not promoted yet: the Help brought up to tabby-v1.7, in American spelling (the firmware's code is that of tabby-v1.7). Not installed or tested on a device yet."
     }
   ]
 }
