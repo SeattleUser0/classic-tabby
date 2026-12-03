@@ -8194,3 +8194,12 @@ is published at builds/tabby-v1.7.1-rc1/ only. The main page stays tabby-v1.7 (3
 Help until the device is back: then the candidate flow from candidate 1's page (install after a full backup,
 the full run, promotion).
 
+### 75.1 American spelling (2026-12-03)
+
+The owner: "Why did you use British English in the help menu? ... Nobody here is British." My texts had colour,
+grey, forwards, backwards, afterwards, metre (17 places in the Help; the guide, the stage checklist and
+CONTROL-MAP too). Changed to American spelling in sdk/Update.html.in, docs/TESTING-GUIDE.md,
+docs/STAGE-CHECKLIST.md and docs/CONTROL-MAP.md; the manual regenerated. A new build again (the Help is in the
+package): candidate 2 of tabby-v1.7.1 at its own page; candidate 1's page stays as it is with a note. From now
+on user text is written in American English.
+

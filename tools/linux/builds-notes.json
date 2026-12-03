@@ -1,8 +1,12 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7.1-rc2": {
+      "text": "Not promoted yet: the Help brought up to tabby-v1.7, in American spelling (the firmware's code is that of tabby-v1.7). Not installed or tested on a device yet.",
+      "link": "tabby-v1.7"
+    },
     "tabby-v1.7.1-rc1": {
-      "text": "Not promoted yet: the Help brought up to tabby-v1.7 (the firmware's code is that of tabby-v1.7). Not installed or tested on a device yet.",
+      "text": "Not promoted: the Help brought up to tabby-v1.7, still with British spellings; candidate 2 follows it. Never installed on a device.",
       "link": "tabby-v1.7"
     },
     "tabby-v1.7-rc8": {

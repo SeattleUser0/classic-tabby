@@ -12,7 +12,7 @@ The built-in Help now has everything of tabby-v1.7 in its quick reference and st
   tabby-v04.15, SHUFFLE and PLAY QUANTIZE before tabby-v04.17, STEP SIZE before tabby-v04.19, DIRECTION before
   tabby-v04.20. A song with EVENT LEAD set plays on older firmware, without the lead. A song with SCENE CH set plays
   on older firmware; the setting is ignored there.
-- NOT RELEASED YET. Candidate 1 is published at its own page only. The SMK-37 was disconnected from the test
+- NOT RELEASED YET. Candidates 1 and 2 are published at their own pages only (candidate 2 adds the American spelling). The SMK-37 was disconnected from the test
   computer when this was made, so the candidate has not been installed or tested on the device; the main page stays
   tabby-v1.7 until it has passed there.
 
@@ -27,6 +27,8 @@ The built-in Help now has everything of tabby-v1.7 in its quick reference and st
   names the fix of the title row on the overview.
 - **Help, chapter 05:** the page whose title on the screen is SONG is called the SONG page where a scene is stored
   and where the scene chain is set (two places said "SCENES page").
+- **American spelling** in the Help, the guide and the manual (color, gray, forward, backward, meter, afterward):
+  earlier text of mine had British spellings.
 
 ## Validation
 

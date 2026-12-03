@@ -6,7 +6,7 @@ numbers in brackets are the manual's.
 
 ## Before the show day
 
-- Never install firmware on a show day. Install days before, play the whole set once on that firmware, and take a Full backup (5.5) afterwards. Keep the backup file on the laptop you bring.
+- Never install firmware on a show day. Install days before, play the whole set once on that firmware, and take a Full backup (5.5) afterward. Keep the backup file on the laptop you bring.
 - Stop the song and press the > button after the last change to a song. Unsaved changes are lost at power-off.
 
 

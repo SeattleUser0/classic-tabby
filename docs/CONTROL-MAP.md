@@ -118,7 +118,7 @@ It is the track's arpeggiator, not a generator of its own: one held note repeats
 the ARP's DIRECTION; RANGE above 1 OCT adds octaves; GATE and SWING apply. A track whose ARP is on already is left
 alone (ARP IS ON - IT REPEATS). A key that is down when NOTE REPEAT is pressed is cut off: press NOTE REPEAT
 first. A take records the held key as one note, not the repeats. Because the ARP switch belongs to the project, the
-project counts as changed afterwards.
+project counts as changed afterward.
 
 ### 3.2 The step loop (tabby-v04.23)
 
@@ -162,9 +162,9 @@ overlap for that moment only and do not ring on together). The figure inside the
 Before tabby-v1.4 a press in the last 10 to 20 ms before the line waited a whole cycle, or landed without its first
 note. A stop and "back to the scenes" (CHORD) have no grace.
 
-### 4.2 Pad colours
+### 4.2 Pad colors
 
-| Colour | Meaning |
+| Color | Meaning |
 | --- | --- |
 | Off | Empty: no clip in this place. |
 | Dim cyan | An empty pad that is selected: SEQ REC or PARA makes a clip there. |
@@ -179,7 +179,7 @@ note. A stop and "back to the scenes" (CHORD) have no grace.
 Blinking follows the song: on for an eighth note, off for an eighth note. While the song is stopped it blinks
 four times a second.
 
-With KNOB BANK held the pads show tracks instead: pads 1 to 8 in the track colours (bright: playing, dim: silent,
+With KNOB BANK held the pads show tracks instead: pads 1 to 8 in the track colors (bright: playing, dim: silent,
 blinking: something queued, brightest: the selected track), pads 9 to 16 the mutes (orange: muted altogether,
 blue: internal sound only, dim green: not muted).
 
@@ -237,7 +237,7 @@ each track plays in the scene, and the 16 scenes of the pad bank. Section 20.6 h
 | CHORD / KNOB BANK + CHORD | Selected track / every track back to the scenes. |
 | KNOB BANK + pad 1 to 8, KNOB BANK + pad 9 to 16 | Select track, mute track, as on CLIPS. |
 
-Pad colours: off = no such scene, dim white = a scene, green = the scene that plays, blinking green = the
+Pad colors: off = no such scene, dim white = a scene, green = the scene that plays, blinking green = the
 scene that is queued.
 
 A clip that came from an imported song as a grid block has no length of its own: it plays as long as the first
@@ -277,7 +277,7 @@ There are two mutes, and they look different everywhere.
 
 ## 8. Transport and clock
 
-| Situation | Behaviour |
+| Situation | Behavior |
 | --- | --- |
 | SEQ PLAY, song stopped | The song starts at scene 1, or at the scene reserved on the SCENES page; every track follows, except tracks with a reserved clip (4.1), which start on that clip. |
 | SEQ PLAY, song playing | The song stops; every note is released. Launches and stops are forgotten. |
@@ -345,7 +345,7 @@ Deliberate differences:
 | A stored scene's length | Scenes have no length: clips loop until you choose again. | The scene is as long as its longest clip and repeats until another scene is recalled; its clips keep their own lengths. | Scenes here are also the steps of a song that plays through; a stored one waits like an MC-707 scene. |
 | Scene recall timing | On the master clock. | On the master clock, or at the end of the scene that plays (K4). | The older "row end" jump of songs made before scenes is kept. |
 | Master clock length | SCALE and STEP LENGTH of the project (RM p. 51). | A number of steps stored in the song (16 unless the song says otherwise); set in the workbench. | One number per song is enough and an imported 3/4 song sets it by itself. |
-| Pad colours | Chosen per project (RM, project settings). | Fixed. | No settings page for it; fixed colours can be learnt once. |
+| Pad colors | Chosen per project (RM, project settings). | Fixed. | No settings page for it; fixed colors can be learned once. |
 | START with CLOCK = MIDI | START/STOP still starts locally. | SEQ PLAY arms the song and the master's Start runs it; reservations are not used. | The song must stay in step with the master's position (SPEC 19.3). |
 | [KNOB BANK] + START: back to the beginning | Yes (RM, shortcut list). | No. SEQ PLAY twice does it. | KNOB BANK + SEQ PLAY is not wired on the panel yet. |
 | Step input: where and what | 16 step buttons choose the step, the pads in Note mode enter the notes (RM p. 27). | The 16 pads choose the step, the 37 keys enter the notes. | The SMK-37 has no step buttons, and it has a keyboard. |
@@ -423,9 +423,9 @@ pads in Note mode, here the 16 pads and the 37 keys.
 | A pad past the clip's end | Nothing. Screen: PAST THE CLIP'S END. |
 | KNOB BANK + pad 1 to 8 / 9 to 16 | Select track / mute, as everywhere. Selecting another track does not change the clip being edited. |
 
-### 12.2 Pad colours
+### 12.2 Pad colors
 
-| Colour | Meaning |
+| Color | Meaning |
 | --- | --- |
 | Off | An empty step, or past the clip's end. |
 | Dim white | An empty step on a beat (steps 1, 5, 9, 13 of the bar). |
@@ -574,9 +574,9 @@ Without a selected clip the clip's lines show a dash and the song's lines still 
 | TRANSPOSE | -12 to +12 semitones | Moves every note of the clip when it plays; the notes stored in the clip are not changed, so 0 brings the clip back as it was. Heard from the clip's next loop. A note that would leave the MIDI range stays at its edge. Saved with the clip; FX on the STEP page undoes. Not during a take. For a drum clip leave it at 0. |
 | SHUFFLE | SONG, 0% to 50% | SONG: the clip follows the song's swing, as every clip did before. A number: the clip's own shuffle; every second 16th step comes that much of a step late (50: a triplet feel), whatever the song does. Heard from the clip's next loop. One undo level per run of turns. (tabby-v04.17) |
 | PLAY QUANT (play quantize) | OFF, 1/16, 1/8, 1/4 | When the clip plays, every note starts on the nearest line of that grid; a note exactly halfway goes to the earlier line, a note nearest the clip's end starts the clip. The stored notes keep their timing (the STEP page shows it), controllers are not moved, and of two notes of one pitch that land on one step the first plays. (tabby-v04.17) |
-| STEP SIZE | 1/16, 1/8, 1/32, 16T, 8T (the triplets 1/16T, 1/8T); after it `=` and the clip's length in 16ths | What one step of the clip lasts: a 16th (as before), an 8th, a 32nd, a 16th triplet (two thirds of a 16th) or an 8th triplet (four thirds). K1 moves one size at a time and passes over a size that would not give the clip a whole number of 16ths from 1 to 128; the line shows what the clip plays (= nn 16THS). If LENGTH is changed afterwards so that the size no longer fits, the line says NOT THIS LENGTH and the clip plays as 16ths. The stored notes are not changed; the STEP page shows the clip's own steps, the play cursor and a take count in them; AFTER of a clip chain counts 16ths. A step's probability goes to the step where that step begins after the change. (tabby-v04.19) |
-| DIRECTION | FORWARD, REVERSE, FWD+REV | REVERSE: the clip's steps play from the last to the first; a note keeps its place inside its step and its length. FWD+REV: forwards, then backwards: twice the length (with a step size: twice the played length); when that would be more than 128 steps or 512 events the line shows LONG and the clip plays forwards. The stored notes are not changed. The STEP page shows the clip's own steps: the play cursor walks backwards, and a take is recorded at the clip step that sounds. A step's probability stays with its step. (tabby-v04.20) |
-| DELETE CLIP | | Press the > button: > AGAIN - DELETES THE CLIP. Press it again within two seconds: CLIP DELETED - SAVE THE SONG, and the pad is empty. Only while the song is stopped (STOP TO DELETE). A clip that a scene uses is not deleted: USED BY SCENE n - NOT DELETED. Chains that led to the clip do nothing afterwards. The song is UNSAVED until you save it; loading the song again before saving brings the clip back. |
+| STEP SIZE | 1/16, 1/8, 1/32, 16T, 8T (the triplets 1/16T, 1/8T); after it `=` and the clip's length in 16ths | What one step of the clip lasts: a 16th (as before), an 8th, a 32nd, a 16th triplet (two thirds of a 16th) or an 8th triplet (four thirds). K1 moves one size at a time and passes over a size that would not give the clip a whole number of 16ths from 1 to 128; the line shows what the clip plays (= nn 16THS). If LENGTH is changed afterward so that the size no longer fits, the line says NOT THIS LENGTH and the clip plays as 16ths. The stored notes are not changed; the STEP page shows the clip's own steps, the play cursor and a take count in them; AFTER of a clip chain counts 16ths. A step's probability goes to the step where that step begins after the change. (tabby-v04.19) |
+| DIRECTION | FORWARD, REVERSE, FWD+REV | REVERSE: the clip's steps play from the last to the first; a note keeps its place inside its step and its length. FWD+REV: forward, then backward: twice the length (with a step size: twice the played length); when that would be more than 128 steps or 512 events the line shows LONG and the clip plays forward. The stored notes are not changed. The STEP page shows the clip's own steps: the play cursor walks backward, and a take is recorded at the clip step that sounds. A step's probability stays with its step. (tabby-v04.20) |
+| DELETE CLIP | | Press the > button: > AGAIN - DELETES THE CLIP. Press it again within two seconds: CLIP DELETED - SAVE THE SONG, and the pad is empty. Only while the song is stopped (STOP TO DELETE). A clip that a scene uses is not deleted: USED BY SCENE n - NOT DELETED. Chains that led to the clip do nothing afterward. The song is UNSAVED until you save it; loading the song again before saving brings the clip back. |
 | COUNT-IN | OFF, 1 CYCLE, 2 CYCLES, 4 CYCLES | Section 15. |
 | CLICK | OFF, REC ONLY, ALWAYS | Section 15. |
 | CLICK OUT | INTERNAL, MIDI, BOTH | Section 15. |
@@ -723,8 +723,8 @@ almost everything was drawn with the 5x7 font at scale 1 (5 x 7 pixels a charact
   the song's block numbers, the pattern step cells and the pad pressure figure on HOME, the EVENTS count on SCENES.
 - Numbers on small graphic cells (pads, steps, scenes) are scale 2 too; the cells are larger and stand in two rows
   of eight, like the pads (upper row = pads 1 to 8).
-- Colours as before: a track's colour, green = plays, amber = queued / warning / muted altogether, blue = internal
-  sound muted, grey = idle.
+- Colors as before: a track's color, green = plays, amber = queued / warning / muted altogether, blue = internal
+  sound muted, gray = idle.
 
 ### 20.2 The top line (every page except PRESETS, SAVE PROJECT and the start screen)
 
@@ -736,8 +736,8 @@ almost everything was drawn with the 5x7 font at scale 1 (5 x 7 pixels a charact
 | What | Size | Detail |
 | --- | --- | --- |
 | Tempo | 3 | `120`; `---` while an outside clock is awaited. |
-| State | 3 | `PLAY` green, `STOP` grey, `PAUS` amber, `REC` amber (a take runs), `ARMD` amber (record armed), `CNT4` amber (count-in, quarter notes left), `WAIT` / `LOST` amber (outside clock). It follows the song when a song plays, else the pattern sequencer. |
-| Selected track | 3 | `T1` to `T8` in the track's colour. |
+| State | 3 | `PLAY` green, `STOP` gray, `PAUS` amber, `REC` amber (a take runs), `ARMD` amber (record armed), `CNT4` amber (count-in, quarter notes left), `WAIT` / `LOST` amber (outside clock). It follows the song when a song plays, else the pattern sequencer. |
+| Selected track | 3 | `T1` to `T8` in the track's color. |
 | ARP | 2 | Shown while the selected track's arpeggiator is on. `K8=0` in amber takes its place while the master volume (K8) is at zero: no sound at all. It is here and not a box, because a rig that plays outside gear only may leave K8 down. `CPU!` in amber (tabby-v1.2) while the CPU guard takes voices back (the last two seconds): with many parts on the internal sounds it does so about once a second for a whole song, and its message (CPU GUARD - VOICES ADAPTED) stood over the page all that time; nothing is lost when it works, so it is a mark and not a box. |
 | Unsaved | 2 | Amber: `*SNG` a clip or the song waits for a save, `*PRJ` the project does, `*S+P` both. |
 
@@ -747,7 +747,7 @@ Gone from here: the pattern's step counter and its four page marks, the word LIV
 
 A message (STOP TO SAVE, TRACK MUTED, STOP THE SONG FIRST ...) is a box across the top of the screen. From
 tabby-v1.2.1 (the user's answers of 2026-11-20) PLAY / STOP / REC stands at the left end of its first line, in its own
-colour on black, so the first line holds 9 characters and the others 13; and any press on the panel (a button, a pad,
+color on black, so the first line holds 9 characters and the others 13; and any press on the panel (a button, a pad,
 a key, a knob) takes the message away at once. It lies over the top line
 (tabby-v1.2, the user's answer of 2026-11-19; across the bottom in tabby-v1.1, where it covered the pads' cells): 33
 pixels high for one line (the top line), 58 for two (and the title row), 82 for three (and the row under it), so that
@@ -763,7 +763,7 @@ The standing explanations the bottom line used to carry (TRACK MUTED - GLOBE / P
 TRACK LEVEL 0, TRACK OFF, KEY/PAD SAME CH) are gone: HOME shows each of these states in the track's own row, and
 the top line shows K8=0 for a muted master.
 
-KNOB BANK held: a grey box over the lower third, five lines at scale 2:
+KNOB BANK held: a gray box over the lower third, five lines at scale 2:
 
 ```
 KNOB BANK +
@@ -788,9 +788,9 @@ UNTITLED    KEY PLAY            scale 2: project name; what the focus plays (KEY
 
 | What | Size | Detail |
 | --- | --- | --- |
-| Track number | 3 | In a box; the selected track's box is filled with its colour. A green corner while MIDI arrives. |
+| Track number | 3 | In a box; the selected track's box is filled with its color. A green corner while MIDI arrives. |
 | K / P | 2 | K on the track the keys play, P on the track the pads play; white for the one that has the focus. |
-| Sound | 2 | 8 characters, the track's colour. |
+| Sound | 2 | 8 characters, the track's color. |
 | State | 2 | `MUTE` amber (altogether), `INT` blue (internal sound only), `SOLO`, `OFF`, `LIVE`, `EDIT`. |
 | Level | 2 | The track's level, and a meter under the sound's name. |
 
@@ -801,7 +801,7 @@ No knob line: K1 changes the selected row's level, K4 the tempo in the top line;
 ```
 CLIPS      BAR 0003             title scale 3, bar scale 2
 S01 SCENE 002                   scale 3: song and scene (amber: NO SONG HERE, OLD DATA, STORAGE ERROR)
-1 02   2 01   3 --   4 01       scale 3: the clip each track plays (number scale 2 in its colour)
+1 02   2 01   3 --   4 01       scale 3: the clip each track plays (number scale 2 in its color)
   >05                 MUT       scale 3: what is queued or chained for it
 5 01   6 01   7 01   8 01
               INT
@@ -812,12 +812,12 @@ SONG OVER   LATE 003            scale 2, only when there is something to say
 
 | What | Size | Detail |
 | --- | --- | --- |
-| Track cell (8, in two rows of four) | 2 + 3 | Track number: scale 2, its colour, in a filled box when selected. Clip: scale 3; white = from the scene, green = launched by hand, `--` grey = silent; amber / blue when muted. |
+| Track cell (8, in two rows of four) | 2 + 3 | Track number: scale 2, its color, in a filled box when selected. Clip: scale 3; white = from the scene, green = launched by hand, `--` gray = silent; amber / blue when muted. |
 | Second line of a cell | 3 | `>05` amber: queued launch. `>ST` amber: queued stop. `>SC` amber: goes back to the scenes. `+03` / `+ST` green: the clip's chain. Else `MUT` amber or `INT` blue for a muted track, else empty. |
-| Pad cells | 2 | The place's number (01 to 64) when it holds a clip. Green = plays, amber = queued or stopping, grey = holds a clip, dark = empty; a white frame = selected. |
+| Pad cells | 2 | The place's number (01 to 64) when it holds a clip. Green = plays, amber = queued or stopping, gray = holds a clip, dark = empty; a white frame = selected. |
 | Count-in, record | 3 | In the top line (CNT4, ARMD, REC). |
 
-Gone: the per-track words SCENE / CLIP / STOP (the colour says it), SELECTED / STEPS / BLK (LENGTH is on CLIP
+Gone: the per-track words SCENE / CLIP / STOP (the color says it), SELECTED / STEPS / BLK (LENGTH is on CLIP
 SETTING), the pad-range line (the cells carry their numbers).
 
 ### 20.6 SCENES
@@ -830,9 +830,9 @@ NEXT 002                        scale 3: NEXT nnn, TO nnn (amber, queued), AT nn
                                 LOOPING, LAST SCENE; with an outside clock ARMED: START?, WAIT PULSE, FOLLOWING ...;
                                 amber: TOO MANY BLKS, BLOCK RD ERROR, DECODE LATE
 X01/01 BAR 1/4 LT003            scale 2: pass / passes, bar / bars, the late count (LT) when not zero
-01 01 -- 01 01 01 01 01         scale 2: the scene's clip for tracks 1 to 8, each in its colour
+01 01 -- 01 01 01 01 01         scale 2: the scene's clip for tracks 1 to 8, each in its color
 [01][02][  ][  ][  ][  ][  ][  ]   the 16 scenes of the pad bank, scale 2 numbers (last two digits)
-[  ][  ][  ][  ][  ][  ][  ][  ]   green = plays, amber = queued or reserved, grey = exists, dark = none
+[  ][  ][  ][  ][  ][  ][  ][  ]   green = plays, amber = queued or reserved, gray = exists, dark = none
 TIME THEN HOLD JUMP             scale 2: K1 to K4
 01   NEXT RUN  CYC              scale 2: STAY / NEXT / LOOP / END; RUN / HELD; CYC (next cycle) / END (scene end)
 ```
@@ -885,7 +885,7 @@ one-line timing check beside it.
 
 ```
 SETTING     C02 1/4             title scale 3; the clip (or SONG) and the page, scale 2
- LENGTH      016                eight lines a page, scale 2, 17 px apart; the chosen line on a grey bar
+ LENGTH      016                eight lines a page, scale 2, 17 px apart; the chosen line on a gray bar
  NEXT CLIP   STAY
  ...
 K5 LINE  K1/K2 VALUE            scale 2
@@ -900,7 +900,7 @@ length does not allow it).
 ### 20.9 Pages with four knobs: SYNC / MIDI, MIDI TRACK, PARA (DX7 QUICK EDIT), FX, ARP
 
 One line per knob instead of the small strip: the knob and its full name at scale 2, the value at scale 3 on the
-right (scale 2 when it has more than four characters), 26 px apart, a bar in the knob's colour on the left.
+right (scale 2 when it has more than four characters), 26 px apart, a bar in the knob's color on the left.
 
 ```
 SYNC / MIDI                     scale 3
@@ -925,9 +925,9 @@ SEQ+PARA: ACTIONS
 
 ```
 MIX     K T1-4 F T1-4           title scale 3; which tracks the knobs and the faders move, scale 2
-[M1][M2][M3][M4][M5][M6][M7][M8]   mute, scale 2, filled with the track's colour when on (upper pad row)
+[M1][M2][M3][M4][M5][M6][M7][M8]   mute, scale 2, filled with the track's color when on (upper pad row)
 [S1][S2][S3][S4][S5][S6][S7][S8]   solo (lower pad row)
- |   |   |   |   |   |   |   |     eight level bars in the tracks' colours
+ |   |   |   |   |   |   |   |     eight level bars in the tracks' colors
 T1   T2   T3   T4               scale 2: K1 to K4
 100  100  100  100
 ```
@@ -936,7 +936,7 @@ T1   T2   T3   T4               scale 2: K1 to K4
 
 | Page | What shows |
 | --- | --- |
-| ACTIONS | The nine entries at scale 2, 17 px apart, the chosen one on a grey bar. Below, scale 2: `FREE 317K RECL 0K`, `USER 471040 READY` (or SCAN, OLD DATA, ERASING, ERROR, COMPACT), `K1/K5 PICK > DOES IT`. A question is the amber box (`NEW SONG IN SLOT 03?` / `> CONFIRMS`). |
+| ACTIONS | The nine entries at scale 2, 17 px apart, the chosen one on a gray bar. Below, scale 2: `FREE 317K RECL 0K`, `USER 471040 READY` (or SCAN, OLD DATA, ERASING, ERROR, COMPACT), `K1/K5 PICK > DOES IT`. A question is the amber box (`NEW SONG IN SLOT 03?` / `> CONFIRMS`). |
 | SOURCE | The chosen source at scale 3; SOUND SOURCE; the five sources in two columns at scale 2; CURRENT SOUND or NEW: RESETS TIMBRE; K2 TRACK: PROJECT / LIVE / OFF; K1 / PADS CHOOSE; > APPLY PATCH BACK. |
 | PRESETS | PRESETS, the slot (01/16) and the stored name at scale 3; K5/K7 CHOOSE SLOT, SEQ PLAY: LOAD+RUN, > SAVE, PADS 1-16: LOAD at scale 2; EMPTY SLOT / LOAD FAILED amber at scale 3. |
 | SAVE PROJECT | SAVE PROJECT at scale 3; SLOT 01/16 and what it holds at scale 2; the name being written at scale 3 with its cursor; K1 CURSOR K2 LETTER, K5/K7 CHOOSE SLOT, >: WRITE PROJECT at scale 2; OVERWRITE? amber at scale 3; the result at scale 3: READY, SAVING, SAVED green; STOP TO SAVE, NO VALID SAVE, OLD DATA, NO MEMORY, BAD PROJECT, FLASH BUSY, NO FLASH, FLASH ERROR amber. |
@@ -972,7 +972,7 @@ no command can return what the glass shows. The nearest proof, built in tabby-v1
   a remote press of it by design (nothing is written to flash by a remote key). The simulator alone takes these
   two, and the manual says so under them.
 - Not covered: the start screen (it is gone before a command can ask), PRESETS while playing, and
-  the last step from the LCD's input to the glass: colours, contrast, viewing angle, a dead pixel. Test T97 of the
+  the last step from the LCD's input to the glass: colors, contrast, viewing angle, a dead pixel. Test T97 of the
   guide is that look, by a person.
 - The manual's pictures are these device pictures (docs/manual/screens/device.json says which build, and against
   which simulator frame each was proven). make workbench-test follows the device's tour (device-shots.json: where

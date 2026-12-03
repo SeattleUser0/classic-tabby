@@ -90,7 +90,7 @@ Oldest first. The last line is the release this guide is for.
 - tabby-v04.4: Timed MIDI. A song's notes, row events and clock bytes are sent at their due times by a 0.5 ms timer: one line stays within about 1.9 ms and eight lines within about 3 ms on DIN and USB, on every screen page (before: about 5 to 7.5 ms, depending on the page). Earlier notes said the device sent no replies over USB with CLOCK on MIDI: that was a fault of the developer's measuring tool, not of the device; the workbench and Firmware Update work with CLOCK on INT or MIDI on every version.
 - tabby-v04.5: Larger clips. A track's part in a row can now hold any number of notes on a step (it was four), controller, pitch bend and aftertouch events from the MIDI file, a program and bank of its own, and rows can be up to 128 steps (8 bars of 4/4; it was 64). The importer uses the new clip form only where a part needs it. Old songs play as before.
 - tabby-v04.5.1: The page of tabby-v04.5 could not import a part that needs the new clip form (it said "clip-v3.js not loaded"); fixed. The firmware is the same.
-- tabby-v04.6: Scenes and clips. A song can be stored as scenes: each track has up to 64 clips, a scene names one clip per track, and the song has a master cycle that launches and stops land on (one bar of the file's metre; 12 steps for a waltz). The importer writes scenes with clips of up to 8 bars. Old songs play as before and are not changed. A controller at a row start is no longer sent twice.
+- tabby-v04.6: Scenes and clips. A song can be stored as scenes: each track has up to 64 clips, a scene names one clip per track, and the song has a master cycle that launches and stops land on (one bar of the file's meter; 12 steps for a waltz). The importer writes scenes with clips of up to 8 bars. Old songs play as before and are not changed. A controller at a row start is no longer sent twice.
 - tabby-v04.7: Clip launching. BT opens the CLIPS page: the pads show the selected track's clips (off empty, white stopped, green playing, blinking queued, orange muted), a pad launches or stops its clip on the next bar line, a held pad selects it. The pads of the SONG page light up and recall scenes. KNOB BANK and pad 9 to 16 now also holds the track's song notes back on MIDI out. See 4.8.
 - tabby-v04.7.1: A clip pad pressed while the song is stopped reserves its clip; SEQ PLAY starts it (as on the MC-707). The two mutes look different: orange pads and MUT (MUTED ALL before tabby-v1.1) for KNOB BANK and pad (sound and MIDI), blue pads and INT (MUTED INT before) for a mixer mute (the SMK-37's own sound only).
 - tabby-v04.8: The STEP page. PARA on the CLIPS page opens the selected clip: the pads are the 16 steps of a bar, a pad selects a step, keys enter and remove notes on it, K1 to K4 set a note's velocity, start and length, FX undoes. You hear the change without saving; the clip is saved when the song is stopped. See 4.9.
@@ -109,7 +109,7 @@ Oldest first. The last line is the release this guide is for.
 - tabby-v04.17: SHUFFLE (the clip's own swing, 0 to 50 percent, or the song's) and PLAY QUANTIZE (OFF, 1/16, 1/8, 1/4) on CLIP SETTING; they change how the clip plays, not the notes in it. CLIP SETTING has three pages.
 - tabby-v04.18: the screen, Help and this guide call every button by the word printed on it (KNOB BANK, <, >, OCTAVE-, OCTAVE+, NOTE REPEAT, SCALE, CHORD, GLOBE, PATCH, PARA, SEQ PLAY, SEQ REC). No function changed.
 - tabby-v04.19: STEP SIZE on CLIP SETTING: what one step of the clip lasts: 1/16, 1/8, 1/32, or the triplet sizes 1/16T and 1/8T. The MC-707 calls it SCALE.
-- tabby-v04.20: DIRECTION on CLIP SETTING: a clip plays FORWARD, in REVERSE, or FWD THEN REV (forwards, then backwards).
+- tabby-v04.20: DIRECTION on CLIP SETTING: a clip plays FORWARD, in REVERSE, or FWD THEN REV (forward, then backward).
 - tabby-v04.21: during a take, FX held with a key clears that key's notes as the clip passes them. On the STEP page KNOB BANK with OCTAVE+ or OCTAVE- shifts the whole clip one step later or earlier. NEW SONG in ACTIONS makes an empty song in an empty slot.
 - tabby-v04.22: NOTE REPEAT does what is printed on it: held, a key or pad you hold repeats at the ARP rate. The switch between keys and pads, which was a tap on NOTE REPEAT, is now KNOB BANK and NOTE REPEAT together.
 - tabby-v04.23: the step loop. On CLIPS, hold NOTE REPEAT and hold pad 9, 10, 11 or 12: every track that plays repeats its last 1, 2, 4 or 8 steps until you let the pad go; the song then goes on where it would have been.
@@ -192,11 +192,11 @@ The pictures in this guide are the device's own: the pixels the firmware handed 
 
 Pictures: home clips-playing scenes-playing | The overview, CLIPS and SCENES. The top line is the same on every page.
 
-The top line, in large letters: the tempo; PLAY (green), STOP, PAUS, REC (red, a take runs), ARMD (record is armed), CNT4 (the count-in, quarter notes left), LOST (the outside clock stopped coming); and the selected track, T1 to T8, in its colour. Small, on the right: ARP while the track's arpeggiator is on, K8=0 in amber while the master volume is at zero, CPU! in amber while the SMK-37 is taking voices back to keep the sound clean (many parts on its own sounds at once; nothing is lost on MIDI out; if you only play outside gear, mute the internal sounds on the mixer and it stays off), and in amber *SNG (a clip or the song waits for a save), *PRJ (the project does) or *S+P (both).
+The top line, in large letters: the tempo; PLAY (green), STOP, PAUS, REC (red, a take runs), ARMD (record is armed), CNT4 (the count-in, quarter notes left), LOST (the outside clock stopped coming); and the selected track, T1 to T8, in its color. Small, on the right: ARP while the track's arpeggiator is on, K8=0 in amber while the master volume is at zero, CPU! in amber while the SMK-37 is taking voices back to keep the sound clean (many parts on its own sounds at once; nothing is lost on MIDI out; if you only play outside gear, mute the internal sounds on the mixer and it stays off), and in amber *SNG (a clip or the song waits for a save), *PRJ (the project does) or *S+P (both).
 
 Pictures: clips-message clips-empty-pad clips-message-cleared knob-bank-track | A message while playing and while stopped, with PLAY or STOP at its left end; the same page a moment after a key was pressed: the message is gone; a message with the KNOB BANK list still readable under it.
 
-A message is an amber box across the top with large black letters, for about a second and a half, or until you press anything: a button, a pad, a key or a knob takes it away at once. PLAY / STOP / REC stays at its left end, in its own colour. It covers the rest of the top line (and the line or two under it when it is long), never the pads' cells. Where this guide writes a message with a dash (TRACK MUTED - SOUND + MIDI), the dash is a new line on the screen. Hold KNOB BANK to see its shortcuts in a grey box.
+A message is an amber box across the top with large black letters, for about a second and a half, or until you press anything: a button, a pad, a key or a knob takes it away at once. PLAY / STOP / REC stays at its left end, in its own color. It covers the rest of the top line (and the line or two under it when it is long), never the pads' cells. Where this guide writes a message with a dash (TRACK MUTED - SOUND + MIDI), the dash is a new line on the screen. Hold KNOB BANK to see its shortcuts in a gray box.
 
 The help lines that older versions showed at the bottom of every page are gone from the screen. This section 4 says what every button does on every page.
 
@@ -417,7 +417,7 @@ A new song (tabby-v04.21)
 
 CLIP SETTING
 
-Pictures: setting-1 setting-2 setting-3 setting-4 | CLIP SETTING, its four pages: the clip (1/4, 2/4) and the song (3/4, 4/4). The chosen line is on a grey bar.
+Pictures: setting-1 setting-2 setting-3 setting-4 | CLIP SETTING, its four pages: the clip (1/4, 2/4) and the song (3/4, 4/4). The chosen line is on a gray bar.
 
 1. On CLIPS select a clip (hold its pad) and press FX. The SETTING page has four pages of up to eight lines (tabby-v1.1). Page 1/4 is the clip: LENGTH, NEXT CLIP, AFTER, TIMES, PROGRAM, BANK MSB, BANK LSB and COPY TO PAD. Page 2/4 is more of the clip: TRANSPOSE, SHUFFLE, PLAY QUANT (play quantize), STEP SIZE, DIRECTION and DELETE CLIP. Pages 3/4 and 4/4 are the song: COUNT-IN, CLICK, CLICK OUT, CLICK CH, CLICK NOTE, CLICK LEVEL, K1 CC to K4 CC (the knobs' controller numbers) and EVENT LEAD. K5 walks through all the lines; the page changes by itself.
 2. Turn K5 to choose a line. Turn K1 to change it; K2 changes it by 16.
@@ -427,7 +427,7 @@ Pictures: setting-1 setting-2 setting-3 setting-4 | CLIP SETTING, its four pages
 6. SHUFFLE (tabby-v04.17): SONG means the clip swings as the song does (the SWING of the SYNC / MIDI page, when the song follows it). Turn K1 right for the clip's own shuffle, 0% to 50%: every second 16th step comes that much of a step late. 0% plays this clip straight even in a song that swings. You hear it from the clip's next loop.
 7. PLAY QUANT (play quantize, tabby-v04.17): OFF, 1/16, 1/8 or 1/4. When the clip plays, every note starts on the nearest line of that grid. The notes in the clip are not moved: OFF plays your own timing again. Controllers are not moved. Use it to tighten a loose take without losing it.
 8. STEP SIZE (tabby-v04.19): what one step of the clip lasts. 1/16 is what every clip had until now. 1/8 plays the clip at half speed: a clip of 16 steps then lasts two bars. 1/32 plays it at double speed. 1/16T and 1/8T are triplet steps: a clip of 12 steps at 1/16T lasts half a bar, three steps to each 8th note. K1 only stops at sizes that give the clip a whole number of 16ths, from 1 to 128; if a size is passed over, change LENGTH first (triplets need a length that divides by 3). The line shows what the clip then plays, for example = 32 16THS. On the STEP page the pads are still the clip's own steps, and a take is recorded in them.
-9. DIRECTION (tabby-v04.20): FORWARD, REVERSE or FWD+REV. REVERSE plays the clip's steps from the last to the first; each note keeps its place inside its step and its length. FWD+REV plays the clip forwards and then backwards, so it lasts twice as long; if that would be more than 128 steps or 512 events the line shows LONG and the clip plays forwards. The clip itself is not changed: FORWARD plays it as before. On the STEP page the pads are still the clip's own steps: the running light walks backwards, and a take is recorded where you hear it in the clip.
+9. DIRECTION (tabby-v04.20): FORWARD, REVERSE or FWD+REV. REVERSE plays the clip's steps from the last to the first; each note keeps its place inside its step and its length. FWD+REV plays the clip forward and then backward, so it lasts twice as long; if that would be more than 128 steps or 512 events the line shows LONG and the clip plays forward. The clip itself is not changed: FORWARD plays it as before. On the STEP page the pads are still the clip's own steps: the running light walks backward, and a take is recorded where you hear it in the clip.
 10. DELETE CLIP (tabby-v04.15): stop the song, turn K5 to DELETE CLIP and press the > button. The screen says > AGAIN - DELETES THE CLIP. Press it again within two seconds: CLIP DELETED - SAVE THE SONG. A clip that a scene uses is not deleted; the screen names the scene.
 11. FX goes back to CLIPS.
 Every clip loops at its own length: a 1-bar clip in a 4-bar scene plays four times. Songs you imported play as before.
@@ -1280,7 +1280,7 @@ Set up: a clip of 16 steps with a melody you know, launched and looping.
 1. Press FX on CLIPS. Turn K5 to DIRECTION (page 2/4). It says FORWARD.
 2. Turn K1 one click right: REVERSE. Listen for two loops. One click more: FWD+REV. Listen for one long loop.
 3. Press PARA on CLIPS while it plays in REVERSE and watch the pads. Turn DIRECTION back to FORWARD.
-You should hear and see: REVERSE plays the melody backwards, in the same time; FWD+REV plays it forwards and then backwards, twice as long. On the STEP page the running light walks from the last pad to the first. FORWARD plays the clip as before. [checked in simulator]
+You should hear and see: REVERSE plays the melody backward, in the same time; FWD+REV plays it forward and then backward, twice as long. On the STEP page the running light walks from the last pad to the first. FORWARD plays the clip as before. [checked in simulator]
 Result: PASS / FAIL   Notes: ________________________________
 
 T91. Shift a clip by a step (tabby-v04.21)
@@ -1390,7 +1390,7 @@ If a write or an install failed, also say which page you used and what the page 
 One page for the show. It is also docs/STAGE-CHECKLIST.md in the source, to print on its own.
 
 Before the show day
-- Never install firmware on a show day. Install days before, play the whole set once on that firmware, and take a Full backup (5.5) afterwards. Keep the backup file on the laptop you bring.
+- Never install firmware on a show day. Install days before, play the whole set once on that firmware, and take a Full backup (5.5) afterward. Keep the backup file on the laptop you bring.
 - Stop the song and press the > button after the last change to a song. Unsaved changes are lost at power-off.
 
 Power-up order
