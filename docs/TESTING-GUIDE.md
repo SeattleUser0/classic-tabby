@@ -5,7 +5,7 @@ Version 6.1, 2026-11-30. For tabby-v1.7 on the M-VAVE SMK-37 Pro.
 The user manual and the test checklist in one, for the person who plays and tests the device. No programming needed.
 Sections 3 to 5 are the manual: setting up, every page of the device in the order you use it, and the workbench. Section 6 is the checklist.
 
-This guide is for tabby-v1.7. If an older firmware is on your SMK-37, install tabby-v1.7 (section 3.2); section 2.2 lists what each release added. The guide is also one printable file: https://seattleuser0.github.io/classic-tabby/guide/classic-tabby-manual.pdf. New in tabby-v1.2.1: any press on the panel takes a message away at once, and PLAY / STOP stays readable at the left end of the message; an internal sound that is muted no longer loads the sound engine while a song plays. New in tabby-v1.2: a message is now a box across the top of the screen, over the top line, so it never covers the pads' cells; and the pictures in this guide are the device's own: the pixels the firmware sent to its screen, read back over USB and compared with the simulator's. New in tabby-v1.1: a screen you can read at arm's length: nothing smaller than 10 x 14 pixels a character, the stage information larger still, fewer things on a page, and pictures of every page in this guide (Reading the screen, before 4.1). Some lines on the screen are shorter than in older versions of this guide: PLAY QUANT, CLICK CH, K1 CC to K4 CC, REC ONLY, FWD+REV. New in tabby-v1.0.2: EVENT LEAD, a song setting that sends a scene's program changes before its downbeat (section 4.11); it is OFF unless you set it, and a song with it OFF plays exactly as on tabby-v1.0.1. New in tabby-v1.0.1: a fix: a song of two scenes that loops now sends each scene's program changes at every entry (tabby-v1.0 and tabby-v04.23 skipped most of them after the first pass, and older versions have the same code). New in tabby-v1.0: no new function; the stage checklist (section 9), and KNOB BANK with a pad now shows its message (TRACK SELECTED, TRACK MUTED) at the top of the KNOB BANK list. New in tabby-v04.23: the step loop: on CLIPS, NOTE REPEAT held with pad 9, 10, 11 or 12 repeats the last 1, 2, 4 or 8 steps of everything that plays, for as long as the pad is down (section 4.8). New in tabby-v04.22: NOTE REPEAT repeats a held key or pad, and the switch between keys and pads is now KNOB BANK and NOTE REPEAT together (section 4.1). New in tabby-v04.21: FX with a key clears notes during a take (4.10), KNOB BANK with OCTAVE- or OCTAVE+ shifts a clip by a step (4.9), and NEW SONG in ACTIONS starts an empty song on the panel (4.11). New in tabby-v04.20: DIRECTION for each clip (section 4.11). New in tabby-v04.19: STEP SIZE for each clip (section 4.11). New in tabby-v04.18: the screen and this guide call every button by the word printed on it (see How to read this guide); nothing else changed. New in tabby-v04.17: SHUFFLE and PLAY QUANTIZE for each clip, and CLIP SETTING in three pages (section 4.11). New in tabby-v04.16: a scene can be deleted and moved on the SCENES page (section 4.11), and stopping the song takes an armed take off (4.10). New in tabby-v04.15: TRANSPOSE for each clip and DELETE CLIP (section 4.11). New in tabby-v04.14: CLICK LEVEL, your own controller numbers for K1 to K4 (sections 4.11 and 4.14), a Full backup that names a song it cannot read (5.5), and the workbench no longer drops a clip's chain or length when it rewrites a song.
+This guide is for tabby-v1.8. If an older firmware is on your SMK-37, install tabby-v1.8 (section 3.2); section 2.2 lists what each release added. The guide is also one printable file: https://seattleuser0.github.io/classic-tabby/guide/classic-tabby-manual.pdf. New in tabby-v1.2.1: any press on the panel takes a message away at once, and PLAY / STOP stays readable at the left end of the message; an internal sound that is muted no longer loads the sound engine while a song plays. New in tabby-v1.2: a message is now a box across the top of the screen, over the top line, so it never covers the pads' cells; and the pictures in this guide are the device's own: the pixels the firmware sent to its screen, read back over USB and compared with the simulator's. New in tabby-v1.1: a screen you can read at arm's length: nothing smaller than 10 x 14 pixels a character, the stage information larger still, fewer things on a page, and pictures of every page in this guide (Reading the screen, before 4.1). Some lines on the screen are shorter than in older versions of this guide: PLAY QUANT, CLICK CH, K1 CC to K4 CC, REC ONLY, FWD+REV. New in tabby-v1.0.2: EVENT LEAD, a song setting that sends a scene's program changes before its downbeat (section 4.11); it is OFF unless you set it, and a song with it OFF plays exactly as on tabby-v1.0.1. New in tabby-v1.0.1: a fix: a song of two scenes that loops now sends each scene's program changes at every entry (tabby-v1.0 and tabby-v04.23 skipped most of them after the first pass, and older versions have the same code). New in tabby-v1.0: no new function; the stage checklist (section 9), and KNOB BANK with a pad now shows its message (TRACK SELECTED, TRACK MUTED) at the top of the KNOB BANK list. New in tabby-v04.23: the step loop: on CLIPS, NOTE REPEAT held with pad 9, 10, 11 or 12 repeats the last 1, 2, 4 or 8 steps of everything that plays, for as long as the pad is down (section 4.8). New in tabby-v04.22: NOTE REPEAT repeats a held key or pad, and the switch between keys and pads is now KNOB BANK and NOTE REPEAT together (section 4.1). New in tabby-v04.21: FX with a key clears notes during a take (4.10), KNOB BANK with OCTAVE- or OCTAVE+ shifts a clip by a step (4.9), and NEW SONG in ACTIONS starts an empty song on the panel (4.11). New in tabby-v04.20: DIRECTION for each clip (section 4.11). New in tabby-v04.19: STEP SIZE for each clip (section 4.11). New in tabby-v04.18: the screen and this guide call every button by the word printed on it (see How to read this guide); nothing else changed. New in tabby-v04.17: SHUFFLE and PLAY QUANTIZE for each clip, and CLIP SETTING in three pages (section 4.11). New in tabby-v04.16: a scene can be deleted and moved on the SCENES page (section 4.11), and stopping the song takes an armed take off (4.10). New in tabby-v04.15: TRANSPOSE for each clip and DELETE CLIP (section 4.11). New in tabby-v04.14: CLICK LEVEL, your own controller numbers for K1 to K4 (sections 4.11 and 4.14), a Full backup that names a song it cannot read (5.5), and the workbench no longer drops a clip's chain or length when it rewrites a song.
 
 Where to find what: playing a song from the pads is 4.7 and 4.8. Building and changing a song on the panel is 4.9 to 4.14. Projects, sounds and housekeeping are 4.1 to 4.6 and 4.15 to 4.18. The workbench is section 5.
 
@@ -36,6 +36,29 @@ On stage you play it from the pads. The CLIPS page launches and stops clips on a
 The SMK-37 is the clock master. It sends MIDI Clock, Start, Stop and Song Position to your gear, and each note leaves within about 2 ms of its time. It can also follow a clock from USB or Bluetooth. A clip can send a program change and a bank select when its track enters it; a scene can send program changes and controller values to your synths and effects when it starts.
 
 The SMK-37 still has its own sounds: DX7 FM (called FM6 here), BASS 303, DRUM 808, PSG and PLUCK. In a song they let you hear a part before you give it to outside gear. The keys and pads also play live.
+
+On the panel alone, and what needs the workbench
+
+Everything a song needs can be done on the panel, without a computer:
+
+- Make a song in an empty slot (NEW SONG), name it (NAME on CLIP SETTING), delete it (DELETE SONG).
+- Make clips: record from the keys or from outside gear (SEQ REC), enter notes step by step (the STEP page), copy a clip, change its length, step size, direction, transpose, shuffle and play quantize, delete it.
+- Edit notes: pitch, velocity, start and length of each note, or of all notes of a step together; undo and redo.
+- Launch and stop clips, mute tracks, loop the last steps, repeat notes.
+- Store what plays as a scene (SEQ REC held with an empty pad), move and delete scenes, set how often a scene plays and what follows it.
+- Set the song's click, count-in, the four controller knobs, EVENT LEAD and SCENE CH. Give a clip a program change and bank select.
+- Set each track's MIDI channels and output, the clock source, tempo and swing.
+- Choose a track's built-in sound and its preset, set level, pan, sends and effects, save and load projects, name a project, start clean (INIT PROJECT), delete a project (DELETE PROJECT).
+- Erase old data and compact the song storage.
+
+These still need the workbench (the web page, in Chrome, over USB):
+
+- Editing the built-in sounds in depth: DX7 operators and envelopes, importing DX7 voices, the other engines' parameters beyond the quick page. If you drive outside synths, you do not need this on stage.
+- Importing a MIDI file as a song, and exporting a song to a file.
+- A scene's program changes, bank selects and controllers for your outside gear (row events and rig profiles).
+- Whether a song loops or ends after its last scene, and where the loop starts.
+- A song's tempo of its own and its output channel per track.
+- Full backup and restore, the firmware update, Bluetooth settings, the Diagnostics panel.
 
 This guide and the device screen call every button by the word printed on it (from tabby-v04.18). docs/STICKERS.md in the source has a printable sticker sheet that says what each button, knob and fader does in Classic Tabby.
 
@@ -98,7 +121,7 @@ Oldest first. The last line is the release this guide is for.
 - tabby-v04.9.1: PATCH works on the STEP page while a clip is open (in tabby-v04.8 and tabby-v04.9 it did nothing there; PARA or BT were the way out).
 - tabby-v04.9.2: After you stop the song, no pad on the CLIPS page stays green, and the clip you had launched can be reserved for the next SEQ PLAY like any other (before, its pad stayed green and a press did nothing).
 - tabby-v04.9.3: Diagnostics shows the flash chip: its JEDEC ID and size, as the device read them at start-up (5.6). A report only; nothing depends on it.
-- tabby-v04.10: SEQ REC or PARA on an empty pad makes a new clip. FX on CLIPS opens CLIP SETTING: LENGTH, COPY TO PAD, and the song's COUNT-IN and CLICK. Holding an empty pad on SCENES stores what plays as a new scene. Every clip loops at its own length. A take is placed 3 ms earlier, where you heard it (4.11).
+- tabby-v04.10: SEQ REC or PARA on an empty pad makes a new clip. FX on CLIPS opens CLIP SETTING: LENGTH, COPY TO PAD, and the song's COUNT-IN and CLICK. SEQ REC held with an empty pad on SCENES stores what plays as a new scene (until tabby-v1.3 holding the empty pad alone did it). Every clip loops at its own length. A take is placed 3 ms earlier, where you heard it (4.11).
 - tabby-v04.11: clip chains: CLIP SETTING has NEXT CLIP, AFTER and TIMES, so a launched clip leads to the next one by itself (4.12).
 - tabby-v04.11.2: Full backup, verify and restore work on a song that has a scene stored on the panel. On the pages of tabby-v04.10, tabby-v04.11 and tabby-v04.11.1 the backup stopped at about 66 % for such a song, with "Scene n is invalid" in the status line. The firmware is tabby-v04.11's.
 - tabby-v04.12: the scene chain: on SCENES K1 sets how many times a scene plays, K2 what follows it, K3 holds the chain; a scene pad pressed while stopped is where SEQ PLAY starts (4.13).
@@ -118,6 +141,7 @@ Oldest first. The last line is the release this guide is for.
 - tabby-v1.1: the screen is readable on stage. Up to tabby-v1.0.2 almost all text was 5 x 7 pixels a character; now nothing is smaller than 10 x 14, and the tempo, PLAY / STOP / REC, the selected track, the song and scene, queued launches and every message are 15 x 21. The top line is the same on every page. Messages are an amber box (across the bottom in tabby-v1.1, across the top from tabby-v1.2). The pages show fewer things: the key help left the screen (it is in this guide), CLIP SETTING has four pages, the pages with four knobs show one line per knob. Nothing else changed: no new function, the same songs and projects.
 - tabby-v1.2: a message is an amber box across the top, over the top line, for about a second and a half as before: it no longer covers the pads' cells on CLIPS and SCENES. The firmware can give back what it sent to the screen (a remote command that reads only); the release test compares those pixels with the simulator's on every page, stopped and playing, and this guide's pictures are taken that way from the device.
 - tabby-v1.7: SCENE CH on CLIP SETTING (the last line): each scene sends its number as a program change on that channel, and a program change coming in on it recalls that scene. On the STEP page K1 one click past the last note chooses ALL the notes of the step for K2 to K4.
+- tabby-v1.8: ACTIONS has INIT PROJECT, DELETE SONG and DELETE PROJECT (4.6). A song is named on the panel: NAME, the last line of CLIP SETTING (4.11). The message for an empty slot names NEW SONG, not the workbench.
 - tabby-v1.6: step input on the STEP page: SCALE has a third way, PADS INPUT: play the notes one after the other and the step moves on by itself.
 - tabby-v1.5.1: a clip launched in the last moment before the bar line keeps its first note (tabby-v1.5 could drop it).
 - tabby-v1.5: KNOB BANK + pad 9 to 16 mutes when the pad is held for a moment (0.15 s); a brushed pad does nothing. The mixer page mutes with one press as before.
@@ -216,6 +240,40 @@ At start, the keys play track 1 on MIDI channel 1. The pads play track 8 on chan
 
 On the KNOB BANK list, the line NOTE REPEAT KEY-PAD is this switch.
 
+The drum track's note map
+
+A track whose sound is DRUM 808 (track 8 at the start) plays one drum per pad. Each pad sends one MIDI note on the track's OUT CH (channel 10 unless you changed it), so an outside drum machine set to the usual drum notes follows. Pads 12 to 16 are empty on a drum track.
+
+| Pad | Drum | MIDI note |
+| 1 | BD, bass drum | 36 (C1) |
+| 2 | SD, snare drum | 38 (D1) |
+| 3 | LT, low tom | 41 (F1) |
+| 4 | MT, mid tom | 45 (A1) |
+| 5 | HT, high tom | 48 (C2) |
+| 6 | RIM, rim shot | 37 (C#1) |
+| 7 | CLAP, hand clap | 39 (D#1) |
+| 8 | COW, cowbell | 56 (G#2) |
+| 9 | CYM, cymbal | 49 (C#2) |
+| 10 | OH, open hi-hat | 46 (A#1) |
+| 11 | CH, closed hi-hat | 42 (F#1) |
+
+The keys send their own notes, whatever the track's sound is: the lowest key is note 48, the highest 84, and OCTAVE- / OCTAVE+ move all of them by 12. On a drum track the built-in kit plays the drum that has the key's note and nothing on any other note; the note goes out by MIDI either way. At the start (lowest key 48) three keys are drums; press OCTAVE- once (lowest key 36) and all eleven are on the keys:
+
+| Key, counted from the lowest, after OCTAVE- once | MIDI note | Drum |
+| 1 | 36 | BD |
+| 2 | 37 | RIM |
+| 3 | 38 | SD |
+| 4 | 39 | CLAP |
+| 6 | 41 | LT |
+| 7 | 42 | CH |
+| 10 | 45 | MT |
+| 11 | 46 | OH |
+| 13 | 48 | HT |
+| 14 | 49 | CYM |
+| 21 | 56 | COW |
+
+On a track that is not a drum track the pads play notes too: pad 1 is note 48 and each pad is one semitone higher, up to pad 16 at note 63. On the STEP page of a drum track, PADS TOGGLE puts the current note on a step: play the drum's key, or turn K5, to choose which drum.
+
 Note repeat (tabby-v04.22)
 1. Hold NOTE REPEAT. The screen says NOTE REPEAT 1/16 and the button lights.
 2. Hold a key, or a pad on a page where the pads play (the overview). The note comes again and again, as loud as you played it, for as long as you hold both. Let NOTE REPEAT go and it stops.
@@ -294,8 +352,19 @@ Pictures: actions actions-confirm | ACTIONS, and a question (here NEW SONG): the
 2. Do not hold SEQ alone. It does not open ACTIONS. The SYNC / MIDI page of tabby-v04.2 says SEQ+PARA: ACTIONS (older firmware said HOLD SEQ: ACTIONS, which was wrong).
 3. Under the list the screen shows the storage: FREE and RECL (reclaimable), then USER 471040 READY.
 4. Turn K1 or K5 to choose an entry. Press the > button to run it. PATCH leaves.
-5. The entries are: COPY TIMBRE, PASTE TIMBRE, STOP ALL / REWIND, ERASE OLD DATA, SONG MODE, COMPACT SONG STORAGE, SEND SETUP, NEW SONG (tabby-v04.21; section 4.11) and A2 FAST MIDI: ON (or OFF). The last one switches fast MIDI for this session only.
+5. The entries are: COPY TIMBRE, PASTE TIMBRE, STOP ALL / REWIND, ERASE OLD DATA, SONG MODE, COMPACT SONG STORAGE, SEND SETUP, NEW SONG (tabby-v04.21; section 4.11), A2 FAST MIDI: ON (or OFF), which switches fast MIDI for this session only, and from tabby-v1.8 INIT PROJECT, DELETE SONG and DELETE PROJECT. The list shows nine entries at a time and moves up as you turn past the ninth.
 6. STOP ALL / REWIND stops all sound and rewinds. It is in the list; on its own it shows DONE.
+
+Starting clean and deleting (tabby-v1.8)
+
+All three work only while the song is stopped (STOP THE SONG FIRST). The > button asks first; the > button again does it; PATCH or another entry cancels.
+
+1. INIT PROJECT: INIT PROJECT? then PROJECT INITIALIZED - NOT SAVED. The project in memory goes back to that of a new device: every track's sound, level, pan, sends, mute and arpeggiator, the effects, tempo 120, the name UNTITLED. The loaded song becomes an empty one: no clips, one empty scene, the settings of a new song.
+2. INIT PROJECT stores nothing. The project slot changes only when you save the project (4.15). The song slot changes only when you save the song with the > button on CLIPS or SCENES. Until then the stored song is exactly as it was: after INIT PROJECT the song does not save itself, not after ten seconds and not when you choose another song. If you choose another song or switch off before you save, the stored song is still there and what you made since INIT PROJECT is gone.
+3. INIT PROJECT does not change the device's MIDI settings (channels, clock, ports): they are not part of a project.
+4. DELETE SONG nn: turn K2 to the slot (it is the slot you choose with K5 on SCENES). DELETE SONG nn? then SONG nn DELETED. An empty slot says SLOT nn IS EMPTY. If you delete the song that is loaded, no song is loaded afterward. No other slot is touched. The room its clips took comes back with COMPACT SONG STORAGE.
+5. DELETE PROJECT nn: turn K2 to the slot (it starts at the loaded project's slot). DELETE PROJECT nn? then PROJECT nn DELETED, or SLOT nn IS EMPTY. The sounds in memory stay as they are. No other slot is touched. Slot 16 also keeps the device's settings; they stay when its project is deleted.
+6. There is no undo for a delete. Make a Full backup (5.5) before you delete what you may want again.
 
 4.7 Song mode: choose a song, play, recall a scene
 --------------------------------------------------
@@ -306,7 +375,7 @@ You need a song on the device first (section 5.3).
 
 1. Press SEQ and PARA together to open ACTIONS.
 2. Turn K5 until SONG MODE is lit. Press the > button. The SONG page opens.
-3. Turn K5 or K7 to choose song 1 to 16. An empty slot says NO SONG HERE - UPLOAD FROM THE WEB WORKBENCH.
+3. Turn K5 or K7 to choose song 1 to 16. An empty slot says NO SONG HERE, and under it UPLOAD: WORKBENCH / OR ACTIONS: NEW SONG: a song comes from the workbench (5.2) or is made on the panel (4.11).
 4. Make sure the project you want is loaded. The song uses whatever project is loaded. It does not load one for you.
 5. Press SEQ PLAY. The page says PLAYING. SCENE, X (the pass of the repeat) and BAR show where it is. NEXT shows what follows. Press SEQ PLAY again to stop. A scene is one row of the song: one clip for each track.
 6. To recall a scene: press a pad. The pad number is the scene on the pad page. The page shows TO SCENE n in amber and the pad blinks green. The scene starts on the next bar. Then the page shows the new SCENE and its pad is green.
@@ -411,9 +480,9 @@ A new clip
 A new song (tabby-v04.21)
 1. Go to SCENES (BT, then SCALE) with the song stopped. Turn K5 to a slot that says NO SONG.
 2. Press SEQ and PARA together. Turn K1 to NEW SONG and press the > button. The screen asks NEW SONG IN SLOT nn? Press the > button again. PATCH cancels.
-3. The screen says NEW SONG - HOLD A PAD, SEQ REC and shows CLIPS. The song is named NEW SONG, uses the project that is loaded and its tempo, and has one empty scene of 16 steps. It is stored at once.
-4. Make the first clip as above: hold an empty pad, press SEQ REC or PARA. Launch your clips and store them as scenes (below). Scene 1 stays empty; when you have stored a scene of your own, stop the song and delete scene 1 (FX twice on SCENES) if you do not want a silent start.
-5. A slot that holds a song is never replaced: SLOT HOLDS A SONG - K5 ON SCENES. While a song plays: STOP THE SONG FIRST. To name the song, read it in the workbench's song editor.
+3. The screen says NEW SONG - EMPTY PAD, SEQ REC and shows CLIPS. The song is named NEW SONG, uses the project that is loaded and its tempo, and has one empty scene of 16 steps. It is stored at once.
+4. Make the first clip as above: press an empty pad, then SEQ REC or PARA. Launch your clips and store them as scenes (below). Scene 1 stays empty; when you have stored a scene of your own, stop the song and delete scene 1 (FX twice on SCENES) if you do not want a silent start.
+5. A slot that holds a song is never replaced: SLOT HOLDS A SONG - K5 ON SCENES. While a song plays: STOP THE SONG FIRST. To name the song: NAME, the last line of CLIP SETTING (below).
 
 CLIP SETTING
 
@@ -439,7 +508,8 @@ Click and count-in
 4. CLICK LEVEL (tabby-v04.14): LOW, MID or HIGH for the internal click. Each step is twice as loud. A song you never set is on MID; HIGH is about as loud as a note.
 5. These settings belong to the song and are saved with it. A song you never set has no click.
 6. EVENT LEAD (tabby-v1.0.2), on page 4/4: OFF, 1/32, 1/16, 1/8 or 1/4. It is how long before a scene's downbeat the scene's program changes, bank select and controllers go out. OFF is what every song has until you set it: they go out at the downbeat, just before the scene's first notes, as in every version before. Why you might turn it on: on one DIN cable those messages pass ahead of the first notes, about 0.8 ms each, so the first notes come late (14 ms behind 17 messages). With a lead they have left the cable before the downbeat and the notes are on time. What it costs: the synth changes its sound that much before the downbeat, so the tail of the scene before, its last notes still sounding, is heard on the new sound. Use the shortest lead that is enough (1/32 at 120 BPM is 62 ms, room for some 70 messages on a cable) and leave it OFF on songs where the change must not be heard early. A device's own waiting time from the rig profile (the H90's 255 ms, for example) is kept and counts from when its program change goes out; the lead comes in front of it. There is no lead at SEQ PLAY: the first scene's messages go out with the start, so use SEND SETUP before you start. A change of the setting is heard from the scene after the next. It is saved with the song.
-7. SCENE CH (tabby-v1.7), the last line of page 4/4: OFF, or a MIDI channel 01 to 16. With a channel set, each scene says its number when it begins: a program change on that channel, scene 1 = program 0, on the bar line. And a program change that comes in on that channel recalls that scene, as if you had pressed its pad on SCENES; while the song is stopped it reserves the scene for SEQ PLAY. Use it to make another instrument follow your scenes, or to call scenes from a controller or a computer. A program change on that channel then belongs to the song and no longer reaches a track's sound. OFF: nothing is sent and nothing changes.
+7. SCENE CH (tabby-v1.7), on page 4/4: OFF, or a MIDI channel 01 to 16. With a channel set, each scene says its number when it begins: a program change on that channel, scene 1 = program 0, on the bar line. And a program change that comes in on that channel recalls that scene, as if you had pressed its pad on SCENES; while the song is stopped it reserves the scene for SEQ PLAY. Use it to make another instrument follow your scenes, or to call scenes from a controller or a computer. A program change on that channel then belongs to the song and no longer reaches a track's sound. OFF: nothing is sent and nothing changes.
+8. NAME (tabby-v1.8), the last line of page 4/4: the song's name, twelve characters. K1 moves the cursor (the character in cyan), K2 changes the letter, the same way as the project's name on SAVE PROJECT. The name is saved with the song like the other lines. NEW SONG and INIT PROJECT name a song NEW SONG.
    SCENE CH also listens. So choose a channel that nothing else in your rig uses for program changes: any program change that reaches the SMK-37 on it calls a scene. If something in the rig sends MIDI back (a device with MIDI thru or echo switched on, a DAW that passes its input on, a cable loop), the SMK-37's own program change comes back to it. That is harmless: a program change for the scene it is in, has just sent, or has queued already is ignored, so nothing is recalled twice and no loop starts. A program change for a different scene is always taken as a call, wherever it comes from.
 
 Storing a scene
@@ -474,6 +544,7 @@ Deleting and moving a scene (tabby-v04.16)
 3. K3 right: CHAIN HELD. The scene that plays repeats until you turn K3 left again (CHAIN RUNS) or press a scene pad.
 4. While the song is stopped, press a scene pad: RESERVED FOR SEQ PLAY. SEQ PLAY starts there. The knobs then work on that scene.
 5. A pad always wins: the song jumps to its scene and goes on from there. Save the song when stopped.
+6. What follows the last scene. If its THEN is STAY, it repeats until you recall another scene; every scene you store on the panel starts as STAY. If its THEN is NEXT, the song's loop decides. A song made with NEW SONG loops: scene 1 follows the last scene (the screen shows THEN LOOP). A song imported from a MIDI file without Loop the song ends: after the last scene it stops by itself, releases every note and sends MIDI Stop (THEN END). Loop the song and its Loop start row are set in the workbench. If a clip is launched by hand when such a song ends, the launched clips keep looping and the screen says SONG OVER until you press SEQ PLAY or recall a scene.
 
 
 4.14 A clip's program and bank; the controller knobs (tabby-v04.13)
@@ -842,7 +913,7 @@ Set up: T28 done. Device on the overview. CLOCK on INT.
 1. Press SEQ and PARA together. Turn K5 to SONG MODE. Press the > button.
 2. Turn K5 right to song 2, then left to song 1.
 3. Press SEQ PLAY.
-You should see: SONG 01 and the name. Song 2 empty says NO SONG HERE - UPLOAD FROM THE WEB WORKBENCH. After SEQ PLAY: PLAYING, SCENE, X, BAR and NEXT change as it goes.
+You should see: SONG 01 and the name. Song 2 empty says NO SONG HERE, with UPLOAD: WORKBENCH and OR ACTIONS: NEW SONG under it. After SEQ PLAY: PLAYING, SCENE, X, BAR and NEXT change as it goes.
 Result: PASS / FAIL   Notes: ________________________________
 
 T30. Recall a scene
@@ -1307,7 +1378,7 @@ Set up: the song stopped. You need one empty song slot.
 3. Hold pad 1 for half a second. Press SEQ REC, then SEQ PLAY. Play a few keys. Press SEQ PLAY.
 4. Press the > button.
 5. Open ACTIONS again and try NEW SONG on the same slot.
-You should see: NEW SONG IN SLOT nn?, then NEW SONG - HOLD A PAD, SEQ REC and the CLIPS page with every pad dark. After step 3 pad 1 holds your clip; after step 4 it is saved. Step 5 says SLOT HOLDS A SONG - K5 ON SCENES and changes nothing. [checked in simulator]
+You should see: NEW SONG IN SLOT nn?, then NEW SONG - EMPTY PAD, SEQ REC and the CLIPS page with every pad dark. After step 3 pad 1 holds your clip; after step 4 it is saved. Step 5 says SLOT HOLDS A SONG - K5 ON SCENES and changes nothing. [checked in simulator]
 Result: PASS / FAIL   Notes: ________________________________
 
 T94. Note repeat (tabby-v04.22)
@@ -1353,7 +1424,7 @@ Result: PASS / FAIL   Notes: ________________________________
 Do not spend time testing these. They are known.
 
 - MIDI timing (tabby-v04.4 and later): one line stays within about 2 ms and eight lines within about 3 ms of their times, on DIN and USB. On DIN eight notes at the same step still take 9 ms to pass the cable one after the other, and a scene's program changes and controllers pass ahead of its first notes at about 0.8 ms each: measured with the Wrong Room song on one DIN cable, the first notes after the song's loop point came 14 ms late behind 17 such messages, while the same notes on USB were within 1.1 ms. With the H4MIDI on USB each synth's cable carries only its own messages. From tabby-v1.0.2 EVENT LEAD (4.11) sends those messages before the downbeat instead, at the price of the sound changing early; it is OFF unless you set it.
-- A new song made on the panel (4.11, tabby-v04.21) is always called NEW SONG; its name is changed in the workbench. Note repeat (4.1) is the track's arpeggiator: one held note repeats, a held chord is played as an arpeggio, not as a repeated chord. The step loop (4.8) takes the last 1, 2, 4 or 8 steps; it cannot loop steps you choose, and it loops every playing track, not one. The click and count-in settings are stored in each song, not once for the device.
+- Whether a song loops or ends after its last scene (Loop the song) is set in the workbench only; a song made on the panel loops. Note repeat (4.1) is the track's arpeggiator: one held note repeats, a held chord is played as an arpeggio, not as a repeated chord. The step loop (4.8) takes the last 1, 2, 4 or 8 steps; it cannot loop steps you choose, and it loops every playing track, not one. The click and count-in settings are stored in each song, not once for the device.
 - Eight clips can be unsaved at a time, and a clip two tracks share cannot be edited on the device.
 - External clock in song mode (tabby-v04.3.1): the clock must come over USB or Bluetooth; the TRS jack cannot receive it. Song Position Pointer moves the song through its rows and repeats; a position past the end of a song that does not loop goes to its last step. The song sends no clock of its own while it follows.
 - The TRS jack is output only. A DIN clock cannot come in through it. Use USB or Bluetooth for clock in.

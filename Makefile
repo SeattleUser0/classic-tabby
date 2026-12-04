@@ -396,6 +396,7 @@ workbench-test:
 	$(T) $(NODE) tests/workbench/rig-lead.mjs
 	$(T) $(NODE) tests/workbench/manual-structure.mjs
 	$(T) $(NODE) tests/workbench/help-banned.mjs
+	$(T) $(NODE) tests/workbench/stale-phrases.mjs
 	$(T) $(NODE) tests/workbench/guide.mjs
 	$(T) $(NODE) tools/linux/screens.mjs --check docs/manual/screens
 	$(T) $(NODE) tests/workbench/screen-copy.mjs
@@ -462,6 +463,7 @@ midi-import-sim: web
 	$(T) $(NODE) tests/workbench/steps-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/record-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/init-delete-sim.mjs build/web/simulator.wasm
+	$(T) $(NODE) tests/workbench/end-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/setup-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/wrong-room-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/wrong-room-loop-sim.mjs build/web/simulator.wasm

@@ -301,3 +301,11 @@ but don't wait for me to confirm them." Built into rc-validate.py, run-soak.py a
 Every queued background command runs under `timeout` (2026-12-01: a comparison hung for eleven hours and nothing
 woke the session).
 
+
+## Every feature change: the documents in the same release (the owner's standing rule of 2026-12-03)
+
+"Every time a feature changes, search the whole guide, Help and CONTROL-MAP.md for statements the change makes false,
+and fix them in the same release. Add a check that fails the suite on known stale phrases." The check is
+tests/workbench/stale-phrases.mjs with its list tests/workbench/stale-phrases.json (in make workbench-test, so in
+test-fast and the suite). When a change makes a sentence false, fix it everywhere and add its phrase to the list in the
+same commit. American spelling is in the list too.

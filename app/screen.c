@@ -2247,7 +2247,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             if (st.playing) song_stop();
             else {
                 int r = song_play();
-                if (r) announce(r == SONG_EMPTY ? "NO SONG - UPLOAD FROM WORKBENCH" : "SONG CANNOT START", now + 2000U);
+                if (r) announce(r == SONG_EMPTY ? "NO SONG - NEW SONG ON ACTIONS" : "SONG CANNOT START", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
                        if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
             }
@@ -2335,7 +2335,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             if (st.playing) song_stop();
             else {
                 int r = song_play();
-                if (r) announce(r == SONG_EMPTY ? "NO SONG - UPLOAD FROM WORKBENCH" : "SONG CANNOT START", now + 2000U);
+                if (r) announce(r == SONG_EMPTY ? "NO SONG - NEW SONG ON ACTIONS" : "SONG CANNOT START", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
                        if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
             }
@@ -2527,7 +2527,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else {
                 if (song_loaded() != song_select) (void)song_load(song_select);
                 int r = song_play();
-                if (r == SONG_EMPTY) announce("NO SONG - UPLOAD FROM WORKBENCH", now + 2000U);
+                if (r == SONG_EMPTY) announce("NO SONG - NEW SONG ON ACTIONS", now + 2000U);
                 else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
                 else if (r) announce("SONG STORAGE BUSY", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
@@ -2608,7 +2608,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else {
                 if (song_loaded() != song_select) (void)song_load(song_select);
                 int r = song_play();
-                if (r == SONG_EMPTY) announce("NO SONG - UPLOAD FROM WORKBENCH", now + 2000U);
+                if (r == SONG_EMPTY) announce("NO SONG - NEW SONG ON ACTIONS", now + 2000U);
                 else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
                 else if (r) announce("SONG STORAGE BUSY", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
@@ -2679,7 +2679,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             } else if (action == ACT_NEW_SONG) {
                 /* tabby-v04.21: an empty song in the slot selected on SCENES, if it is empty; then the CLIPS page */
                 int e = song_new(song_select);
-                announce(e == SONG_BUSY ? "STOP THE SONG FIRST" : e == SONG_NEW_EXISTS ? "SLOT HOLDS A SONG - K5 ON SCENES" : e ? "SONG STORAGE NOT READY" : "NEW SONG - HOLD A PAD, SEQ REC", now + 3000U);
+                announce(e == SONG_BUSY ? "STOP THE SONG FIRST" : e == SONG_NEW_EXISTS ? "SLOT HOLDS A SONG - K5 ON SCENES" : e ? "SONG STORAGE NOT READY" : "NEW SONG - EMPTY PAD, SEQ REC", now + 3000U);
                 if (!e) { memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; page = TRACK_LAUNCH; }
                 cache->middle_cache = ~0U; cache->shown_page = ~0U;
                 goto controls_done;

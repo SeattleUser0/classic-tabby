@@ -80,7 +80,7 @@ The Bluetooth notice that BT used to show is gone; Bluetooth is set in the web w
 | --- | --- | --- |
 | 1 | On SCENES, song stopped: K5 to an empty slot | NO SONG. |
 | 2 | SEQ + PARA, K1 to NEW SONG, the > button | NEW SONG IN SLOT nn? (PATCH cancels). |
-| 3 | The > button again | The song is made and stored: named NEW SONG, the loaded project, its tempo, looping, master cycle 16 steps, one empty scene of 16 steps, no clips. CLIPS opens: NEW SONG - HOLD A PAD, SEQ REC. |
+| 3 | The > button again | The song is made and stored: named NEW SONG, the loaded project, its tempo, looping, master cycle 16 steps, one empty scene of 16 steps, no clips. CLIPS opens: NEW SONG - EMPTY PAD, SEQ REC. |
 
 A slot that holds a song is never replaced: SLOT HOLDS A SONG - K5 ON SCENES. While the song plays: STOP THE SONG
 FIRST. Unsaved changes of the song being left are saved first, as when another song is chosen. The first scene stays
@@ -301,7 +301,7 @@ There are two mutes, and they look different everywhere.
 | SEQ PLAY, song stopped | The song starts at scene 1, or at the scene reserved on the SCENES page; every track follows, except tracks with a reserved clip (4.1), which start on that clip. |
 | SEQ PLAY, song playing | The song stops; every note is released. Launches and stops are forgotten. |
 | CLOCK = MIDI | The song waits for the master's Start and follows its clock. SEQ PLAY arms and disarms. Launching works the same; the master cycle is counted from the master's Start. |
-| End of the song with launched tracks | The launched tracks keep looping; the screen says SONG OVER. A scene recall or SEQ PLAY ends it. |
+| End of the song with launched tracks | The launched tracks keep looping; the screen says SONG OVER. A scene recall or SEQ PLAY ends it (18.1). |
 
 ## 9. What the screen says when something cannot be done
 
@@ -315,7 +315,7 @@ There are two mutes, and they look different everywhere.
 | LAUNCH AT NEXT CYCLE / STOP AT NEXT CYCLE | The queue was taken (information, not an error). |
 | TAKEN BACK | A queued launch or stop, or a reservation, was withdrawn. |
 | SELECTED ONLY - TAKEN BACK | A pad was held for half a second: its clip is selected, its launch or stop withdrawn. |
-| NO SONG - UPLOAD FROM WORKBENCH | SEQ PLAY with an empty song slot. |
+| NO SONG - NEW SONG ON ACTIONS | SEQ PLAY with an empty song slot. |
 | SONG STORAGE BUSY | SEQ PLAY while the storage is being scanned or compacted. |
 | BLOCK READ ERROR / TOO MANY BLOCKS | A clip could not be read; the track plays silent. |
 | ROW DECODE LATE | A clip was not ready at its boundary; it starts as soon as it is (counted as late). |
@@ -325,7 +325,7 @@ message is written here with a dash (TAKEN BACK - FROM SCENE 1), the dash is a n
 
 ## 10. Not on the panel yet
 
-Note repeat that repeats a whole chord (3.1 repeats one note and arpeggiates a chord). A song made on the panel (2.1) gets its name in the web workbench.
+Note repeat that repeats a whole chord (3.1 repeats one note and arpeggiates a chord). Whether a song loops or ends after its last scene, and its loop start, are set in the workbench (a song made on the panel loops).
 
 ## 11. Differences from the MC-707
 
@@ -572,7 +572,7 @@ when CHORD sends the track back to the scenes.
 FX on the CLIPS page opens it on the track's selected clip (or the clip the track plays). The screen lists one
 setting per line, on four pages of at most eight lines (tabby-v1.1; three pages before): page 1/4 holds the clip's first
 eight lines (LENGTH to COPY TO PAD), page 2/4 six more of the clip (TRANSPOSE, SHUFFLE, PLAY QUANT, STEP SIZE, DIRECTION,
-DELETE CLIP), pages 3/4 and 4/4 the song's twelve lines (COUNT-IN to K2 CC, then K3 CC to SCENE CH; eleven before tabby-v1.7). K5 walks through all twenty-six; the screen changes page by itself.
+DELETE CLIP), pages 3/4 and 4/4 the song's thirteen lines (COUNT-IN to K2 CC, then K3 CC to NAME; eleven before tabby-v1.7, twelve before tabby-v1.8). K5 walks through all twenty-seven; the screen changes page by itself.
 Without a selected clip the clip's lines show a dash and the song's lines still work.
 
 | Control | Result |
@@ -606,6 +606,7 @@ Without a selected clip the clip's lines show a dash and the song's lines still 
 | K1 CC to K4 CC | 0 to 127 | The controller number each of K1 to K4 sends on the CLIPS page (74, 71, 1 and 11 unless changed). Section 19.2. |
 | EVENT LEAD (tabby-v1.0.2) | OFF, 1/32, 1/16, 1/8, 1/4 | How long before a scene's downbeat its row events (program changes, bank select, controllers) are sent. OFF (every song that never set it): at the downbeat, exactly as before. With a lead the scene's first notes do not wait behind the events on a shared DIN cable (about 0.8 ms a message). **The synth then changes its sound that much before the downbeat: the tail of the previous scene's last notes is heard on the new sound.** A device's gap from the rig profile counts from its own program change as before; the lead is added in front. It also leads the events of a track's queued launch or return to the scenes. Not at SEQ PLAY (SEND SETUP is for that), and not when a scene is recalled later than the lead before the bar (the events then go at once). Heard from the scene after the next. |
 | SCENE CH (tabby-v1.7; MC707-PARITY 11, the owner's order of 2026-11-28) | OFF, 01 to 16 | The scene program change. With a channel: a scene that is entered sends a program change with its number on that channel (scene 1 = program 0, after the scene's own events, on the bar line); and a program change that comes in on that channel recalls that scene as its pad on SCENES does: it lands as JUMP says, and while the song is stopped the scene is reserved for SEQ PLAY. The scene the song starts in says its number at SEQ PLAY too. SAFE AGAINST ECHO (the owner's addition of 2026-11-30): a program change for the scene that plays, for the one sent last, or for the one that is queued does nothing, so a device, a DAW or a cable that sends ours back cannot recall a scene twice or start a loop; a number beyond the song's scenes does nothing. A program change on that channel is the song's then and is not passed on to a track. OFF (every song saved before): nothing is sent, and a program change coming in is handled as always. Older firmware ignores the setting. |
+| NAME (tabby-v1.8; the owner's request of 2026-12-03) | twelve characters | The song's name. K1 moves the cursor (the character in cyan; a space shows as _), K2 changes the letter, as the project's name on SAVE PROJECT. Saved with the song. The line shows the twelve characters from x 94 at scale 2. |
 
 Messages: SELECT A CLIP FIRST, NOTES PAST THE END REMOVED, NOT DURING A TAKE, 8 UNSAVED - STOP TO SAVE,
 THAT PAD HOLDS A CLIP, COPIED - THE COPY IS OPEN, CLIP SHARED BY ANOTHER TRACK, STOP TO SAVE, SAVED, NOTHING TO SAVE,
@@ -673,7 +674,7 @@ set on the SCENES page for the scene that plays; while the song is stopped, for 
 | Knob | Line on the screen | Meaning |
 | --- | --- | --- |
 | K1 | TIME nn | How many times the scene plays before the next one: 1 to 64 times its own steps. |
-| K2 | THEN: NEXT / STAY | NEXT: the following scene comes when this one has played its length (after the last scene: the song's loop point, or the end; the screen says LOOP or END). STAY: the scene repeats until you recall another. |
+| K2 | THEN: NEXT / STAY | NEXT: the following scene comes when this one has played its length. STAY: the scene repeats until you recall another; every scene stored on the panel starts as STAY. After the last scene: see 18.1. |
 | K3 | HOLD: RUN / HELD | The manual override. HELD: the scene that plays repeats, whatever its settings say, until you turn K3 back or recall a scene. Not stored; it is off after another song is loaded. |
 | K4 | JUMP | When a recalled scene lands (section 5). |
 
@@ -686,6 +687,11 @@ set on the SCENES page for the scene that plays; while the song is stopped, for 
   tracks stay on their clips (and their clip chains) until you send them back.
 - With CLOCK = MIDI the song starts at scene 1 (a reservation is not used) and the master's song position moves
   through the chain.
+
+
+### 18.1 What follows the last scene (tabby-v1.8: one statement for every document)
+
+What follows the last scene. If its THEN is STAY, it repeats until you recall another scene; every scene you store on the panel starts as STAY. If its THEN is NEXT, the song's loop decides. A song made with NEW SONG loops: scene 1 follows the last scene (the screen shows THEN LOOP). A song imported from a MIDI file without Loop the song ends: after the last scene it stops by itself, releases every note and sends MIDI Stop (THEN END). Loop the song and its Loop start row are set in the workbench. If a clip is launched by hand when such a song ends, the launched clips keep looping and the screen says SONG OVER until you press SEQ PLAY or recall a scene. Checked on the simulator by tests/workbench/end-sim.mjs (all four cases). Chosen as right for live use (docs/BUILD.md 76): a song made on the panel loops, so it never stops by surprise; a song imported without a loop ends where its file ends, as the file's author meant; STAY lets a part run as long as the player wants.
 
 ## 19. A clip's program and bank; the controller knobs
 
@@ -913,7 +919,7 @@ K5 LINE  K1/K2 VALUE            scale 2
 ```
 
 Four pages instead of three: 1/4 LENGTH to COPY TO PAD, 2/4 TRANSPOSE to DELETE CLIP, 3/4 COUNT-IN to K2 CC,
-4/4 K3 CC to SCENE CH (tabby-v1.7: a fourth line, `SCENE CH   OFF` or `SCENE CH   16`, scale 2 like the others; EVENT LEAD was the last before). Shortened: PLAY QUANT, CLICK CH, K1 CC to K4 CC; values: 016 (no word STEPS), 016 ST,
+4/4 K3 CC to NAME (tabby-v1.8: a fifth line, `NAME` and the twelve characters, the cursor's in cyan, and the last line of help reads `K1 CURSOR K2 LETTER` there; tabby-v1.7: a fourth line, `SCENE CH   OFF` or `SCENE CH   16`, scale 2 like the others; EVENT LEAD was the last before). Shortened: PLAY QUANT, CLICK CH, K1 CC to K4 CC; values: 016 (no word STEPS), 016 ST,
 03 EMPTY / 03 USED, REC ONLY, MIDI, FWD+REV, `8T=024` (step size and its length in 16ths; amber with `!` when the
 length does not allow it).
 

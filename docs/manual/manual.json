@@ -1,9 +1,9 @@
 {
- "guide_sha256": "830107f6ff9138683e845755eaf3b5a6381b393b6719e3e5e8dc89902281bfac",
+ "guide_sha256": "be935ab9a213100d1d388c6d9dd711fcb63688a56a9f19c35ae38d532e191dda",
  "pictures_sha256": "7378cc4d339e8ad16b5d2f896d6e480ee084955e6df748a6f8c96ddde927f78e",
  "pictures": 34,
- "bytes": 1200016,
- "pages": 64,
+ "bytes": 1256690,
+ "pages": 67,
  "paper": "US Letter",
  "for": "tabby-v1.7",
  "tool": "tools/linux/manual-pdf.py v0.2"

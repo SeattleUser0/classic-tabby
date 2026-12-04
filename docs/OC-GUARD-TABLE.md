@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 118 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 120 scripts.
 
 ## Makefile targets
 
@@ -96,6 +96,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/backup.mjs` | tests/workbench/backup.mjs:52 |  |
 | `tests/workbench/clips-sim.mjs` | tests/workbench/clips-sim.mjs:30 |  |
 | `tests/workbench/devices.mjs` | tests/workbench/devices.mjs:33 |  |
+| `tests/workbench/end-sim.mjs` | tests/workbench/end-sim.mjs:20 |  |
 | `tests/workbench/guide.mjs` | tests/workbench/guide.mjs:31 |  |
 | `tests/workbench/help-banned.mjs` | tests/workbench/help-banned.mjs:46 |  |
 | `tests/workbench/init-delete-sim.mjs` | tests/workbench/init-delete-sim.mjs:22 |  |
@@ -112,6 +113,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/screen-copy.mjs` | tests/workbench/screen-copy.mjs:20 |  |
 | `tests/workbench/setup-sim.mjs` | tests/workbench/setup-sim.mjs:27 |  |
 | `tests/workbench/song-write.mjs` | tests/workbench/song-write.mjs:28 |  |
+| `tests/workbench/stale-phrases.mjs` | tests/workbench/stale-phrases.mjs:21 |  |
 | `tests/workbench/steps-sim.mjs` | tests/workbench/steps-sim.mjs:25 |  |
 | `tests/workbench/transfer-radio.mjs` | tests/workbench/transfer-radio.mjs:28 |  |
 | `tests/workbench/update-ports.mjs` | tests/workbench/update-ports.mjs:52 |  |
@@ -131,7 +133,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
 | `tools/linux/display_version.py` | tools/linux/display_version.py:38 |  |
 | `tools/linux/flash-budget.py` | tools/linux/flash-budget.py:45 |  |
-| `tools/linux/guide-html.py` | tools/linux/guide-html.py:38 |  |
+| `tools/linux/guide-html.py` | tools/linux/guide-html.py:39 |  |
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |

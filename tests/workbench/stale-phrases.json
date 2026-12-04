@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "The owner's standing rule of 2026-12-03: every time a feature changes, search the guide, the Help and CONTROL-MAP.md for",
+    "statements the change makes false and fix them in the same release; tests/workbench/stale-phrases.mjs fails the suite on",
+    "the known ones. Add the phrase here in the same commit that makes it false. A sentence is exempt only when it states the",
+    "change itself: it contains 'until tabby-v', 'before tabby-v', 'from tabby-v' or '(was '. Phrases are matched without",
+    "regard to case, a word-start phrase only at a word start. Version 0.1, 2026-12-03 (tabby-v1.8)."
+  ],
+  "phrases": [
+    {"phrase": "UPLOAD FROM THE WEB WORKBENCH", "why": "tabby-v1.8: an empty slot names NEW SONG too; the old screen text"},
+    {"phrase": "NO SONG - UPLOAD FROM WORKBENCH", "why": "tabby-v1.8: the message is NO SONG - NEW SONG ON ACTIONS"},
+    {"phrase": "HOLD A PAD, SEQ REC", "why": "tabby-v1.8: a new clip is an empty pad pressed, then SEQ REC (no hold)"},
+    {"phrase": "name is changed in the workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
+    {"phrase": "its name in the web workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
+    {"phrase": "To name the song, read it in the workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
+    {"phrase": "no project NAME page", "why": "a project is named on SAVE PROJECT"},
+    {"phrase": "songs can only be made", "why": "songs are made on the panel too (NEW SONG, tabby-v04.21)"},
+    {"phrase": "songs are only made", "why": "songs are made on the panel too"},
+    {"phrase": "only from the workbench", "why": "songs are made on the panel too"},
+    {"phrase": "Holding an empty pad on SCENES", "why": "tabby-v1.4: a scene is stored with SEQ REC held and an empty pad"},
+    {"phrase": "hold an empty pad", "why": "tabby-v1.4: an empty pad alone stores nothing; a new clip needs no hold"},
+    {"phrase": "long press on an empty pad stores", "why": "tabby-v1.4: SEQ REC + an empty pad"},
+    {"phrase": "the last scene is followed by the loop start", "why": "tabby-v1.8: one statement of what follows the last scene (CONTROL-MAP 18.1)"},
+    {"phrase": "the usual song end applies", "why": "tabby-v1.8: one statement of what follows the last scene"},
+    {"phrase": "pads select or toggle", "why": "tabby-v1.6: PADS INPUT is a third way"},
+    {"phrase": "This guide is for tabby-v1.7", "why": "the guide names the release it is for"},
+    {"phrase": "The page you are on is tabby-v1.7", "why": "the Help names the release it is for"},
+    {"phrase": "colour", "why": "American spelling (the owner, 2026-12-03)"},
+    {"phrase": "grey", "why": "American spelling"},
+    {"phrase": "metre", "why": "American spelling"},
+    {"phrase": "behaviour", "why": "American spelling"},
+    {"phrase": "centre", "why": "American spelling"},
+    {"phrase": "forwards", "why": "American spelling"},
+    {"phrase": "backwards", "why": "American spelling"},
+    {"phrase": "afterwards", "why": "American spelling"},
+    {"phrase": "whilst", "why": "American spelling"}
+  ]
+}

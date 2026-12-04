@@ -26,9 +26,10 @@ Purpose
     Run: python3 -I tools/linux/guide-html.py [--in docs/TESTING-GUIDE.md] --out <file>
     publish-pages.py calls it for every site it stages.
 
-Version: 1.2
+Version: 1.3
 
 Revision log
+    v1.3  2026-12-03  Tables: consecutive lines "| a | b |" (the first is the head row), for the drum note map.
     v1.2  2026-11-19  tabby-v1.1: "Pictures:" lines: the screen's pages as the firmware draws them
                       (tools/linux/screens.mjs makes them from the simulator); --image-base.
     v1.1  2026-11-17  The top line links to the printable manual (classic-tabby-manual.pdf beside the page;
@@ -178,6 +179,18 @@ def render(md):
                            for n in names.split())
             body.append('<figure class="screens">%s<figcaption>%s</figcaption></figure>' % (imgs, inline(caption.strip())))
             i += 1
+            continue
+        if line.startswith("| "):
+            # v1.3 (tabby-v1.8): a table: consecutive lines "| a | b | c |"; the first one is the head row
+            para(buf); close_list()
+            rows = []
+            while i < n and lines[i].startswith("| "):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
+            cell = 'style="border:1px solid #888;padding:.2em .6em;text-align:left"'
+            out = ['<table style="border-collapse:collapse;margin:.6em 0">']
+            for k, r in enumerate(rows):
+                out.append("<tr>" + "".join("<%s %s>%s</%s>" % ("th" if not k else "td", cell, inline(c), "th" if not k else "td") for c in r) + "</tr>")
+            body.append("".join(out) + "</table>")
             continue
         lab = next((l for l in LABELS if line.startswith(l)), None)
         if lab:
