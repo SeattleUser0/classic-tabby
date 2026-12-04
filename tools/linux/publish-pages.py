@@ -39,9 +39,11 @@ Usage (from the repository root)
         --source-url https://github.com/<owner>/<repo>/archive/refs/tags/tabby-v01.0.zip \
         --commit --push                                                   # + gh-pages
 
-Version: 0.8
+Version: 1.0
 
 Revision log
+    v1.0  2026-12-04  --panel: only panel/ on gh-pages, the browser panel (docs/manual/panel/), from a fetched gh-pages,
+                      behind the same two gates (release session, suite on HEAD); a root publish keeps panel/.
     v0.9  2026-11-19  guide/screens/: the pictures of the screen the guide shows (tabby-v1.1).
     v0.8  2026-11-17  guide/classic-tabby-manual.pdf: the printable manual (docs/manual/, tools/linux/manual-pdf.py);
                       a PDF that was not made from the guide text is refused.
@@ -245,7 +247,12 @@ def update_branch(staging, report, source_url, args, log):
     site_dir = (worktree / args.site_dir).resolve()
     if worktree not in site_dir.parents and site_dir != worktree:
         raise PublishError("--site-dir must stay inside the worktree.")
-    if args.rc:
+    if args.panel:
+        site_dir = worktree / "panel"                      # v1.0: the browser panel only; nothing else is touched
+        if site_dir.exists():
+            shutil.rmtree(site_dir)
+        shutil.copytree(ROOT / "docs/manual/panel", site_dir)
+    elif args.rc:
         site_dir = worktree / "builds" / args.tag          # v0.7: a release candidate lives at builds/<tag>-rc<N>/ only (add_site below)
     else:
         keep = set(args.keep or []) if site_dir == worktree else set()   # v0.3: other sites under the root
@@ -258,12 +265,21 @@ def update_branch(staging, report, source_url, args, log):
     (worktree / ".nojekyll").write_bytes(b"")
     # v0.4 (Task 12 A5): the permanent page of this build and the index the workbench reads.
     permanent = ""
-    if args.tag and not args.no_builds:
+    if args.tag and not args.no_builds and not args.panel:
         builds_index().add_site(worktree, args.tag, staging, note=args.note, log=log)
         permanent = "Permanent page: builds/%s/ (builds/index.json updated)\n" % args.tag
     git(["add", "-A"], cwd=worktree)
     if not git(["status", "--porcelain"], cwd=worktree):
         log("gh-pages already holds this site; nothing to commit.")
+        return None
+    if args.panel:
+        subject = "Pages: panel/ (the browser panel, source commit %s)" % git(["rev-parse", "HEAD"])[:12]
+        git(["commit", "-q", "-m", subject, "-m", "docs/manual/panel/ of source commit %s" % git(["rev-parse", "HEAD"])], cwd=worktree, env=env)
+        log("Committed %s on %s: %s" % (git(["rev-parse", "HEAD"], cwd=worktree)[:12], branch, subject))
+        if args.push:
+            oc_guard.check("publish-pages.py: the push")   # OC-GUARD: right before anything goes out on the network
+            git(["-c", "credential.helper=!gh auth git-credential", "push", remote, "%s:%s" % (branch, branch)], cwd=worktree, capture=False)
+            log("Pushed %s to %s." % (branch, remote))
         return None
     where = "" if site_dir == worktree else " in %s/" % (("builds/" + args.tag) if args.rc else args.site_dir.strip("/"))   # v0.3
     subject = "Pages: %s%s (build %s, release %s)" % (args.tag or "untagged", where, (report.get("build") or "")[:12], report.get("release"))
@@ -298,14 +314,15 @@ def main(argv=None):
     parser.add_argument("--worktree", default=str(ROOT / "build/gh-pages"), help="worktree path (must be under build/)")
     parser.add_argument("--site-dir", default=".", help="directory inside the branch that receives the site (default root)")
     parser.add_argument("--keep", action="append", default=None,
-                        help="v0.3: a top-level directory a root publish leaves alone (repeatable; default probe64, builds, recover)")
+                        help="v0.3: a top-level directory a root publish leaves alone (repeatable; default probe64, builds, recover, panel)")
     parser.add_argument("--display-version", default="", help="Task 17: the display version the suite passed for (the suite gate)")
     parser.add_argument("--no-builds", action="store_true", help="v0.4: do not add the build to builds/<tag>/ and builds/index.json")
     parser.add_argument("--note", help="v0.4: a short note for the build's index entry")
+    parser.add_argument("--panel", action="store_true", help="v1.0: publish only panel/ (docs/manual/panel/); needs --push, no --tag")
     parser.add_argument("--rc", help="v0.7: publish release candidate N of --tag: only builds/<tag>-rc<N>/ (HEAD must carry <tag>-rc<N>)")
     args = parser.parse_args(argv)
     if args.keep is None:
-        args.keep = ["probe64", "builds", "recover"]
+        args.keep = ["probe64", "builds", "recover", "panel"]   # v1.0: panel/
     if args.push:
         args.commit = True
     base_tag = args.tag
@@ -332,6 +349,14 @@ def main(argv=None):
             if why:
                 raise SystemExit("publish refused (suite gate): " + why)
             log("Suite gate: make suite passed on this commit (%s)." % (args.display_version or "no display version"))
+        if args.panel:
+            if args.tag or args.rc or not args.push:
+                raise SystemExit("--panel takes --push and no --tag or --rc")
+            dirty = git(["status", "--porcelain", "--untracked-files=no"])
+            if dirty:
+                raise PublishError("The working tree has uncommitted changes:\n%s" % dirty)
+            update_branch(None, {}, None, args, log)
+            return 0
         if args.tag:
             check_tag(args.tag, args.push, args.remote, log)
         elif args.commit:

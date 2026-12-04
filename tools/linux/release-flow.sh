@@ -20,15 +20,37 @@
 #   Only the release session runs this (SPEC 17.12): it sets TABBY_RELEASE_SESSION=1, without which
 #   tools/linux/publish-pages.py commits nothing.
 #
-# Version: 0.6 (2026-12-04: a fix release on an older base leaves classic-tabby/linux-build as it is)
+#   release-flow.sh --panel OUT
+#     the browser panel only: clean tree, make suite on HEAD, then docs/manual/panel/ to gh-pages panel/ (fetched first)
+#
+# Version: 0.7 (2026-12-04: --panel)
 #
 # Revision log
+#   v0.6  2026-12-04  A fix release on an older base leaves classic-tabby/linux-build as it is.
 #   v0.5  2026-11-25  TABBY_PROMOTE_ONLY=1 first compares the tables with the last release (compare-runs.py), refuses on a worse row.
 #   v0.4  2026-11-25  TABBY_PROMOTE_ONLY=1: promote a candidate that passed with TABBY_NO_PROMOTE=1, after its tables were read.
 #   v0.3  2026-11-24  The Orange Cat soak rule: asked before every stage; an interrupted run ends with exit code 75, nothing promoted.
 #   v0.2  2026-11-19  TABBY_NO_PROMOTE=1 (tabby-v1.2: candidate 1 makes the device's screen pictures, candidate 2 carries them).
 #   v0.1  2026-11-17  First version (the user's release-flow rule).
 "$(dirname "$(readlink -f "$0")")/../../scripts/oc_guard.sh" "$0"; oc=$?; [ $oc -eq 0 ] || exit $(( oc == 64 ? 0 : oc ))   # OC-GUARD: the Orange Cat soak rule, before anything else
+# v0.7: --panel OUT publishes the browser panel (docs/manual/panel/) at panel/ after a suite on HEAD; no tag, no device.
+if [ "$1" = "--panel" ]; then
+  O=$2; [ -n "$O" ] || { echo "usage: release-flow.sh --panel OUT"; exit 2; }
+  cd "$(dirname "$0")/../.." || exit 1
+  [ -f ~/gitenv.sh ] && . ~/gitenv.sh
+  export TABBY_RELEASE_SESSION=1
+  mkdir -p "$O"
+  [ -z "$(git status --porcelain)" ] || { echo "release-flow: the tree is not clean"; exit 1; }
+  scripts/oc_guard.sh "release-flow.sh: the suite (panel)" || exit 75
+  if ! python3 -I tools/linux/suite-gate.py check > /dev/null; then
+    make suite > "$O/suite-panel.log" 2>&1 || { echo "SUITE FAILED"; grep -i "fail" "$O/suite-panel.log" | grep -v "0 failed" | head -20; tail -5 "$O/suite-panel.log"; exit 1; }
+  fi
+  python3 -I tools/linux/suite-gate.py check || exit 1
+  scripts/oc_guard.sh "release-flow.sh: the panel page" || exit 75
+  git fetch -q origin gh-pages || exit 1
+  python3 -I tools/linux/publish-pages.py --panel --push || { echo "panel publish FAILED"; exit 1; }
+  echo "PUBLISHED panel/ from $(git rev-parse --short HEAD)"; exit 0
+fi
 T=$1; RC=$2; O=$3; BK=$4
 [ -n "$T" ] && [ -n "$RC" ] && [ -n "$O" ] || { echo "usage: release-flow.sh TAG RC OUT [BACKUP_URL]"; exit 2; }
 cd "$(dirname "$0")/../.." || exit 1

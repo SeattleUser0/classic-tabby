@@ -184,9 +184,9 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/package.py` | tools/linux/package.py:36 |  |
 | `tools/linux/pin-sdk-files.py` | tools/linux/pin-sdk-files.py:25 |  |
 | `tools/linux/pin-toolchain.py` | tools/linux/pin-toolchain.py:31 |  |
-| `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:72 | 277 |
+| `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:74 | 280, 293 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
-| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:31 | 54, 58, 63, 73, 82, 86 |
+| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:35 | 76, 80, 85, 95, 104, 108 |
 | `tools/linux/screens.mjs` | tools/linux/screens.mjs:39 |  |
 | `tools/linux/stickers.py` | tools/linux/stickers.py:44 | 467 |
 | `tools/linux/suite-gate.py` | tools/linux/suite-gate.py:26 |  |
