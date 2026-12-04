@@ -8203,6 +8203,47 @@ docs/STAGE-CHECKLIST.md and docs/CONTROL-MAP.md; the manual regenerated. A new b
 package): candidate 2 of tabby-v1.7.1 at its own page; candidate 1's page stays as it is with a note. From now
 on user text is written in American English.
 
+### 75.2 tabby-v1.7.2: COMPACT keeps every clip (2026-12-03)
+
+After the device run of tabby-v1.8 candidate 1 (2026-12-03 21:35 to 23:36) its closing Full backup stopped at song 1
+("This project slot is empty"; the workbench waited its 15 minutes because it did not watch the page's backup
+message). Song 1 was a song made on the panel between 2026-12-02 and 2026-12-03 (NEW SONG, one scene, one clip, block 1,
+not on track 1); the backup before the install had read it whole. A read of every song through the page: song 1's
+record is there and names block 1, the device answers code 1 (not stored) for that block; songs 7 to 16 read whole.
+The device itself loads song 1 without an error (the missing clip leaves its track silent).
+
+Cause, in app/song_storage.c scan_live (the liveness scan behind COMPACT, the automatic compaction when block space is
+full, and the RECL figure): it read every record's rows at offset 64. In a version-3 record (tabby-v04.10 and later)
+offset 64 is the clip table (8 tracks x 64 places of block ids), so only the first rows x 10 entries counted, which are
+some of track 1's places; every other clip of the song was garbage to compaction. Second tool: the simulator (the
+device's own code compiled to wasm), tests/workbench/compact-v3-sim.mjs: a version-3 song with clips on tracks 1, 2
+and 8, COMPACT, then a read: before the fix "This project slot is empty (code 1)", 5 of 6 checks; after it 10 of 10.
+The test is in make backup-test (so in test-fast and the suite).
+
+Fix: a version-3 record marks every block id of its clip table as live; version 1 and 2 records as before (the 8 ids of
+each row). App image 496484 bytes (tabby-v1.7: 496388), margin 22973. tabby-v1.7.2 = tabby-v1.7.1 candidate 2 (the
+Help) + this fix; the same fix is on the tabby-v1.8 line (commit 4165dc1).
+
+The page: a Full backup that meets a song naming a missing block says so ("Song N names clip block B but the device
+does not have it"). tools/linux/hw/workbench.mjs stops a backup as soon as the page's backup message says STOPPED.
+
+Candidate 1 (tag tabby-v1.7.2-rc1 on d8c48f1, the suite passed): the tag was pushed, then the flow (v0.5) tried to push
+this branch onto classic-tabby/linux-build, which carries tabby-v1.8, and was refused (not a fast-forward); no page was
+published and nothing was installed. release-flow.sh v0.6 leaves linux-build as it is for a fix release on an older
+base. Candidate 2 carries that change; its "before" backup goes through the page of tabby-v1.8 candidate 1, the build
+on the device (the main page's tabby-v1.7 cannot read its 44-byte settings block).
+
+Candidate 2 (tag tabby-v1.7.2-rc2, build 736e6545704c5087; 2026-12-04 00:02 to 01:48): page, backup, one install (ready
+in 10 s), identity; backup, restore, verify (42 items), the panel state, the guard, audio gap 3.02 ms, no real presses:
+PASS. 19 steps failed, 18 of them listen on DIN (no byte arrived on DIN, as after tabby-v1.8 candidate 1: the cable,
+not the firmware) and the screen step (one picture, not matched; to rerun with DIN). Not promoted.
+On the device after the run (scratchpad scripts, the page's own Library): COMPACT cannot be started by remote in a
+release build (command 26 is diagnostic only; SAVE, which confirms it on ACTIONS, is refused by command 29), so the
+upload path was tested instead. song_block_batch reuses a sector the live scan reports empty; with the old scan a
+sector holding only a version-3 song's clips off track 1 looked empty. A version-3 song with clips on tracks 2, 2, 8,
+then a filler song uploaded 6 times (reclaimable 16296 -> 11060: cleared sectors were reused): 3 of 3 clips
+unchanged. Then the owner's backup of 2026-12-03 21:43 (song 1 whole) restored and verified: 44 items identical.
+
 ## 76. tabby-v1.8: INIT PROJECT, DELETE SONG, DELETE PROJECT, the song's name, pad feel, the documents (2026-12-03)
 
 Three requests of the owner while the SMK-37 was away from this computer (it is with him to play; no device or H4MIDI

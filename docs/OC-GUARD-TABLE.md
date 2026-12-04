@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 122 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 123 scripts.
 
 ## Makefile targets
 
@@ -95,6 +95,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/timed-note/run.mjs` | tests/timed-note/run.mjs:25 |  |
 | `tests/workbench/backup.mjs` | tests/workbench/backup.mjs:52 |  |
 | `tests/workbench/clips-sim.mjs` | tests/workbench/clips-sim.mjs:30 |  |
+| `tests/workbench/compact-v3-sim.mjs` | tests/workbench/compact-v3-sim.mjs:18 |  |
 | `tests/workbench/devices.mjs` | tests/workbench/devices.mjs:33 |  |
 | `tests/workbench/end-sim.mjs` | tests/workbench/end-sim.mjs:20 |  |
 | `tests/workbench/guide.mjs` | tests/workbench/guide.mjs:31 |  |
@@ -185,7 +186,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/pin-toolchain.py` | tools/linux/pin-toolchain.py:31 |  |
 | `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:72 | 277 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
-| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:30 | 53, 57, 62, 68, 77, 81 |
+| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:31 | 54, 58, 63, 73, 82, 86 |
 | `tools/linux/screens.mjs` | tools/linux/screens.mjs:39 |  |
 | `tools/linux/stickers.py` | tools/linux/stickers.py:44 | 467 |
 | `tools/linux/suite-gate.py` | tools/linux/suite-gate.py:26 |  |
