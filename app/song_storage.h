@@ -185,6 +185,7 @@ int song_record_valid(const struct song_record *r); /* 0 valid, SONG_INVALID oth
 int song_record_read(unsigned song, struct song_record *out);
 int song_record_write(unsigned song, const struct song_record *in); /* magic/gen/crc set here */
 int song_record_write_model(unsigned song, const struct song_record *rows, const struct song_model *model);   /* tabby-v04.10: as version 3 */
+int song_record_present(unsigned song);   /* tabby-v1.8 */
 int song_record_delete(unsigned song);
 /* Blocks. Payload formats: 0 = 9.3 (3-byte notes), 1 = 9.12 (6-byte timed notes); both
  * are validated on append. On read, *bytes receives the payload length and *format (may be

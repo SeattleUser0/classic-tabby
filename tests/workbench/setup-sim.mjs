@@ -107,7 +107,7 @@ press(BT); shiftPad(0); pad(0); pad(0);                       /* CLIPS, track 1,
 let s = state();
 check(s.page === 20 && s.selected === 0, 'CLIPS: track 1, clip 1 selected');
 press(FX); let u = setup();
-check(u.page === 22 && u.track === 0 && u.place === 0 && u.steps === 16 && u.row === 0 && u.rows === 26, 'FX opens CLIP SETTING on the selected clip: 16 steps, the first row (page ' + u.page + ', ' + u.steps + ' steps)');
+check(u.page === 22 && u.track === 0 && u.place === 0 && u.steps === 16 && u.row === 0 && u.rows === 27, 'FX opens CLIP SETTING on the selected clip: 16 steps, the first row (page ' + u.page + ', ' + u.steps + ' steps)');
 /* LENGTH */
 knob(K1, 1); knob(K2, 1); u = setup();
 check(u.steps === 33 && u.unsaved === 1, 'K1 +1 and K2 +16: the clip is 33 steps long, unsaved (' + u.steps + ')');
@@ -261,8 +261,22 @@ if (c.sim_song_status(0) >>> 8 & 255) { press(PLAY); step(200); }
 check(!(c.sim_song_status(0) >>> 8 & 255), 'stopped');
 s = state(); if (s.page !== 20) { press(BT); s = state(); }
 pad(0); pad(0); press(FX); knob(K5, 30);
+/* tabby-v1.8: NAME is the last line: K1 moves the cursor, K2 changes the letter (as the project's name on SAVE PROJECT); the
+ * name is the song's, unsaved by the change, and stored with the song */
+{ const nameOf = rec => String.fromCharCode(...rec.slice(24, 36));
+  const before = nameOf(stored());
+  let n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n));
+  check(d[1] === 26 && d[12] === 27, 'tabby-v1.8: the last line is NAME (line 27 of 27) (' + [d[1], d[12]] + ')');
+  knob(K2, 1); knob(K1, 3); knob(K2, 2); u = setup();
+  press(SAVE); step(40);
+  const after = nameOf(stored());
+  check(before === 'CLIPS SIM   ' && after !== before && after[0] !== before[0] && after[3] !== before[3] && after.slice(1, 3) === before.slice(1, 3) && after.slice(4) === before.slice(4) && u.unsaved === 1,
+        'NAME: K2 changes the first letter, K1 moves three to the right, K2 changes that one; saved with the song (' + JSON.stringify(before) + ' -> ' + JSON.stringify(after) + ')');
+  knob(K1, -3); knob(K2, -1); knob(K1, 3); knob(K2, -2); press(SAVE); step(40);
+  check(nameOf(stored()) === before, 'NAME: turned back, the name is as it was (' + JSON.stringify(nameOf(stored())) + ')'); }
+knob(K5, -1);
 { const n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n));
-  check(n === 40 && d[1] === 25 && d[39] === 0, 'tabby-v1.7: the last line is SCENE CH; a song never set: OFF (' + [n, d[1], d[39]] + ')'); }
+  check(n === 40 && d[1] === 25 && d[39] === 0, 'tabby-v1.7: SCENE CH is the last line but one (NAME follows it from tabby-v1.8); a song never set: OFF (' + [n, d[1], d[39]] + ')'); }
 /* tabby-v1.7: SCENE CH: K1 goes to 16 and no further, and back to OFF; the song is unsaved by it */
 { const sc = () => { const n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n)); return d[39]; };
   knob(K1, 5); const five = sc(); knob(K1, 30); const top = sc(); knob(K1, -30); const off = sc();

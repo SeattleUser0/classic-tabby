@@ -464,6 +464,12 @@ int song_record_write_model(unsigned song, const struct song_record *r, const st
     put32(image + 12, crc(image + 20, SONG_RECORD_V2_END - 20));
     return transact(SONG_FIRST_SONG_SECTOR + song, SONG_RECORD_V2_END);
 }
+/* tabby-v1.8: 1 when the slot's sector begins with a song record's magic (the loaded song is not read for this) */
+int song_record_present(unsigned song)
+{
+    uint8_t head[4];
+    return song < SONG_SONGS && state == SONG_STORAGE_READY && !fm1_flash_read(sector_address(SONG_FIRST_SONG_SECTOR + song), head, sizeof head) && le32(head) == SONG_MAGIC_RECORD;
+}
 int song_record_delete(unsigned song)
 {
     if (song >= SONG_SONGS || state != SONG_STORAGE_READY) return SONG_INVALID;

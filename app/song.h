@@ -132,6 +132,9 @@ int song_edit_shift(int delta);                      /* tabby-v04.21: every even
 enum { SONG_NEW_EXISTS = 2 };
 int song_step_loop(unsigned steps);                  /* tabby-v04.23: every playing track repeats the last `steps` 16ths; 0 ends it */
 unsigned song_step_looping(void);
+int song_init_loaded(void);                      /* tabby-v1.8: INIT PROJECT: the loaded song becomes a new one in memory, held unsaved */
+int song_rename(unsigned character, char value); /* tabby-v1.8: the loaded song's name, one character */
+int song_delete(unsigned song);                  /* tabby-v1.8: SONG_EMPTY: the slot held nothing */
 int song_new(unsigned song);                         /* tabby-v04.21: an empty song in an empty slot; SONG_NEW_EXISTS: the slot holds a song */
 unsigned song_record_erase(unsigned held);           /* tabby-v04.21: FX held in a take: played keys clear their notes; 1 while a take runs */
 int song_edit_feel(unsigned field, int delta);       /* tabby-v04.17: 0 SHUFFLE (0 the song's, 1..51 own 0..50 %), 1 PLAY QUANTIZE (0 off, 1..3) */

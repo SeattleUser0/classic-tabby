@@ -230,6 +230,8 @@ unsigned groove_project_slot(void);
 uint32_t groove_project_revision(void);
 int groove_project_save_slot(unsigned slot);
 int groove_project_load_slot(unsigned slot);
+int groove_project_reset(void);                 /* tabby-v1.8: INIT PROJECT: the project of a new device, in memory only */
+int groove_project_delete_slot(unsigned slot);  /* tabby-v1.8: GROOVE_PROJECT_EMPTY when the slot held nothing */
 int groove_project_info(unsigned slot, char name[13]);
 void groove_project_name(char name[13]);
 void groove_project_rename(unsigned character, char value);

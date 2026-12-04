@@ -229,6 +229,10 @@ static uint8_t edit_refresh;           /* 1 + the track whose looping buffer sho
  * as version 3, when the song is saved (stopped only, as every flash write). */
 static uint8_t reserve_scene;           /* tabby-v04.12: the scene PLAY starts at (a scene pad pressed while stopped; 0: the first) */
 static uint8_t song_dirty;
+/* tabby-v1.8: after INIT PROJECT the song in memory is new and the stored one is as it was. While this is set the song
+ * does not save itself (not after ten seconds, not when another song is chosen): only the > button, a clip's save or
+ * the remote save writes it, and that ends the hold. */
+static uint8_t init_hold;
 static uint32_t song_changed_ms;
 static void song_changed(void) { song_dirty = 1; song_changed_ms = fm1_millis(); }
 /* ---- Goal 6, second step (tabby-v04.9): real-time recording into the open clip (SPEC 14.2, 19.11) -------------
@@ -1664,10 +1668,10 @@ int song_setting_edit(unsigned which, int delta)
 int song_load(unsigned song)
 {
     if (state) return SONG_BUSY;
-    if (song_unsaved() && loaded != SONG_NONE) (void)song_edit_save();   /* Goal 6: the unsaved clips and song changes belong to the song being left */
+    if (song_unsaved() && loaded != SONG_NONE && !init_hold) (void)song_edit_save();   /* Goal 6: the unsaved clips and song changes belong to the song being left */
     for (unsigned i = 0; i < PARK; ++i) park_drop(i);
     late_count = 0;   /* tabby-v1.4: LATE nnn on the screen belongs to the song that ran, not to the next one loaded */
-    edit.active = 0; edit.dirty = 0; edit.created = 0; song_dirty = 0; scene_hold = 0; reserve_scene = 0;
+    edit.active = 0; edit.dirty = 0; edit.created = 0; song_dirty = 0; scene_hold = 0; reserve_scene = 0; init_hold = 0;
     loaded = SONG_NONE; memset(reserve_row, SONG_NONE, sizeof reserve_row);
     int r = song_record_read(song, &record);
     if (!r) r = song_directory_build(song);
@@ -1682,20 +1686,64 @@ int song_load(unsigned song)
 }
 /* tabby-v04.21: an empty song in an empty slot: one scene of 16 steps, no clips, the project that is loaded, its tempo,
  * the song loops. Then it is the loaded song. SONG_NEW_EXISTS: the slot holds a song (it is loaded now). */
-int song_new(unsigned song)
+static void record_new(void)
 {
-    if (state || ct_transport_running()) return SONG_BUSY;
-    int r = song_load(song);                                         /* what is unsaved in the song being left is saved */
-    if (!r) return SONG_NEW_EXISTS;
-    if (r != SONG_EMPTY) return r;
     memset(&record, 0, SONG_RECORD_BODY_END);
     memset(record.tail, 0xff, sizeof record.tail); memset(record.tail, 0, 8); record.tail[2] = 1;   /* an empty event table */
     record.version = 2; memcpy(record.name, "NEW SONG    ", 12);
     record.project = (uint8_t)(groove_project_slot() < GROOVE_PROJECT_SLOTS ? groove_project_slot() : 0U); record.flags = SONG_FLAG_LOOP; record.rows = 1;
     record.row[0].repeat = 1; record.row[0].steps = 16;
     memset(&model, 0, sizeof model); model.cycle = SONG_CYCLE_DEFAULT;
+}
+int song_new(unsigned song)
+{
+    if (state || ct_transport_running()) return SONG_BUSY;
+    int r = song_load(song);                                         /* what is unsaved in the song being left is saved */
+    if (!r) return SONG_NEW_EXISTS;
+    if (r != SONG_EMPTY) return r;
+    record_new();
     r = song_record_write_model(song, &record, &model);
     return r ? r : song_load(song);
+}
+/* tabby-v1.8 (the owner's request of 2026-12-03): INIT PROJECT, the song's part. The loaded song becomes a new one in
+ * memory (no clips, one empty scene, the settings of a new song); unsaved clips go with it. Nothing is written and the
+ * song is held (init_hold): the stored song is as it was until it is saved. SONG_EMPTY: no song is loaded. */
+int song_init_loaded(void)
+{
+    if (state || ct_transport_running()) return SONG_BUSY;
+    if (loaded == SONG_NONE) return SONG_EMPTY;
+    song_edit_discard();
+    for (unsigned i = 0; i < PARK; ++i) park_drop(i);
+    edit.active = 0; edit.dirty = 0; edit.created = 0;
+    record_new();
+    cycle_units = (uint32_t)model.cycle * UNITS;
+    scene_hold = 0; reserve_scene = 0; memset(reserve_row, SONG_NONE, sizeof reserve_row); jump_mode = 0;
+    click_apply();
+    song_dirty = 0; init_hold = 1;
+    return 0;
+}
+/* tabby-v1.8: DELETE SONG. Empties one song slot (its record; its clips become reclaimable space, as after a delete
+ * from the workbench). The loaded song, when it is the one, is unloaded with everything unsaved. No other slot is
+ * written. SONG_EMPTY: the slot held nothing. */
+/* tabby-v1.8: one character of the loaded song's name (printable ASCII); saved with the song like its other settings */
+int song_rename(unsigned character, char value)
+{
+    if (loaded == SONG_NONE) return SONG_EMPTY;
+    if (character >= 12 || value < 32 || value > 126) return SONG_INVALID;
+    if (record.name[character] != value) { record.name[character] = value; song_changed(); }
+    return 0;
+}
+int song_delete(unsigned song)
+{
+    if (state || ct_transport_running()) return SONG_BUSY;
+    if (song >= SONG_SONGS || song_storage_state() != SONG_STORAGE_READY) return SONG_INVALID;
+    if (song == loaded) {
+        song_edit_discard();
+        for (unsigned i = 0; i < PARK; ++i) park_drop(i);
+        edit.active = 0; edit.dirty = 0; edit.created = 0; song_dirty = 0; init_hold = 0; scene_hold = 0; reserve_scene = 0;
+        loaded = SONG_NONE; memset(reserve_row, SONG_NONE, sizeof reserve_row);
+    } else if (!song_record_present(song)) return SONG_EMPTY;
+    return song_record_delete(song);
 }
 unsigned song_loaded(void) { return loaded; }
 const struct song_record *song_current(void) { return loaded == SONG_NONE ? NULL : &record; }
@@ -2377,7 +2425,7 @@ int song_edit_redo(void)
 int song_edit_save(void)
 {
     unsigned clip = edit.active && edit.dirty, waiting = park_count();
-    if (!clip && !waiting && !song_dirty) return 0;
+    if (!clip && !waiting && !song_dirty && !init_hold) return 0;
     if (ct_transport_running() || state) return SONG_BUSY;
     /* tabby-v1.3: the Stop of the song that just ended leaves before the save's own work begins (candidate 4: 17 ms from
      * SEQ PLAY to the Stop when the save by itself was due at the stop; the flash calls alone waited too late) */
@@ -2398,14 +2446,14 @@ int song_edit_save(void)
         if (!r) r = d;
         if (r) return r;
     }
-    if (song_dirty) {   /* tabby-v04.10: after the clip, so that the record never names a block that is not stored */
+    if (song_dirty || init_hold) {   /* tabby-v04.10: after the clip, so that the record never names a block that is not stored */
         int r = song_record_write_model(loaded, &record, &model);
         if (r) return r;
-        song_dirty = 0;
+        song_dirty = 0; init_hold = 0;
     }
     return 0;
 }
-unsigned song_unsaved(void) { return song_dirty || (edit.active && edit.dirty) || park_count(); }
+unsigned song_unsaved(void) { return song_dirty || init_hold || (edit.active && edit.dirty) || park_count(); }
 unsigned song_unsaved_clips(void) { return (edit.active && edit.dirty ? 1U : 0U) + park_count(); }   /* tabby-v1.3 */
 /* Give the edit up: the stored clip plays again. */
 void song_edit_discard(void)
@@ -2707,7 +2755,7 @@ int song_edit_poll(void)
     click_update();   /* tabby-v04.10 */
     unsigned clip = edit.active && edit.dirty, now = fm1_millis();
     if (!clip && park_count()) { clip = 1; }                         /* tabby-v1.3: clips that wait are saved with the same rule */
-    if ((!clip && !song_dirty) || state) return 0;
+    if ((!clip && !song_dirty) || state || init_hold) return 0;   /* tabby-v1.8: a song held after INIT PROJECT does not save itself */
     if ((clip && now - edit.changed_ms < 10000U) || (song_dirty && now - song_changed_ms < 10000U)) return 0;
     if (ct_transport_running() || song_storage_state() != SONG_STORAGE_READY) return 0;
     return song_edit_save() == 0;

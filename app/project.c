@@ -621,6 +621,57 @@ int groove_project_save_slot(unsigned slot)
     }
     return r;
 }
+/* tabby-v1.8 (the owner's request of 2026-12-03): INIT PROJECT. The project in memory becomes that of a new device
+ * (every track's sound, level, pan, sends, mute, arpeggiator, the effects, tempo, name); no tuning tables. Nothing is
+ * written: the slot it came from changes only with SAVE PROJECT. Stopped only. */
+static struct groove_project clean_project;
+static uint8_t clean_ready;
+int groove_project_reset(void)
+{
+    if (ct_transport_running()) return GROOVE_PROJECT_PLAYING;
+    if (!clean_ready) return GROOVE_PROJECT_INVALID;
+    record.project = clean_project;
+    int r = apply_sanitized(&record.project, 0x83000U);
+    if (!r && groove_tuning_apply) {
+        struct groove_tuning tables[GROOVE_TRACKS];
+        memset(tables, 0, sizeof tables);
+        (void)groove_arrangement_tuning_apply(tables);
+    }
+    if (!r) groove_project_touch();
+    return r;
+}
+/* tabby-v1.8: DELETE PROJECT. Empties one project slot: its own sector, and the staging sector only when that holds a
+ * copy for this slot (erased first: a copy left there would bring the slot back at the next write). No other slot's
+ * sector is written. Slot 16 shares its sector with the device's settings, which are kept. GROOVE_PROJECT_EMPTY: nothing was stored there. The project in memory is not touched. Stopped only. */
+int groove_project_delete_slot(unsigned slot)
+{
+    if (slot >= GROOVE_PROJECT_SLOTS) return GROOVE_PROJECT_INVALID;
+    if (ct_transport_running()) return GROOVE_PROJECT_PLAYING;
+    int r = recover_staging();
+    if (r) return r;
+    unsigned sector = slot;
+    uint32_t generation = 0;
+    r = latest(slot, &sector, &generation);
+    if (!r) r = read_project(sector);      /* a sector that holds only the device's settings holds no project */
+    if (r) return r;
+    if (slot == SETTINGS_SECTOR) {
+        /* slot 16's sector also keeps the device's settings (channels, clock, ports): they stay, written again as a
+         * settings record without a project, through the staging sector like every settings write */
+        record.settings = settings;
+        record.header.magic = SETTINGS_MAGIC;
+        r = write_record(slot, generation, 0);
+    } else {
+        r = read_sector(STAGING_SECTOR);
+        if (r < 0) return r;
+        if (!r && record.header.target == slot) {
+            r = fm1_flash_erase(STAGING_SECTOR * FM1_FLASH_SECTOR_BYTES);
+            if (r) return r;
+        }
+        r = fm1_flash_erase(slot * FM1_FLASH_SECTOR_BYTES);
+    }
+    if (!r) ++project_revision;
+    return r;
+}
 int groove_project_load_slot(unsigned slot)
 {
     if (slot >= GROOVE_PROJECT_SLOTS)
@@ -855,6 +906,8 @@ static void project_poll_body(void)
          * never offers that type, so move it to the 808 before anything is restored. */
         for (unsigned t = 0; t < GROOVE_TRACKS; ++t)
             if (groove_source_type(t) == GROOVE_SAMPLE) (void)groove_source_set(t, GROOVE_808);
+        /* tabby-v1.8: this is the project of a new device, before anything stored is restored: kept for INIT PROJECT */
+        clean_ready = !groove_arrangement_capture(&clean_project);
         unsigned sector = SETTINGS_SECTOR;
         uint32_t generation = 0;
         int r = latest(sector, &sector, &generation);
