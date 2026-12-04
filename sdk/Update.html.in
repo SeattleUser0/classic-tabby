@@ -483,7 +483,7 @@ main{max-width:1440px}
 <p class="manual-note">Songs written by tabby-v02.0 keep playing as before, including swing. Reflashing from tabby-v03.0 to tabby-v03.1 is optional. Both have the same sequencer.</p>
 <h4>First boot</h4>
 <p>The boot screen shows SMK37, OFFICIAL OPEN and the version. When song storage holds data that is not in the song format (V01's sample bank or DX7 library, or what the tabby-v04.0 storage move left), the device shows OLD DATA - SEE ACTIONS for six seconds. Until it is erased, the SONG page says OLD DATA IN SONG STORAGE and no song can be written or played. The workbench says the same when it connects the project library.</p>
-<p>To erase it: press <kbd>SEQ</kbd> and <kbd>PARA</kbd> together to open the ACTIONS menu, turn <kbd>K5</kbd> or <kbd>K1</kbd> to ERASE OLD DATA and press <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>); the screen asks ERASE OLD DATA? and a second <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>) confirms (<kbd>&lt;</kbd> cancels). The workbench's Erase old data… does the same after its own confirmation. The erase runs one sector per control cycle and dips the audio briefly if something plays. Projects, tunings and settings are not touched. Afterward the SONG page says NO SONG HERE, with UPLOAD: WORKBENCH and OR MENU: SONG NEW under it (a song comes from the workbench or is made on the panel), and the storage status reports 326080 bytes free.</p>
+<p>To erase it: press <kbd>SEQ</kbd> and <kbd>PARA</kbd> together to open the ACTIONS menu, turn <kbd>K5</kbd> or <kbd>K1</kbd> to ERASE OLD DATA and press <kbd>&gt;</kbd>; the screen asks ERASE OLD DATA? and a second <kbd>&gt;</kbd> confirms (<kbd>&lt;</kbd> cancels). The workbench's Erase old data… does the same after its own confirmation. The erase runs one sector per control cycle and dips the audio briefly if something plays. Projects, tunings and settings are not touched. Afterward the SONG page says NO SONG HERE, with UPLOAD: WORKBENCH and OR MENU: SONG NEW under it (a song comes from the workbench or is made on the panel), and the storage status reports 326080 bytes free.</p>
 
 <h4>Connect the workbench</h4>
 <p>Open Projects &amp; sounds and click Connect project library. The page reads the device's capabilities. The Song mode group becomes usable with the device as the target, and the Bluetooth settings group appears. Everything in this tab talks to the device over USB MIDI. Close other MIDI software first if the connection fails.</p>
@@ -504,7 +504,7 @@ main{max-width:1440px}
 <h4>Playing a song on the device</h4>
 <ol>
 <li>Press <kbd>SEQ</kbd> and <kbd>PARA</kbd> together to open ACTIONS.</li>
-<li>Turn <kbd>K5</kbd> or <kbd>K1</kbd> to SONG MODE and press <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>). The SONG page opens.</li>
+<li>Turn <kbd>K5</kbd> or <kbd>K1</kbd> to SONG MODE and press <kbd>&gt;</kbd>. The SONG page opens.</li>
 <li>Turn <kbd>K5</kbd> or <kbd>K7</kbd> to choose song 1 to 16. This works while the song is stopped.</li>
 <li>Press <kbd>SEQ PLAY</kbd>. The song starts at row 1. If the project's pattern sequencer was running it stops. Press <kbd>SEQ PLAY</kbd> again to stop. Every note is released and MIDI Stop is sent once.</li>
 <li><kbd>&lt;</kbd> goes back; <kbd>PATCH</kbd> opens the menu. The song keeps playing.</li>
@@ -800,7 +800,7 @@ main{max-width:1440px}
 <h4>Row events in the song editor</h4>
 <p>Below the row table of the song editor, the Row selector picks a row. Row 1 is marked SEND SETUP because its events are the set-up list. The list shows each event with its channel, the device on it and the event in words. Arrows move an event, ✕ deletes it. Add on channel and type add a Program (from the preset list, with a bank where the device has banks, or a raw number), a Control change (named or raw, with the value meaning where known) or a Gap in ms. A row holds up to 32 events and a song up to 292. Gaps read back from the device are shown grayed and regenerated from the rig at the next write.</p>
 <h4>SEND SETUP</h4>
-<p>With the song loaded and stopped, open ACTIONS, choose SEND SETUP and press <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>). Row 1's events go out at once and the notice says SETUP SENT - ROW 1 EVENTS. Use it before a set, after a power-up, and before SEQ PLAY on a song whose first row has gaps. With the song playing it says STOP THE SONG FIRST. With no song loaded it says NO SONG LOADED.</p>
+<p>With the song loaded and stopped, open ACTIONS, choose SEND SETUP and press <kbd>&gt;</kbd>. Row 1's events go out at once and the notice says SETUP SENT - ROW 1 EVENTS. Use it before a set, after a power-up, and before SEQ PLAY on a song whose first row has gaps. With the song playing it says STOP THE SONG FIRST. With no song loaded it says NO SONG LOADED.</p>
 <h4>What goes out when</h4>
 <ul>
 <li>A row change or a scene change sends the new row's events for every channel, with their gaps, pre-fired so the last message leaves before the bar.</li>
@@ -832,7 +832,7 @@ main{max-width:1440px}
 <p>The SYNC / MIDI page (<kbd>SEQ</kbd> from any page) holds the global switches: K4 SEQ OUT (OFF, ON, CLOCK) and <kbd>K7</kbd> KEY OUT. Song notes follow the same rules as pattern notes. Keep SEQ OUT on ON for notes and clock, or CLOCK for the clock alone.</p>
 <h4>Audition a part, then hand it to the gear</h4>
 <ol>
-<li>Give the track a built-in sound: FM6 (DX7 FM) or one of the others, chosen with <kbd>KNOB BANK</kbd>+<kbd>PATCH</kbd>, <kbd>K1</kbd> or a pad, then <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>).</li>
+<li>Give the track a built-in sound: FM6 (DX7 FM) or one of the others, chosen with <kbd>KNOB BANK</kbd>+<kbd>PATCH</kbd>, <kbd>K1</kbd> or a pad, then <kbd>&gt;</kbd>.</li>
 <li>Set its SEQ to LOCAL or BOTH and play the song. You hear the part on the SMK-37.</li>
 <li>Set OUT CH to the channel of the external synth, or set the song's output channel for the track in the song editor.</li>
 <li>Set SEQ to MIDI. The part now plays on the gear only. Set it back to BOTH to hear both.</li>
@@ -854,7 +854,7 @@ main{max-width:1440px}
 <h4>The song pool</h4>
 <p>Song storage is the flash area that held the sample bank and the DX7 user library on V01. It holds 16 song records and a pool of 80 block sectors (96 before tabby-v04.0 moved the storage). Blocks of every song share the pool. A freshly erased area reports 326080 bytes free. Storage status in the Song mode group shows the free bytes, the reclaimable bytes, and the state of the loaded song: its event count, the late count and every track's state.</p>
 <h4>Compaction</h4>
-<p>Writing a song again, or deleting one, leaves its old blocks in the pool as garbage. They keep their bytes until a compaction. Storage status shows them as reclaimable. To reclaim them, open ACTIONS, choose COMPACT SONG STORAGE and press <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>); the screen asks COMPACT SONG STORAGE? and a second <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>) confirms. The SONG page shows COMPACTING STORAGE... for a few seconds. One sector is rewritten per control cycle, with a short audio dip per sector if something plays. The action is refused while a song plays. When the pool is full during a write, the device compacts the most rewarding sector by itself.</p>
+<p>Writing a song again, or deleting one, leaves its old blocks in the pool as garbage. They keep their bytes until a compaction. Storage status shows them as reclaimable. To reclaim them, open ACTIONS, choose COMPACT SONG STORAGE and press <kbd>&gt;</kbd>; the screen asks COMPACT SONG STORAGE? and a second <kbd>&gt;</kbd> confirms. The SONG page shows COMPACTING STORAGE... for a few seconds. One sector is rewritten per control cycle, with a short audio dip per sector if something plays. The action is refused while a song plays. When the pool is full during a write, the device compacts the most rewarding sector by itself.</p>
 <h4>Exporting and importing .tabby files</h4>
 <p>Export .tabby in the song editor saves the song as one file: the song record and every block, plus the song's own rig copy when it has one. Import .tabby loads such a file into the editor; click Write song to put it on the device. The MIDI importer's Export .tabby file writes the same format. Files from tabby-v02.0 load and are written back in the current format.</p>
 <h4>Writing pauses audio briefly</h4>
@@ -867,13 +867,13 @@ main{max-width:1440px}
 <tr><td>Any page</td><td><kbd>SEQ</kbd></td><td>SYNC / MIDI: K1 CLOCK (INT, MIDI), K2 CLK IN (AUTO, USB, BLE; DIN receives nothing on the Pro and Elite), K3 SWING, K4 SEQ OUT (OFF, ON, CLOCK), <kbd>K7</kbd> KEY OUT. A song plays on INT or follows a clock from USB or BLE.</td></tr>
 <tr><td>Any page</td><td><kbd>PATCH</kbd>+<kbd>SEQ</kbd></td><td>Tap the tempo.</td></tr>
 <tr><td>TRACKS (the overview)</td><td><kbd>K4</kbd></td><td>BPM (the only tempo control; read only with MIDI clock).</td></tr>
-<tr><td>Any page, while playing</td><td><kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>), ERASE OLD DATA, COMPACT</td><td>Nothing is written to flash while a song or the pattern plays: the screen says STOP TO SAVE (or STOP TO ERASE / COMPACT), the workbench says the device is playing and sends nothing. Setting changes made while playing are kept and saved after the stop.</td></tr>
+<tr><td>Any page, while playing</td><td><kbd>&gt;</kbd>, ERASE OLD DATA, COMPACT</td><td>Nothing is written to flash while a song or the pattern plays: the screen says STOP TO SAVE (or STOP TO ERASE / COMPACT), the workbench says the device is playing and sends nothing. Setting changes made while playing are kept and saved after the stop.</td></tr>
 <tr><td>Any page</td><td><kbd>BT</kbd></td><td>Open the CLIPS page; again: back. Bluetooth settings are in the workbench.</td></tr>
 <tr><td>Any page</td><td><kbd>KNOB BANK</kbd>+pad 1 to 8 / 9 to 16</td><td>Select track / toggle mute (the track's song notes are held back too).</td></tr>
 <tr><td>Any page</td><td><kbd>KNOB BANK</kbd>+<kbd>SEQ</kbd></td><td>MIDI TRACK: K1 IN CH, K2 OUT CH, K3 SEQ (LOCAL, BOTH, MIDI), K4 OUT PORT.</td></tr>
 <tr><td>Any page</td><td><kbd>KNOB BANK</kbd>+<kbd>PATCH</kbd></td><td>SOUND SOURCE: K1 or pads choose, K2 TRACK mode, <kbd>&gt;</kbd> applies.</td></tr>
 <tr><td>Any page</td><td><kbd>PATCH</kbd>+<kbd>SEQ PLAY</kbd></td><td>Stop all sound and rewind.</td></tr>
-<tr><td>ACTIONS</td><td><kbd>K5</kbd> or <kbd>K1</kbd>, <kbd>&gt;</kbd> (after <kbd>KNOB BANK</kbd>, <kbd>FADER BANK</kbd>, <kbd>&lt;</kbd>), <kbd>&lt;</kbd></td><td>Choose the entry, run it, cancel. SONG MODE opens the SONG page.</td></tr>
+<tr><td>ACTIONS</td><td><kbd>K5</kbd> or <kbd>K1</kbd>, <kbd>&gt;</kbd>, <kbd>&lt;</kbd></td><td>Choose the entry, run it, cancel. SONG MODE opens the SONG page.</td></tr>
 <tr><td>SONG</td><td><kbd>K5</kbd> or <kbd>K7</kbd></td><td>Choose song 1 to 16 (stopped only).</td></tr>
 <tr><td>SONG</td><td><kbd>SEQ PLAY</kbd></td><td>Start at scene 1 / stop and send MIDI Stop.</td></tr>
 <tr><td>SONG</td><td>Pad 1 to 16</td><td>Recall that scene of the pad bank.</td></tr>
