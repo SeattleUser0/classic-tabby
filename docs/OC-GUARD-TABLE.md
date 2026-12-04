@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 127 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 128 scripts.
 
 ## Makefile targets
 
@@ -98,6 +98,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/clips-sim.mjs` | tests/workbench/clips-sim.mjs:30 |  |
 | `tests/workbench/compact-v3-sim.mjs` | tests/workbench/compact-v3-sim.mjs:18 |  |
 | `tests/workbench/devices.mjs` | tests/workbench/devices.mjs:33 |  |
+| `tests/workbench/drumedit-sim.mjs` | tests/workbench/drumedit-sim.mjs:21 |  |
 | `tests/workbench/end-sim.mjs` | tests/workbench/end-sim.mjs:20 |  |
 | `tests/workbench/globekeys-sim.mjs` | tests/workbench/globekeys-sim.mjs:18 |  |
 | `tests/workbench/guide.mjs` | tests/workbench/guide.mjs:31 |  |

@@ -346,7 +346,7 @@ The keys send their own notes, whatever the track's sound is: the lowest key is 
 | 14 | 49 | CYMBAL |
 | 21 | 56 | COWBELL |
 
-On a track that is not a drum track the pads play notes too: pad 1 is C3 48 and each pad is one semitone higher, up to pad 16 at D#4 63. On the STEP page of a drum track, PADS TOGGLE puts the current note on a step: play the drum's key, or turn K5, to choose which drum.
+On a track that is not a drum track the pads play notes too: pad 1 is C3 48 and each pad is one semitone higher, up to pad 16 at D#4 63. On the STEP page of a drum track, PADS TOGGLE puts the current note on a step: play the drum's key, or turn K5, to choose which drum. From tabby-v2.0 that page opens in DRUM EDIT: the kit by name, a pad picks its drum, the same pad again goes to its steps (PADS TOGGLE).
 
 Note repeat (tabby-v04.22)
 1. Hold NOTE REPEAT. The screen says NOTE REPEAT 1/16 and the button lights.
@@ -504,7 +504,7 @@ Here you change the notes of a clip on the SMK-37 itself. The pads say where, th
 4. Play a key. Its note is entered on the step, as loud as you played it, one step long. The screen says NOTE ENTERED, and *SNG (unsaved) appears in the top line. Play the same key again to remove it. Play more keys for a chord.
 5. Turn K2 for the velocity, K3 to move the note a little early or late, K4 for its length. With several notes on the step, K1 chooses which one (the > mark). Turn K1 one click past the last note for ALL (tabby-v1.7): K2, K3 and K4 then change every note of the step together, by the same amount.
 6. Press the pad again to let go of the step. Now a key only sets the NOTE shown on the screen.
-7. For drums: press SCALE. The screen says PADS TOGGLE and the note. Now each pad press puts that note on its step or takes it off. Amber pads hold that note.
+7. For drums: press SCALE. The screen says PADS TOGGLE and the note. (On a drum track the page opens in DRUM EDIT from tabby-v2.0; see T64.) Now each pad press puts that note on its step or takes it off. Amber pads hold that note.
 8. Step input (tabby-v1.6): press SCALE again. The screen says PADS INPUT. Press the pad of the step where you want to begin, then play: each key is entered on the step, and when you let the key go the next step is selected by itself, so a line of notes needs no pad at all. Hold several keys together for a chord: the step moves on when the last one is let go. Press the selected step's pad for a rest. To put several notes on one step one after the other, hold KNOB BANK while you play them; the step moves on when you let KNOB BANK go. After the clip's last step the input goes on at step 1 (BACK TO STEP 1). SCALE once more goes back to PADS SELECT.
 9. CHORD clears the selected step. FX undoes the last change, up to four. KNOB BANK and FX redo.
 10. To hear it: press SEQ PLAY. The song plays your change even though it is not saved. If the clip is launched and looping (go back with PARA, press its pad, come back with PARA), each change is heard at once (tabby-v1.4: a note you put on a step that is still ahead sounds in this pass; before, from the clip's next loop), and a white pad runs along with the music.
@@ -1231,10 +1231,10 @@ You should see: STOP TO SAVE while playing. After the stop, CLIP SAVED by itself
 Result: PASS / FAIL   Notes: ________________________________
 
 T64. Drums with the pads (tabby-v04.8)
-Set up: the STEP page on a drum clip. Nothing selected.
-1. Play the key of the drum you want. Press SCALE (PADS TOGGLE).
+Set up: the STEP page on a drum clip. Nothing selected. From tabby-v2.0 the page opens in DRUM EDIT: the title ends in DRUMS and the kit is listed by name.
+1. Press the pad of the drum you want: it sounds and its name is highlighted (its pad cyan). Press the same pad again: the title ends in STEPS and the screen says TOGGLE and the drum. (Before tabby-v2.0: play the key of the drum you want, then press SCALE for PADS TOGGLE.)
 2. Press pads 1, 5, 9 and 13. Press pad 5 again.
-You should see and hear: the pads turn amber as the hits go on; pad 5 goes off again. Playing, the hits are on beats 1, 3 and 4.
+You should see and hear: the pads turn amber as the hits go on; pad 5 goes off again. Playing, the hits are on beats 1, 3 and 4. Press <: the kit again, the drum you used in blue.
 Result: PASS / FAIL   Notes: ________________________________
 
 T65. Record from the keys (tabby-v04.9)

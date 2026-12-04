@@ -436,12 +436,13 @@ pads in Note mode, here the 16 pads and the 37 keys.
 | Pad (PADS SELECT A STEP) | Selects the step; its notes are listed. The same pad again deselects it. |
 | A key, with a step selected | Enters that note on the step, with the velocity you played, one step long. The same key again removes it. Several keys make a chord. The key sounds as always. |
 | A key, with no step selected | Sounds, and becomes the current note (NOTE on the screen). |
-| SCALE | Goes round what a pad does: PADS SELECT A STEP, PADS TOGGLE (the note), PADS INPUT (tabby-v1.6, below). The page opens in TOGGLE on a drum track, in SELECT otherwise. |
+| SCALE | Goes round what a pad does: PADS SELECT A STEP, PADS TOGGLE (the note), PADS INPUT (tabby-v1.6, below), and on a drum track DRUM EDIT (tabby-v2.0, 22.5). The page opens in DRUM EDIT on a drum track (before tabby-v2.0: TOGGLE), in SELECT otherwise. |
 | Keys, PADS INPUT, a step selected | Each key is entered on the step as in SELECT; when the LAST held key is let go, the next step is selected by itself. Several keys held together are a chord and move on once. |
 | The selected step's pad, PADS INPUT | A rest: nothing is entered, the next step is selected. Another pad selects its step. |
 | KNOB BANK held, PADS INPUT | The step does not move on while it is held (several notes one after the other on one step); it moves on when KNOB BANK is let go. |
 | The clip's last step, PADS INPUT | The input goes on at step 1 of bar 1. Screen: BACK TO STEP 1. |
 | Pad (PADS TOGGLE) | Puts the current note on that step, or takes it off, and selects the step. One press per drum hit. |
+| Pad (DRUM EDIT, a drum track) | Picks its drum and plays it; the picked pad again: PADS TOGGLE on that drum (DRUM STEPS). < in DRUM STEPS goes back to DRUM EDIT. |
 | A pad past the clip's end | Nothing. Screen: PAST THE CLIP'S END. |
 | KNOB BANK + pad 1 to 8 / 9 to 16 | Select track / mute, as everywhere. Selecting another track does not change the clip being edited. |
 
@@ -898,7 +899,7 @@ PADS INPUT   C4                 scale 2: the third way, after SELECT and TOGGLE
 
 | Action (PADS INPUT) | Result |
 | --- | --- |
-| SCALE | Goes round: PADS SELECT, PADS TOGGLE, PADS INPUT. The page opens as before (TOGGLE on a drum track, SELECT otherwise). Message: PADS: STEP INPUT. |
+| SCALE | Goes round: PADS SELECT, PADS TOGGLE, PADS INPUT (on a drum track then DRUM EDIT, tabby-v2.0). The page opens in SELECT on a melodic track (on a drum track: TOGGLE before tabby-v2.0, DRUM EDIT since). Message: PADS: STEP INPUT. |
 | A pad | Selects the step where the input goes on (blue frame, cyan pad), as in SELECT. |
 | Keys, with a step selected | Each key is entered on the step as today (the velocity you played, one step long); several keys held together make a chord. When the LAST key is let go, the next step is selected by itself. |
 | The selected step's pad | A rest: nothing is entered and the next step is selected. |
@@ -1229,6 +1230,24 @@ of where (T8 C01 BAR 1/2, scale 2); at the bottom two lines (scale 2) with what 
 | GLOBE | GLOBE held | | K1 KEY CH, K2 PAD CH, K3 KEY CURVE, K4 PAD CURVE, K5 PAD THRESH, K6 PAD SENS, K7 PAD AFTERTOUCH, K8 FIXED VEL; > : MIDI / SYNC | `TURN TO SET  > MORE` / `+KEY: CHN PRE SC RESET` |
 | PROJECTS | PATCH held | K1..K4 bank A..D slot | K8 SAVE | |
 | SONGS, MIXER, PROJECT, SONG, SETTINGS, SHORTCUTS | MENU | | | from section 21 |
+
+The firmware (2026-12-04): DRUM EDIT and DRUM STEPS are pad modes of the STEP page (pad mode 3 and PADS TOGGLE), so
+they keep its title line, K6 bar, undo, SEQ PLAY and SEQ REC. The STEP page opens in DRUM EDIT on a drum track (from
+the menu's EDIT STEPS, PARA on CLIPS, the remote command); SEQ as the way in waits for proposal 5 (22.6). DRUM EDIT,
+every line at scale 2 or more (pictures drum-edit, drum-steps):
+
+| Rows (y) | What |
+| --- | --- |
+| 35 to 58 | `T8>C01>DRUMS`, scale 3, accent (DRUM STEPS: `T8>C01>STEPS`, the STEP page as in 12) |
+| 60 to 75 | where: `K6 BAR 1/4  L064  Q ON` (a message takes this line) |
+| 77 to 213 | the kit, eight lines of 17: x 2 the pads 1 to 8, x 122 the pads 9 to 16; the picked drum accent on a panel, a drum with hits in the clip blue, the rest white; a pad without a label shows its note (`C2 36`) |
+| 222 to 237 | `PAD:PICK AGAIN:STEPS` |
+
+The pads: a tap picks the drum and plays it (the edited track's sound, as the pad would on PLAY); the picked pad again
+opens DRUM STEPS; < there comes back to DRUM EDIT, < in DRUM EDIT goes up as STEP does. Pad lights: the picked drum
+cyan, the other drums dim, pads without a drum off. Nothing is picked when the page opens unless the page's note is
+one of the kit's. SCALE goes round SELECT, TOGGLE, INPUT, DRUM EDIT on a drum track (three on a melodic one). Flash:
+672 bytes (image 503780, margin 15677: 317 above the reserve).
 
 The menu (GLOBE tap): DRUMS (DRUM EDIT on the drum track), CLIPS, SCENES, SONGS, MIXER, PROJECT (load, save, init,
 delete), SONG (new, rename, delete), PADS AND KEYS (threshold, sensitivity, curve; also on GLOBE held), MIDI / SYNC,

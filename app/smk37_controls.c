@@ -293,7 +293,11 @@ void smk37_control_event(unsigned kind,unsigned id,int value)
             smk37_screen_shortcut(id);
         } else {
             unsigned key=smk37_screen_pad_key(id);
-            if(key<27)pad_navigation[id]=key;
+            if(key<27) {
+                pad_navigation[id]=key;
+                int sound=smk37_screen_pad_sound(id);   /* tabby-v2.0 (CONTROL-MAP 22.5): DRUM EDIT, a tap picks and plays */
+                if(sound>=0)play(&held_notes[37+id],groove_pad_note((unsigned)sound,id),(unsigned)value,(unsigned)sound,0);
+            }
             else if(!smk37_screen_pad(id,(unsigned)value,step_pads)) {
                 unsigned track=smk37_performance_track(1);
                 unsigned count=groove_pad_count(track);
