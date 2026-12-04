@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-04T08:06:20Z",
+  "updated": "2026-12-04T17:04:20Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1230,6 +1230,16 @@
       "page": "builds/tabby-v1.7.2-rc2/",
       "published": "2026-12-04",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.2-rc2.zip",
+      "note": "Not promoted: during its run the device's MIDI settings had no output port (a setting changed on the device, not the firmware), so the 18 steps that listen on DIN failed. The same firmware as candidate 3."
+    },
+    {
+      "tag": "tabby-v1.7.2-rc3",
+      "build": "736e6545704c5087e5044f124640b8eecede7be671e95df1b6346cbc150463df",
+      "loader": "ota-SMK37736e6545704c5087",
+      "version": "tabby-v1.7.2",
+      "page": "builds/tabby-v1.7.2-rc3/",
+      "published": "2026-12-04",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.2-rc3.zip",
       "note": "Release candidate of tabby-v1.7.2: not a release. Use the main page unless you were asked to test this build."
     },
     {
