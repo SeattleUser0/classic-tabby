@@ -38,6 +38,7 @@ int smk37_screen_launch_color(unsigned pad, uint32_t *rgb);   /* Task 06: TRACK 
 enum { SMK37_PAGE_BLUETOOTH, SMK37_PAGE_SOURCE, SMK37_PAGE_MIDI, SMK37_PAGE_PADBANK /* tabby-v2.0: KNOB BANK + FADER BANK */ };
 void smk37_screen_page(unsigned page);
 void smk37_screen_shortcut(unsigned pad);
+void smk37_screen_arp_key(unsigned key);   /* tabby-v2.0: ARP held + key (docs/CONTROL-MAP.md 22.2) */
 /* Task 16 (remote control, app/transfer.c command 29): the screen state the status reply reports. */
 unsigned ct_screen_page(void);
 unsigned ct_screen_track_muted(unsigned track);   /* Task 17 Goal 4: the song's mute of a track (mixer mute, or the MIDI-only mute of an OFF track) */

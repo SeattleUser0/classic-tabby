@@ -1163,6 +1163,10 @@ clear (SEQ SETTINGS > CLEAR) and of INIT. GLOBE held + pad 1..16: the pad track'
 ARP held + key: UP, DOWN, INCL (up-down), RAND as the arpeggiator has them; EXCL, ORDER, REPEAT: `NOT IN TABBY YET`;
 OCT+ one more octave of range; LATCH the arpeggiator's hold; GATE+ / GATE-; TAP taps the tempo; SWING+ / SWING-;
 TEMPO+ / TEMPO- one BPM; SYNC the clock INT / MIDI; RATE 1/4 .. 1/32T the rate.
+The firmware (2026-12-04): ARP held + a key plays no note, and ARP let go after it is not a tap. INCL is UP-DN, RAND
+is RANDOM; OCT+ goes round 1 to 4 octaves; GATE+ / GATE- in steps of 25 %; SWING+ / SWING- 5 %; the arpeggiator (the
+SDK engine) has four rates, 1/4 1/8 1/16 1/32: the triplet rates, EXCL, ORDER and REPEAT say NOT IN TABBY YET. OCT+
+and GATE on a drum track say NOT FOR DRUMS - RANGE / GATE. The message says what was set (ARP RATE 1/16, TEMPO 121).
 
 ### 22.3 The pad banks (PAD BANK: KNOB BANK + FADER BANK, as printed above them)
 

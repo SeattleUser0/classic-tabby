@@ -3781,6 +3781,33 @@ static void kb_mute_poll(uint32_t now)
     if (!smk37_shortcut_held(pad)) { kb_mute_pad = 255; notice = "HOLD THE PAD TO MUTE"; notice_until = now + 1200U; cache->shown_page = ~0U; return; }
     if (now - kb_mute_ms >= KB_MUTE_MS) { kb_mute_pad = 255; kb_mute_do(pad); }
 }
+/* tabby-v2.0 (docs/CONTROL-MAP.md 22.2): ARP held + a key does what the label strip says above that key. What the
+ * arpeggiator (the SDK engine) cannot do says NOT IN TABBY YET. The key plays no note, and ARP let go is not a tap. */
+void smk37_screen_arp_key(unsigned key)
+{
+    static const char *const names[32] = {"UP", "DOWN", "INCL", "EXCL", "RAND", "ORDER", "REPEAT", "OCT+", "LATCH", "GATE+",
+        "GATE-", "TAP", "SWING+", "SWING-", "TEMPO+", "TEMPO-", "SYNC", 0, 0, 0, 0, 0, 0, 0, "1/4", "1/4T", "1/8", "1/8T",
+        "1/16", "1/16T", "1/32", "1/32T"};
+    static const char *const modes[] = {"UP", "DOWN", "UP-DN", "RANDOM"}, *const rates[] = {"1/4", "1/8", "1/16", "1/32"};
+    static char say[32];
+    uint32_t now = fm1_millis();
+    unsigned t = track, drums = groove_pad_count(t) != 0;
+    arp_long = 1;
+    if (key >= 32 || !names[key]) return;
+    const char *m = say;
+    if (key == 3 || key == 5 || key == 6 || (key >= 24 && (key & 1U))) { strcpy(say, "ARP "); strcat(say, names[key]); strcat(say, ": NOT IN TABBY YET"); }
+    else if (key <= 4) { unsigned mode = key == 4 ? 3U : key; groove_arp_edit(t, 1, (int)mode - (int)groove_arp_setting(t, 1)); strcpy(say, "ARP "); strcat(say, modes[mode]); }
+    else if (key >= 24) { unsigned rate = (key - 24U) / 2U; groove_arp_edit(t, 0, (int)rate - (int)groove_arp_setting(t, 0)); strcpy(say, "ARP RATE "); strcat(say, rates[rate]); }
+    else if ((key == 7 || key == 9 || key == 10) && drums) m = "NOT FOR DRUMS - RANGE / GATE";
+    else if (key == 7) { unsigned o = (groove_arp_setting(t, 2) + 1U) % 4U; groove_arp_edit(t, 2, (int)o - (int)groove_arp_setting(t, 2)); strcpy(say, "ARP RANGE 0 OCT"); say[10] = (char)('1' + groove_arp_setting(t, 2)); }
+    else if (key == 8) { groove_arp_edit(t, 5, groove_arp_setting(t, 5) ? -1 : 1); m = groove_arp_setting(t, 5) ? "ARP LATCH ON" : "ARP LATCH OFF"; }
+    else if (key == 9 || key == 10) { groove_arp_edit(t, 3, key == 9 ? 1 : -1); strcpy(say, "ARP GATE "); decimal(say + 9, (groove_arp_setting(t, 3) + 1) * 25, 1); strcat(say, "%"); }
+    else if (key == 11) { groove_screen_tap(now); return; }
+    else if (key == 12 || key == 13) { groove_arp_edit(t, 4, key == 12 ? 5 : -5); strcpy(say, "ARP SWING "); decimal(say + 10, (int)groove_arp_setting(t, 4), 1); strcat(say, "%"); }
+    else if (key == 14 || key == 15) { groove_tempo_edit(key == 14 ? 1 : -1); strcpy(say, "TEMPO "); decimal(say + 6, (int)groove_tempo_current(), 1); }
+    else { unsigned midi = groove_clock_mode() != GROOVE_CLOCK_MIDI; groove_settings_clock(midi ? GROOVE_CLOCK_MIDI : GROOVE_CLOCK_INTERNAL); m = midi ? "CLOCK: MIDI" : "CLOCK: INT"; }
+    announce(m, now + 1500U);
+}
 void smk37_screen_shortcut(unsigned pad)
 {
     if(pad<8) {

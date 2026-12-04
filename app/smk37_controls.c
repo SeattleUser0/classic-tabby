@@ -272,6 +272,7 @@ void smk37_control_event(unsigned kind,unsigned id,int value)
     input_note(kind, id, value);
     if(kind==SMK37_KEY && id<37) {
         if(!value) {release(&held_notes[id]);smk37_screen_key_up();}   /* tabby-v1.6: step input moves on with the last key */
+        else if(physical_buttons&(1U<<6)) smk37_screen_arp_key(id);   /* tabby-v2.0 (docs/CONTROL-MAP.md 22.2): ARP held + key: the label above it */
         else {
             unsigned track=smk37_performance_track(0);
             /* Task 03 a: the sampler slot keys are gone; every track plays pitches. */
