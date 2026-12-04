@@ -366,7 +366,7 @@ Pictures: para source | PARA on a DX7 track: the voice and one line per knob. KN
 3. Turn K1 until DX7 FM is lit. Or press pad 1.
 4. Press the > button. The page says SOUND SOURCE APPLIED.
 5. Press PARA. The DX7 QUICK EDIT page opens. It shows the voice number out of 128 and the voice name.
-6. Turn K7 to choose the voice. Turn K6 to change the bank, A to D.
+6. Turn K7 to choose the voice, one of 64. Turn K6 to change the bank, A or B. (Until tabby-v2.0 there were 128 voices in banks A to D; the Help's chapter on sounds lists the 64 that stayed.)
 7. Turn K1 for ALGORITHM, K2 for FEEDBACK, K3 for TRANSPOSE and K4 for LEVEL.
 8. Press PARA again to go back. A star near the top means the track has unsaved changes.
 

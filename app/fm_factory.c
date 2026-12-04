@@ -4,10 +4,11 @@
 /* Immutable Flash data, shared by firmware and WASM. Never seed user Flash:
  * saved banks take precedence, and existing projects carry their own patches. */
 #include "factory_dx7_packed.inc"
+_Static_assert((int)FACTORY_VOICES == (int)TABBY_FM_VOICES, "app/fm_patch.h and the packed table disagree");
 FM1_DSP_CODE void groove_fm_factory(uint8_t patch[156], unsigned program)
 {
     uint8_t raw[128], stack[FACTORY_STACK];
-    unsigned voice=program%128U, out=0;
+    unsigned voice=program%FACTORY_VOICES, out=0;   /* tabby-v2.0: 64 voices (tools/Pack-Factory.py KEEP); program N plays voice N % 64 */
     for(unsigned i=factory_offsets[voice];i<factory_offsets[voice+1];++i) {
         unsigned depth=0;stack[depth++]=factory_tokens[i];
         do {

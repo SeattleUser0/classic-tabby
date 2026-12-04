@@ -6,6 +6,7 @@
 #define FM1_FM_PATCH_H
 #include "engine.h"
 enum { FM1_FM_PROGRAMS = 128, FM1_FM_FACTORY_PROGRAMS = 16 };
+enum { TABBY_FM_VOICES = 64 };   /* tabby-v2.0: the factory voices in flash (tools/Pack-Factory.py); program N plays voice N % 64 */
 /* Expanded DX7 voices; MIDI programs 0..127, panel positions 1..128. */
 FM1_DSP_CODE void groove_fm_program(uint8_t patch[156], unsigned program);
 /* Built-in DX7 bank. Demo projects keep their separate recipe patches. */

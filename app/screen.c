@@ -3142,7 +3142,12 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                 } else if (page == FM_QUICK) {
                     static const uint8_t parameters[] = {134, 135, 144};
                     for (unsigned i = 0; i < 3; ++i) groove_fm_edit(track, parameters[i], controls->encoders[2 + i]);
-                    groove_control_edit(track, controls->encoders[6] + controls->encoders[1] * 32, controls->encoders[5], 0);
+                    /* tabby-v2.0: 64 factory voices (banks A and B): K7 and K6 go round within them; the SDK engine itself counts 128 */
+                    int steps = controls->encoders[6] + controls->encoders[1] * 32;
+                    if (steps) { struct groove_view v; groove_get_view(track, cursor, &v);
+                                 int next = ((int)(v.program % TABBY_FM_VOICES) + steps) % (int)TABBY_FM_VOICES;
+                                 steps = (next < 0 ? next + (int)TABBY_FM_VOICES : next) - (int)v.program; }
+                    groove_control_edit(track, steps, controls->encoders[5], 0);
                 } else if (page == EFFECTS) {
                     unsigned next = (unsigned)clamp((int)effects_page + controls->encoders[1] + controls->encoders[6], 0, 2);
                     if (next != effects_page) { effects_page = next; cache->shown_page = ~0U; }

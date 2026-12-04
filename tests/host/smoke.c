@@ -117,6 +117,7 @@
 #include "song_storage.h"   /* Task 17 Goal 3: struct song_record, struct song_model (section 21) */
 #include "song.h"
 #include "clip_v3.h"
+#include "fm_patch.h"   /* tabby-v2.0: the factory voices */
 #include "ct_layout.h"   /* Task 12 A1: CT_USER_BYTES */
 /* Task 12 A1: block sectors of the song region of this build's layout (80 at 471040, 96 at 536576). */
 enum { SECTORS = (CT_USER_BYTES - 73728) / 4096 - 17 };
@@ -399,8 +400,37 @@ static int rcmd(unsigned cmd, const uint8_t *d, unsigned n, uint8_t *outp)
 
 #include "v1_reference.inc"
 void song_test_launch_grace(unsigned blocks);
+/* tabby-v2.0: the 64 factory voices (tools/Pack-Factory.py KEEP, the owner's rule of 2026-11-28). Every packed voice
+ * decodes to exactly one of the 128 raw voices, the chosen ones in their order; programs 65 to 128 repeat 1 to 64. */
+static const uint8_t raw_dx7[] = {
+#include "factory_dx7.inc"
+};
+static void factory_voices_test(void)
+{
+    static const char *const landmarks[][2] = {{"0", "PIANO 1"}, {"16", "GUITAR 1"}, {"32", "BRASS 1"}, {"48", "ELECT.GONG"}};
+    uint8_t got[156], want[156], again[156];
+    unsigned exact = 0, repeat = 0, distinct = 1;
+    CHECK(sizeof raw_dx7 == 128U * 128U, "the raw table holds 128 voices (%u bytes)", (unsigned)sizeof raw_dx7);
+    for (unsigned v = 0; v < TABBY_FM_VOICES; ++v) {
+        groove_fm_factory(got, v);
+        for (unsigned j = 0; j < 128; ++j) { groove_fm_unpack(want, raw_dx7 + 128U * j); if (!memcmp(got, want, sizeof got)) { ++exact; break; } }
+        groove_fm_factory(again, v + TABBY_FM_VOICES);
+        if (!memcmp(got, again, sizeof got)) ++repeat;
+        if (v) { uint8_t prev[156]; groove_fm_factory(prev, v - 1); if (memcmp(prev, got, sizeof got)) ++distinct; }
+    }
+    CHECK(exact == TABBY_FM_VOICES, "factory voices: all %u decode exactly to a raw voice (%u)", (unsigned)TABBY_FM_VOICES, exact);
+    CHECK(repeat == TABBY_FM_VOICES, "factory voices: program N + 64 plays voice N (%u of 64)", repeat);
+    CHECK(distinct == TABBY_FM_VOICES, "factory voices: neighbors differ (%u)", distinct);
+    for (unsigned k = 0; k < 4; ++k) {
+        groove_fm_factory(got, (unsigned)atoi(landmarks[k][0]));
+        char name[11]; memcpy(name, got + 145, 10); name[10] = 0;
+        for (int e = 9; e >= 0 && name[e] == ' '; --e) name[e] = 0;
+        CHECK(!strcmp(name, landmarks[k][1]), "factory voice %s is %s (%s)", landmarks[k][0], landmarks[k][1], name);
+    }
+}
 int main(void)
 {
+    factory_voices_test();
     song_test_launch_grace(0);   /* tabby-v1.4: the launch tests below queue on the bar line itself and expect the next one; the grace has its own test */
     /* 2. Initialization with cleared storage (the workbench's first-run path). */
     sim_boot(1);

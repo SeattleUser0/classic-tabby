@@ -1581,3 +1581,12 @@ feature would take the margin under the reserve, cut to 64 then, and tell me in 
 taken out now; a release whose image would leave less than 15360 bytes is not built further until the report has
 said so and the voices are cut to 64.
 
+**Cut to 64 (2026-12-04, tabby-v2.0 line).** After tabby-v1.8 candidate 1 (margin 14909) the first change of the
+stock-based layout (SEQ PLAY, CONTROL-MAP 22.4) left 14781, 579 under the reserve; the report of 2026-12-03 had said so.
+tools/Pack-Factory.py packs 64 of the 128 voices: voices 1 to 4 of each family of eight (the table interleaves four
+families per 32: the first 16 of 0-31, 32-63, 64-95) and 16 percussion and effect voices by name. 8192 raw bytes ->
+5017 (all 128: 9399). Program N plays voice N % 64 (app/fm_factory.c; the SDK engine still counts 128); the DX7 quick
+page's K7 and K6 go round within 64 (banks A and B). Projects carry their own patches. Image 499812 bytes, margin 19645
+(4285 above the reserve). tests/host/smoke.c checks every packed voice against the raw table, the repeat from 65 and
+four names.
+
