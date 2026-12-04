@@ -48,6 +48,7 @@
  *                     (before, it ran on the first SAVE and the prompt showed on COMPACT); the
  *                     OLD DATA texts on boot, SONG and ACTIONS say what to do.
  */
+#include "pad_feel.h"
 #include "instrument.h"
 #include "song_storage.h"
 #include "song.h"
@@ -216,13 +217,13 @@ static const char *const actions[] = {"COPY TIMBRE", "PASTE TIMBRE", "STOP ALL /
     , "A2 FAST MIDI: ON"
 #endif
     /* tabby-v1.8 (the owner's request of 2026-12-03; docs/CONTROL-MAP.md 2.2): after everything that was there */
-    , "INIT PROJECT", "DELETE SONG", "DELETE PROJECT"
+    , "PAD SETTINGS", "INIT PROJECT", "DELETE SONG", "DELETE PROJECT"
     };
 enum { ACT_COPY_TIMBRE, ACT_PASTE_TIMBRE, ACT_STOP_ALL, ACT_ERASE_OLD, ACT_SONG_MODE, ACT_COMPACT, ACT_SEND_SETUP, ACT_NEW_SONG,
 #ifdef CT_A2
        ACT_A2,
 #endif
-       ACT_INIT_PROJECT, ACT_DELETE_SONG, ACT_DELETE_PROJECT };
+       ACT_PAD_SETTINGS, ACT_INIT_PROJECT, ACT_DELETE_SONG, ACT_DELETE_PROJECT };
 enum { ACTION_ROWS = 9 };   /* entries on the screen at a time: the list moves up by one for each entry past the ninth */
 enum { ACTION_COUNT = sizeof actions / sizeof actions[0] };
 static unsigned source_preview, action, action_confirm, tone_clip_ready;
@@ -298,8 +299,8 @@ static uint32_t fader_feedback_seen;
 static unsigned boot_active, boot_phase;
 static uint32_t boot_started;
 /* Task 12 A2: page STEPS has two views: seq_page 0 = SYNC / MIDI (SEQ), 1 = MIDI TRACK (SHIFT+SEQ). */
-enum { SEQ_SYNC = 0, SEQ_MIDI_TRACK = 1 };
-static const char *const seq_pages[] = {"SYNC / MIDI", "MIDI TRACK"};
+enum { SEQ_SYNC = 0, SEQ_MIDI_TRACK = 1, SEQ_PADS = 2 /* tabby-v1.8: PAD THRESHOLD, SENSITIVITY, CURVE (ACTIONS: PAD SETTINGS) */ };
+static const char *const seq_pages[] = {"SYNC / MIDI", "MIDI TRACK", "PADS"};
 /* MIDI TRACK: K1 IN CH (10, the input-channel preference), K2 OUT CH (1), K3 SEQ (0), K4 OUT PORT (2).
  * SYNC / MIDI uses the global output switches 9 (SEQ OUT, 0..2) and 4 (KEY OUT, 0..1). */
 static const uint8_t seq_midi_parameters[4] = {10,1,0,2};
@@ -840,11 +841,22 @@ static __attribute__((noinline)) void sync_draw(const struct groove_view *v)
     (void)v;
     if (paint_rendering && paint_top + PAINT_ROWS <= 34) return;
     uint32_t sig = seq_page | ((uint32_t)groove_midi_setting(track, 4) << 8);
+    if (seq_page == SEQ_PADS) { unsigned vel, peak = pad_feel_last(&vel); sig ^= (peak << 12) ^ (vel << 24); }
     if (sig == cache->title_cache) return;
     cache->title_cache = sig;
     erase(0, 34, 240, 27);
     erase(0, 166, 240, 74);
     big_text(4, 35, seq_pages[seq_page], ACCENT);
+    if (seq_page == SEQ_PADS) {
+        /* tabby-v1.8 (docs/CONTROL-MAP.md 20.14): the last press, so a setting can be tried at once */
+        unsigned vel, peak = pad_feel_last(&vel);
+        char line[24] = "HIT ---  VEL ---";
+        if (peak) { decimal(line + 4, (int)peak, 4); line[8] = ' '; decimal(line + 13, (int)vel, 3); }
+        plain_text(4, 172, line);
+        dim_text(4, 200, "DEVICE SETTING");
+        dim_text(4, 218, "PATCH LEAVES");
+        return;
+    }
     if (seq_page == SEQ_MIDI_TRACK) {
         dim_text(4, 172, "IN: RECEIVE CHANNEL");
         dim_text(4, 190, "OUT: SEND CHANNEL");
@@ -1514,7 +1526,14 @@ static __attribute__((noinline, cold, minsize)) void draw_page_body(const struct
         char value[12];
         const char *label;
         uint16_t color = colors[col];
-        if (visible == STEPS && seq_page == SEQ_SYNC) {
+        if (visible == STEPS && seq_page == SEQ_PADS) {
+            /* tabby-v1.8: K1 THRESHOLD, K2 SENSITIVITY, K3 CURVE, K4 FIXED VEL (app/pad_feel.c) */
+            static const char *const labels[] = {"THRESHOLD", "SENSITIVITY", "CURVE", "FIXED VEL"};
+            static const char *const curves[] = {"LINEAR", "LOG", "EXP", "S-CURVE", "FIXED"};
+            label = labels[col];
+            if (col == 2) strcpy(value, curves[pad_feel_get(2) < PAD_CURVES ? pad_feel_get(2) : 0]);
+            else decimal(value, (int)pad_feel_get(col), 1);
+        } else if (visible == STEPS && seq_page == SEQ_SYNC) {
             /* Task 12 A2: SYNC / MIDI. K1 CLOCK (was 5/7 K1), K2 CLK IN (5/7 K4), K3 SWING (3/7 K1),
              * K4 SEQ OUT (7/7 K1). KEY OUT (7/7 K2) is on K7 and in its own line. */
             static const char *const labels[] = {"CLOCK", "CLK IN", "SWING", "SEQ OUT"};
@@ -2683,6 +2702,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                 if (!e) { memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; page = TRACK_LAUNCH; }
                 cache->middle_cache = ~0U; cache->shown_page = ~0U;
                 goto controls_done;
+            } else if (action == ACT_PAD_SETTINGS) {
+                page = STEPS; music_page = STEPS; seq_page = SEQ_PADS; cache->shown_page = ~0U;   /* tabby-v1.8 */
+                goto controls_done;
             } else if (action == ACT_INIT_PROJECT || action == ACT_DELETE_SONG || action == ACT_DELETE_PROJECT) {
                 /* tabby-v1.8 (docs/CONTROL-MAP.md 2.2): stopped only; each says what it did */
                 static char said[24];
@@ -2789,7 +2811,12 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                     cache->shown_page = ~0U;
                     goto controls_done;
                 }
-                if (page == STEPS && seq_page == SEQ_SYNC) {
+                if (page == STEPS && seq_page == SEQ_PADS) {
+                    /* tabby-v1.8: K1 to K4 the four pad settings; stored with the device settings 1.5 s later */
+                    unsigned changed = 0;
+                    for (unsigned i = 0; i < 4; ++i) if (controls->encoders[2 + i]) changed |= (unsigned)pad_feel_edit(i, controls->encoders[2 + i]);
+                    if (changed) { groove_settings_panel_changed(); cache->middle_cache = ~0U; }
+                } else if (page == STEPS && seq_page == SEQ_SYNC) {
                     /* Task 12 A2: SYNC / MIDI. K1 CLOCK, K2 CLK IN, K3 SWING, K4 SEQ OUT, PRESETS KEY OUT;
                      * the same setting calls the removed 3/7, 5/7 and 7/7 used. */
                     if (controls->encoders[2]) groove_settings_clock(controls->encoders[2] > 0

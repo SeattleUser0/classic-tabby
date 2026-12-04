@@ -8203,3 +8203,47 @@ docs/STAGE-CHECKLIST.md and docs/CONTROL-MAP.md; the manual regenerated. A new b
 package): candidate 2 of tabby-v1.7.1 at its own page; candidate 1's page stays as it is with a note. From now
 on user text is written in American English.
 
+## 76. tabby-v1.8: INIT PROJECT, DELETE SONG, DELETE PROJECT, the song's name, pad feel, the documents (2026-12-03)
+
+Three requests of the owner while the SMK-37 was away from this computer (it is with him to play; no device or H4MIDI
+work until he says it is back). Built and tested on this computer and in the simulator only.
+
+**ACTIONS (CONTROL-MAP 2.2, 20.11, 20.14):** PAD SETTINGS, INIT PROJECT, DELETE SONG, DELETE PROJECT follow the entries
+that were there; the list shows nine at a time and moves past the ninth; K2 (it did nothing on ACTIONS) turns the slot of
+NEW SONG and the deletes. No existing control changed. INIT PROJECT: the project in memory becomes the one captured at
+power-on before anything was restored (groove_project_reset; no tuning tables), the loaded song a new empty one, held
+unsaved (song_init_loaded: it does not save itself, not after ten seconds, not when another song is chosen; the >
+button saves it). DELETE SONG: the record's sector is erased (song_delete). DELETE PROJECT: the slot's sector, and the
+staging sector only when it holds a copy for that slot; slot 16's sector is written again as a settings record (the
+device settings live there). tests/workbench/init-delete-sim.mjs (35 checks) compares the flash image sector by sector.
+
+**The song's NAME** (CLIP SETTING, line 27 of 27): song_rename; tests/workbench/setup-sim.mjs.
+
+**What follows the last scene** (the owner's item 7). Read in app/song.c (natural_next, song_switch) and seen on the
+simulator, tests/workbench/end-sim.mjs, four cases: THEN NEXT with the song's loop on: scene 1 follows, for ever; loop
+off: the song stops by itself after the last scene and sends MIDI Stop once; THEN STAY: the last scene repeats (also
+with the loop off). The documents said this three ways; now one statement (CONTROL-MAP 18.1) is in the guide, the Help
+and CONTROL-MAP. Judged right for live use and NOT changed: a song made on the panel loops (it never stops by
+surprise), an imported song without a loop ends where its file ends, STAY holds a part as long as the player wants.
+On the device when it is back.
+
+**Pad feel (CONTROL-MAP 20.14; app/pad_feel.c).** What the pads did, read from app/board/scan.c: a press needs readings
+rising past 300 (the history kernel runs only above it), a peak 64 above the pad's release level (tabby-v1.4) and an
+end that is not a spike; a slowly rising press must reach 512 to sound; the velocity is the stock table at the peak
+(300 -> 12, 600 -> 31, 800 -> 67, 900 -> 100, 957 -> 127), an expanding curve. tabby-v1.4 did not raise the 300.
+The scan now sends the peak; the control task turns it into velocity (smk37_pad_velocity) with PAD SENSITIVITY (the
+peak for 127: 1453 to 450, 957 at 50) and PAD CURVE (LINEAR, LOG, EXP = the stock table, S-CURVE, FIXED); PAD THRESHOLD
+sets the scan's two levels (100 + 8 x (t - 1), 300 at 26; the slow level max(512, that)). Every per-pad rule stays.
+Stored in the tuning sector's tail (struct pad_settings after the panel preferences). tests/workbench/pad-feel-sim.mjs
+(20 checks): the defaults give all 1023 readings tabby-v1.7's velocity, the levels, the curves' order, the page, the
+storage (only the tuning and staging sectors written; a simulator booted on that flash has the values). The table left
+internal SRAM (build.py's scan placement check no longer names it). To do on the device: the nothing-injected soak
+(run-phantom) at PAD THRESHOLD 1, and a look at HIT / VEL under real hands. Not in a Full backup's settings block yet.
+
+**The documents (the owner's items 1 to 5):** songs on the panel; SEQ REC + empty pad everywhere; the panel / workbench
+list; the drum note map (read from the simulator: pads 1 to 11 = 36 38 41 45 48 37 39 56 49 46 42 on channel 10, keys
+48 to 84); the standing rule and tests/workbench/stale-phrases.mjs (27 phrases, in make workbench-test, so in the
+suite; docs/DEV_CHECKS.md). The guide's page generator learned tables (guide-html.py v1.3).
+
+Image 499652 bytes, margin 19805 (4445 above the reserve).
+

@@ -11,6 +11,7 @@
  * preserve valid version-1 entries before rewriting their project records;
  * defer edit checkpoints until allocation succeeds; reject tuned saves that
  * overlap a legacy sample bank before changing Flash. */
+#include "pad_feel.h"
 #include "instrument.h"
 #include "tuning_hook.h"
 #include "fm_patch.h"
@@ -186,10 +187,13 @@ static int read_project(unsigned sector)
 enum { TUNING_MAGIC = 0x54314d46U, TUNING_VERSION = 2, SAMPLE_BANK_MAGIC = 0x53314d46U };
 struct tuning_entry { uint32_t key; struct groove_tuning t[GROOVE_TRACKS]; uint32_t crc; };
 /* Optional tail leaves every existing tuning entry at its original offset. */
-enum { SESSION_MAGIC = 0x31534d46U, PANEL_MAGIC = 0x31504b53U };
+enum { SESSION_MAGIC = 0x31534d46U, PANEL_MAGIC = 0x31504b53U, PADS_MAGIC = 0x31445053U };
 struct session_settings { uint32_t magic; uint8_t role[8], channel[8]; uint32_t crc; };
 struct panel_settings { uint32_t magic; uint8_t data[4]; uint32_t crc; };
-struct tuning_sector { uint32_t magic, version; struct tuning_entry entry[GROOVE_PROJECT_SLOTS]; struct session_settings session; struct panel_settings panel; };
+/* tabby-v1.8: PAD THRESHOLD, PAD SENSITIVITY, PAD CURVE, FIXED VELOCITY (app/pad_feel.c): after everything that was there,
+ * so older firmware reads the sector as before (and a sector it wrote has no valid pad tail: the defaults) */
+struct pad_settings { uint32_t magic; uint8_t data[4]; uint32_t crc; };
+struct tuning_sector { uint32_t magic, version; struct tuning_entry entry[GROOVE_PROJECT_SLOTS]; struct session_settings session; struct panel_settings panel; struct pad_settings pads; };
 struct tuning_block { uint32_t magic; struct groove_tuning t[GROOVE_TRACKS]; uint32_t crc; };
 _Static_assert(sizeof(struct groove_tuning) == 24, "tuning table layout");
 _Static_assert(sizeof(struct tuning_entry) == 200, "tuning entry layout");
@@ -838,6 +842,11 @@ static int session_settings_load(unsigned before_project)
            p.data[2]<=4 && p.data[3]<=4 &&
            p.crc==~groove_crc32(~0U,&p,offsetof(struct panel_settings,crc)))
             smk37_panel_preferences_apply(p.data);
+        struct pad_settings q;
+        r=fm1_flash_read(address+offsetof(struct tuning_sector,pads),&q,sizeof q);
+        if(r)return r;
+        if(q.magic==PADS_MAGIC && q.crc==~groove_crc32(~0U,&q,offsetof(struct pad_settings,crc)))
+            (void)pad_feel_apply(q.data);   /* out of range: refused, the defaults stay */
     }
     return 0;
 }
@@ -862,6 +871,13 @@ static int session_settings_save(void)
             p.crc=~groove_crc32(~0U,&p,offsetof(struct panel_settings,crc));
             changed|=memcmp(&s->panel,&p,sizeof p)!=0;
             s->panel=p;
+        }
+        {   /* tabby-v1.8 */
+            struct pad_settings q={.magic=PADS_MAGIC};
+            pad_feel_read(q.data);
+            q.crc=~groove_crc32(~0U,&q,offsetof(struct pad_settings,crc));
+            changed|=memcmp(&s->pads,&q,sizeof q)!=0;
+            s->pads=q;
         }
         if(changed)r=tuning_commit(s);
     }

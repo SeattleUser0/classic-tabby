@@ -601,7 +601,7 @@ def test_firmware(toolchain, build, variant, synth, extra, log):
         if info[name]["address"] < SRAM_BEGIN or info[name]["address"] >= SRAM_END:
             raise BuildError("Audio callback is outside internal SRAM: " + name)
     for name in ("scan_isr", "scan_soft_isr", "smk37_adc_irq", "key_scan", "encoder_scan", "pad_prc", "keymap", "encodermap",
-                 "encoder_delta", "pad_velocity", "smk37_pad_history_step"):
+                 "encoder_delta", "smk37_pad_history_step"):   # tabby-v1.8: the velocity table left the scan (app/pad_feel.c, control task)
         if name not in info or info[name]["address"] < SRAM_BEGIN or info[name]["address"] >= SRAM_END:
             raise BuildError("Panel scan code or wiring table is outside internal SRAM: " + name)
     # ---- ELF section walk (Build.ps1 L170-L213) ----

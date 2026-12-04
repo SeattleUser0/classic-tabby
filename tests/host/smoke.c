@@ -1445,10 +1445,10 @@ int main(void)
         groove_midi_song_note(0, 64, 100); (void)sim_render(); (void)ct_diag_read(7, a2);
         CHECK(U32(a2, 2) == 0, "A2 off again: no request");
         groove_midi_song_note(0, 64, 0); settle(); (void)drain(m, 64);
-        /* The ACTIONS entry (page 12): K1 to the A2 entry (the fourth from the end), the SAVE button switches A2. */
+        /* The ACTIONS entry (page 12): K1 to the A2 entry (the fifth from the end), the SAVE button switches A2. */
         (void)sim_open(12);
         sim_control(2, 0, 20); sim_release();
-        sim_control(2, 0, -3); sim_release();   /* tabby-v1.8: three entries follow A2 (INIT PROJECT, DELETE SONG, DELETE PROJECT) */
+        sim_control(2, 0, -4); sim_release();   /* tabby-v1.8: four entries follow A2 (PAD SETTINGS, INIT PROJECT, DELETE SONG, DELETE PROJECT) */
         sim_control(0, 9, 1); sim_release();
         unsigned panel_on = ct_a2_get();
         sim_control(0, 9, 1); sim_release();

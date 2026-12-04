@@ -464,6 +464,7 @@ midi-import-sim: web
 	$(T) $(NODE) tests/workbench/record-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/init-delete-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/end-sim.mjs build/web/simulator.wasm
+	$(T) $(NODE) tests/workbench/pad-feel-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/setup-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/wrong-room-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/wrong-room-loop-sim.mjs build/web/simulator.wasm

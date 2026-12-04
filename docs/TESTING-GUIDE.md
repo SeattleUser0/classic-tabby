@@ -49,6 +49,7 @@ Everything a song needs can be done on the panel, without a computer:
 - Set the song's click, count-in, the four controller knobs, EVENT LEAD and SCENE CH. Give a clip a program change and bank select.
 - Set each track's MIDI channels and output, the clock source, tempo and swing.
 - Choose a track's built-in sound and its preset, set level, pan, sends and effects, save and load projects, name a project, start clean (INIT PROJECT), delete a project (DELETE PROJECT).
+- Set how the pads respond: PAD THRESHOLD, PAD SENSITIVITY, PAD CURVE (ACTIONS: PAD SETTINGS).
 - Erase old data and compact the song storage.
 
 These still need the workbench (the web page, in Chrome, over USB):
@@ -141,7 +142,7 @@ Oldest first. The last line is the release this guide is for.
 - tabby-v1.1: the screen is readable on stage. Up to tabby-v1.0.2 almost all text was 5 x 7 pixels a character; now nothing is smaller than 10 x 14, and the tempo, PLAY / STOP / REC, the selected track, the song and scene, queued launches and every message are 15 x 21. The top line is the same on every page. Messages are an amber box (across the bottom in tabby-v1.1, across the top from tabby-v1.2). The pages show fewer things: the key help left the screen (it is in this guide), CLIP SETTING has four pages, the pages with four knobs show one line per knob. Nothing else changed: no new function, the same songs and projects.
 - tabby-v1.2: a message is an amber box across the top, over the top line, for about a second and a half as before: it no longer covers the pads' cells on CLIPS and SCENES. The firmware can give back what it sent to the screen (a remote command that reads only); the release test compares those pixels with the simulator's on every page, stopped and playing, and this guide's pictures are taken that way from the device.
 - tabby-v1.7: SCENE CH on CLIP SETTING (the last line): each scene sends its number as a program change on that channel, and a program change coming in on it recalls that scene. On the STEP page K1 one click past the last note chooses ALL the notes of the step for K2 to K4.
-- tabby-v1.8: ACTIONS has INIT PROJECT, DELETE SONG and DELETE PROJECT (4.6). A song is named on the panel: NAME, the last line of CLIP SETTING (4.11). The message for an empty slot names NEW SONG, not the workbench.
+- tabby-v1.8: ACTIONS has INIT PROJECT, DELETE SONG and DELETE PROJECT (4.6), and PAD SETTINGS: PAD THRESHOLD, PAD SENSITIVITY and PAD CURVE, device settings that start as the pads always were (4.1). A song is named on the panel: NAME, the last line of CLIP SETTING (4.11). The message for an empty slot names NEW SONG, not the workbench.
 - tabby-v1.6: step input on the STEP page: SCALE has a third way, PADS INPUT: play the notes one after the other and the step moves on by itself.
 - tabby-v1.5.1: a clip launched in the last moment before the bar line keeps its first note (tabby-v1.5 could drop it).
 - tabby-v1.5: KNOB BANK + pad 9 to 16 mutes when the pad is held for a moment (0.15 s); a brushed pad does nothing. The mixer page mutes with one press as before.
@@ -239,6 +240,31 @@ At start, the keys play track 1 on MIDI channel 1. The pads play track 8 on chan
 6. Hold KNOB BANK. The screen lists the shortcuts. Pads 1 to 8 (the upper row, left to right) select a track: on the overview its number in the list of eight tracks gets a blue box, and the first line of the shortcut list says TRACK SELECTED for a second (from tabby-v1.0). Pads 9 to 16 (the lower row) mute or unmute a track; that line then says TRACK MUTED - SOUND + MIDI or TRACK UNMUTED.
 
 On the KNOB BANK list, the line NOTE REPEAT KEY-PAD is this switch.
+
+Pad feel: threshold, sensitivity, curve (tabby-v1.8)
+
+What the pads do with the settings as they come (and did before tabby-v1.8): each pad's sensor reads 0 to 1023. A press counts once the reading rises past 300 (a light tap reads about 300 to 400, a firm hit about 800, the hardest about 1000), stands at least 64 above that pad's own resting noise, and does not end like a spike. A press that rises slowly must reach 512 to sound. The velocity follows an expanding curve: a light tap gives about 12, half force about 31, a firm hit about 67, and 127 from a reading of 957. tabby-v1.4 did not raise the 300: it added the rules about the resting noise and the spike, which stop presses nobody made; a tap that clears 300 cleanly counts as before. Only a very short, sharp tap can now be taken for a spike.
+
+1. Press SEQ and PARA together for ACTIONS. Turn K1 to PAD SETTINGS and press the > button. The PADS page opens.
+2. K1 PAD THRESHOLD, K2 PAD SENSITIVITY, K3 PAD CURVE, K4 FIXED VELOCITY. Under them: HIT and VEL, the reading and the velocity of the last pad you pressed, so you can try a setting at once.
+3. These are settings of the device, not of a project: they stay when you load another project and are stored by themselves about a second and a half after the last change. PATCH leaves.
+
+| Setting | Values | What it does |
+| PAD THRESHOLD | 1 to 100, 26 as it comes | How hard a pad must be pressed to count at all. 26 is the reading 300 of before; each step is 8: 1 is 100 (the lightest touch), 100 is 892 (only a hard hit counts). A slow press must reach the larger of 512 and this. The per-pad rules against presses nobody made hold at every value: even at 1 the level is far above the pads' resting noise (16 at most, measured). |
+| PAD SENSITIVITY | 1 to 100, 50 as it comes | How much force gives full velocity. 50: a reading of 957, as before. Higher: less force; at 100 a reading of 450 gives 127. Lower: more force; below about 45 even the hardest hit stays under 127 (at 1 it gives about 41). |
+| PAD CURVE | LINEAR, LOG, EXP, S-CURVE, FIXED; EXP as it comes | How force turns into velocity between the lightest and the full hit. EXP is the curve the pads always had. |
+| FIXED VELOCITY | 1 to 127, 100 as it comes | The velocity of every press when PAD CURVE is FIXED. |
+
+The curves at SENSITIVITY 50: the velocity for each sensor reading (300 is a light tap at the threshold as it comes, 957 and more is full force):
+
+| Curve | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 957 |
+| LINEAR | 40 | 53 | 66 | 80 | 93 | 106 | 119 | 127 |
+| LOG (light hits louder) | 74 | 86 | 96 | 104 | 112 | 119 | 124 | 127 |
+| EXP (as it comes: a harder hit to get loud) | 12 | 16 | 22 | 31 | 45 | 67 | 100 | 127 |
+| S-CURVE (gentle at both ends, steep in the middle) | 29 | 48 | 68 | 87 | 105 | 118 | 126 | 127 |
+| FIXED | FIXED VELOCITY | FIXED VELOCITY | FIXED VELOCITY | FIXED VELOCITY | FIXED VELOCITY | FIXED VELOCITY | FIXED VELOCITY | FIXED VELOCITY |
+
+A higher THRESHOLD cuts off the left of the table (those presses do not count); a higher SENSITIVITY squeezes it to the left (full velocity comes sooner).
 
 The drum track's note map
 
@@ -352,7 +378,7 @@ Pictures: actions actions-confirm | ACTIONS, and a question (here NEW SONG): the
 2. Do not hold SEQ alone. It does not open ACTIONS. The SYNC / MIDI page of tabby-v04.2 says SEQ+PARA: ACTIONS (older firmware said HOLD SEQ: ACTIONS, which was wrong).
 3. Under the list the screen shows the storage: FREE and RECL (reclaimable), then USER 471040 READY.
 4. Turn K1 or K5 to choose an entry. Press the > button to run it. PATCH leaves.
-5. The entries are: COPY TIMBRE, PASTE TIMBRE, STOP ALL / REWIND, ERASE OLD DATA, SONG MODE, COMPACT SONG STORAGE, SEND SETUP, NEW SONG (tabby-v04.21; section 4.11), A2 FAST MIDI: ON (or OFF), which switches fast MIDI for this session only, and from tabby-v1.8 INIT PROJECT, DELETE SONG and DELETE PROJECT. The list shows nine entries at a time and moves up as you turn past the ninth.
+5. The entries are: COPY TIMBRE, PASTE TIMBRE, STOP ALL / REWIND, ERASE OLD DATA, SONG MODE, COMPACT SONG STORAGE, SEND SETUP, NEW SONG (tabby-v04.21; section 4.11), A2 FAST MIDI: ON (or OFF), which switches fast MIDI for this session only, and from tabby-v1.8 PAD SETTINGS (4.1), INIT PROJECT, DELETE SONG and DELETE PROJECT. The list shows nine entries at a time and moves up as you turn past the ninth.
 6. STOP ALL / REWIND stops all sound and rewinds. It is in the list; on its own it shows DONE.
 
 Starting clean and deleting (tabby-v1.8)

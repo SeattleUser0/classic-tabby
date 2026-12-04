@@ -357,6 +357,11 @@ EXPORT("sim_song_compact") int sim_song_compact(void)
     return r;
 }
 EXPORT("sim_song_load") int sim_song_load(unsigned song) { return song_load(song); }
+/* tabby-v1.8: the pad settings (app/pad_feel.c): which 0..3 changed by delta, returns the value; and a peak's velocity */
+#include "../../app/pad_feel.h"
+EXPORT("sim_pad_feel") unsigned sim_pad_feel(unsigned which, int delta) { (void)pad_feel_edit(which, delta); return pad_feel_get(which); }
+EXPORT("sim_pad_velocity") unsigned sim_pad_velocity(unsigned peak) { return pad_feel_velocity(peak); }
+EXPORT("sim_pad_level") unsigned sim_pad_level(void) { return smk37_pad_level | (uint32_t)smk37_pad_slow << 16; }
 EXPORT("sim_song_play") int sim_song_play(void) { return song_play(); }
 /* tabby-v1.2: as remote command 29 {1, song} does on the device: load and show the song */
 extern void ct_screen_song_select(unsigned song);
