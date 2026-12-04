@@ -8227,3 +8227,9 @@ Help) + this fix; the same fix is on the tabby-v1.8 line (commit 4165dc1).
 
 The page: a Full backup that meets a song naming a missing block says so ("Song N names clip block B but the device
 does not have it"). tools/linux/hw/workbench.mjs stops a backup as soon as the page's backup message says STOPPED.
+
+Candidate 1 (tag tabby-v1.7.2-rc1 on d8c48f1, the suite passed): the tag was pushed, then the flow (v0.5) tried to push
+this branch onto classic-tabby/linux-build, which carries tabby-v1.8, and was refused (not a fast-forward); no page was
+published and nothing was installed. release-flow.sh v0.6 leaves linux-build as it is for a fix release on an older
+base. Candidate 2 carries that change; its "before" backup goes through the page of tabby-v1.8 candidate 1, the build
+on the device (the main page's tabby-v1.7 cannot read its 44-byte settings block).

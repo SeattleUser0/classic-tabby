@@ -20,9 +20,10 @@
 #   Only the release session runs this (SPEC 17.12): it sets TABBY_RELEASE_SESSION=1, without which
 #   tools/linux/publish-pages.py commits nothing.
 #
-# Version: 0.5 (2026-11-25: TABBY_PROMOTE_ONLY=1 first compares the tables with the last release, tools/linux/compare-runs.py, and refuses on a worse row)
+# Version: 0.6 (2026-12-04: a fix release on an older base leaves classic-tabby/linux-build as it is)
 #
 # Revision log
+#   v0.5  2026-11-25  TABBY_PROMOTE_ONLY=1 first compares the tables with the last release (compare-runs.py), refuses on a worse row.
 #   v0.4  2026-11-25  TABBY_PROMOTE_ONLY=1: promote a candidate that passed with TABBY_NO_PROMOTE=1, after its tables were read.
 #   v0.3  2026-11-24  The Orange Cat soak rule: asked before every stage; an interrupted run ends with exit code 75, nothing promoted.
 #   v0.2  2026-11-19  TABBY_NO_PROMOTE=1 (tabby-v1.2: candidate 1 makes the device's screen pictures, candidate 2 carries them).
@@ -62,7 +63,11 @@ python3 -I tools/linux/suite-gate.py check --display "$T" || exit 1
 oc_stage "the candidate's tag and page"
 git fetch -q origin gh-pages || exit 1
 git tag -a "$T-rc$RC" -m "$T release candidate $RC" || exit 1
-git push -q origin "$BRANCH" "$BRANCH:classic-tabby/linux-build" "$T-rc$RC" || exit 1
+# v0.6: a fix release built on an older release (tabby-v1.7.2 on tabby-v1.7 while linux-build carries tabby-v1.8) pushes
+# its own branch and tag only; linux-build moves only when this is a fast-forward of it.
+git fetch -q origin classic-tabby/linux-build || exit 1
+if git merge-base --is-ancestor FETCH_HEAD HEAD; then MAIN="$BRANCH:classic-tabby/linux-build"; else MAIN=""; echo "release-flow: $BRANCH is not a fast-forward of classic-tabby/linux-build: that branch is left as it is"; fi
+git push -q origin "$BRANCH" $MAIN "$T-rc$RC" || exit 1
 make rc TAG="$T" RC="$RC" DISPLAY_VERSION="$T" > "$O/rc-$T-rc$RC.log" 2>&1 || { echo "make rc FAILED"; tail -8 "$O/rc-$T-rc$RC.log"; exit 1; }
 tail -1 "$O/rc-$T-rc$RC.log"
 oc_stage "the device run"
