@@ -3808,6 +3808,35 @@ void smk37_screen_arp_key(unsigned key)
     else { unsigned midi = groove_clock_mode() != GROOVE_CLOCK_MIDI; groove_settings_clock(midi ? GROOVE_CLOCK_MIDI : GROOVE_CLOCK_INTERNAL); m = midi ? "CLOCK: MIDI" : "CLOCK: INT"; }
     announce(m, now + 1500U);
 }
+/* tabby-v2.0 (docs/CONTROL-MAP.md 22.2): GLOBE held + a key, the label strip's lower row. CHN 1 to 16 (keys 1 to 16): the
+ * selected track's MIDI out channel; PRE 1 to 8 (keys 17 to 24): load project 1 to 8 (an unsaved project: the same key
+ * again within 3 s); SC C to B (keys 25 to 36): the scale's base, NOT IN TABBY YET; RESET (key 37): the confirm key of
+ * a clear, nothing to confirm yet. The key plays no note; GLOBE let go is then not a tap. */
+void smk37_screen_globe_key(unsigned key)
+{
+    static char say[32];
+    static uint8_t pre_key = 255; static uint32_t pre_at;
+    uint32_t now = fm1_millis();
+    glo_used = 1;
+    if (key < 16) {
+        groove_settings_midi(track, 1, (int)key - (int)groove_midi_setting(track, 1));
+        strcpy(say, "T1 OUT CHANNEL "); say[1] = (char)('1' + track); decimal(say + 15, (int)groove_midi_setting(track, 1) + 1, 1);
+        announce(say, now + 1500U);
+    } else if (key < 24) {
+        unsigned slot = key - 16U;
+        if (song_playing()) { announce("STOP THE SONG FIRST", now + 1500U); return; }
+        if (groove_project_dirty() && !(pre_key == key && now - pre_at < 3000U)) {
+            pre_key = (uint8_t)key; pre_at = now;
+            strcpy(say, "UNSAVED - PRE 0 AGAIN"); say[14] = (char)('1' + slot);
+            announce(say, now + 3000U); return;
+        }
+        pre_key = 255;
+        unsigned was_page = page, was_slot = preset_slot;
+        preset_slot = slot;
+        if (preset_load(0, now)) { preset_slot = was_slot; page = was_page; strcpy(say, "PROJECT 0 EMPTY"); say[8] = (char)('1' + slot); announce(say, now + 1500U); }
+    } else if (key < 36) announce("SCALE: NOT IN TABBY YET", now + 1500U);
+    else announce("RESET: NOTHING TO CONFIRM", now + 1500U);
+}
 void smk37_screen_shortcut(unsigned pad)
 {
     if(pad<8) {

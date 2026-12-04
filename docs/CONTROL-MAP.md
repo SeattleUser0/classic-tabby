@@ -1167,6 +1167,11 @@ The firmware (2026-12-04): ARP held + a key plays no note, and ARP let go after 
 is RANDOM; OCT+ goes round 1 to 4 octaves; GATE+ / GATE- in steps of 25 %; SWING+ / SWING- 5 %; the arpeggiator (the
 SDK engine) has four rates, 1/4 1/8 1/16 1/32: the triplet rates, EXCL, ORDER and REPEAT say NOT IN TABBY YET. OCT+
 and GATE on a drum track say NOT FOR DRUMS - RANGE / GATE. The message says what was set (ARP RATE 1/16, TEMPO 121).
+GLOBE held + a key, in the firmware (2026-12-04): CHN sets the selected track's MIDI out channel (T1 OUT CHANNEL 10);
+PRE loads project 1 to 8, but with an unsaved project the first press only says UNSAVED - PRE 1 AGAIN and the same
+key within 3 s loads (an empty slot: PROJECT 2 EMPTY; while a song plays: STOP THE SONG FIRST); SC says SCALE: NOT IN
+TABBY YET; RESET says RESET: NOTHING TO CONFIRM until SEQ SETTINGS > CLEAR exists. The key plays no note and GLOBE
+let go is not a tap. GLOBE held + pad stays the mixer's mute / solo until proposal 3 (22.6) is answered.
 
 ### 22.3 The pad banks (PAD BANK: KNOB BANK + FADER BANK, as printed above them)
 

@@ -465,6 +465,7 @@ midi-import-sim: web
 	$(T) $(NODE) tests/workbench/seqplay-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/padbank-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/arpkeys-sim.mjs build/web/simulator.wasm
+	$(T) $(NODE) tests/workbench/globekeys-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/record-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/init-delete-sim.mjs build/web/simulator.wasm
 	$(T) $(NODE) tests/workbench/end-sim.mjs build/web/simulator.wasm
