@@ -1170,7 +1170,7 @@
       "page": "builds/tabby-v1.7/",
       "published": "2026-12-02",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.zip",
-      "note": ""
+      "note": "Don't use ACTIONS > COMPACT on tabby-v1.7; it can erase clips. tabby-v1.7.2 fixes it."
     },
     {
       "tag": "tabby-v1.7-rc6",
