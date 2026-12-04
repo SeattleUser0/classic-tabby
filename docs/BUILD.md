@@ -8233,3 +8233,25 @@ this branch onto classic-tabby/linux-build, which carries tabby-v1.8, and was re
 published and nothing was installed. release-flow.sh v0.6 leaves linux-build as it is for a fix release on an older
 base. Candidate 2 carries that change; its "before" backup goes through the page of tabby-v1.8 candidate 1, the build
 on the device (the main page's tabby-v1.7 cannot read its 44-byte settings block).
+
+Candidate 2 (tag tabby-v1.7.2-rc2, build 736e6545704c5087; 2026-12-04 00:02 to 01:48): page, backup, one install (ready
+in 10 s), identity; backup, restore, verify (42 items), the panel state, the guard, audio gap 3.02 ms, no real presses:
+PASS. 19 steps failed, 18 of them listen on DIN, and the screen step (one picture, not matched). Not promoted.
+On the device after the run (the page's own Library): COMPACT cannot be started by remote in a release build (command
+26 is diagnostic only; SAVE, which confirms it on ACTIONS, is refused by command 29), so the upload path was tested:
+song_block_batch reuses a sector the live scan reports empty. A version-3 song with clips on tracks 2, 2, 8, then a
+filler song uploaded 6 times (reclaimable 16296 -> 11060: cleared sectors were reused): 3 of 3 clips unchanged. Then
+the owner's backup of 2026-12-03 21:43 restored and verified: 44 items identical.
+
+Why no byte arrived on DIN (2026-12-04; not the cable and not the firmware). The DIN input of this rig is the H4MIDI WC
+DIN IN 1 (ALSA "H4MIDI-WC Port 1"; the tools' default); the AUDIO4c DIN input does not work and is not used. The
+device's MIDI settings (transfer kind 8, bytes 8..15, struct groove_midi_config) in every full backup:
+  2026-12-02 08:02 (tabby-v1.7 candidate 8, DIN worked): mode 55 55, flags 0x37 (ports USB+DIN+BLE, CLOCK OUT, LIVE OUT)
+  2026-12-03 21:43 and since (both builds): mode 40 15, flags 0x40 (no output port, SEQ OFF); track roles 4..7 OFF
+The change was made between those two backups, while the SMK-37 was away from this computer; each run restored the
+21:43 backup, so its settings, before the DIN steps. Second tool: usb-readback.py's backup-read (kind 8 straight from
+the device, not through the page) read the same 0x40. Proof: the 2026-12-04 backup restored with only the flags set to
+0x37 (CRC fixed; everything else as it was): H4MIDI-WC Port 1 then received 153 clock messages in 3 s (mido) and 197
+clock bytes in 3 s (amidi --clock; amidi drops clock bytes without that switch), and 302 messages in 6 s of the loaded
+song. The H4MIDI did not re-enumerate during the night (kernel log: once, 08:38, by hand). Candidate 3 (the same code)
+runs with flags 0x37.
