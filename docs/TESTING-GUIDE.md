@@ -15,7 +15,7 @@ How to read this guide
 - K1 to K8 are the eight knobs, counted from the left.
 - The firmware calls K5 SELECT, K6 PAGE, K7 PRESETS and K8 MASTER. This guide uses K5, K6, K7 and K8.
 - Buttons are called by the words printed on them. Left group, under the screen: KNOB BANK, FADER BANK, <, >, OCTAVE- and OCTAVE+. Right group: ARP, NOTE REPEAT, SCALE, CHORD, GLOBE and BT in the upper row, PATCH, PARA, FX, SEQ, SEQ PLAY and SEQ REC in the lower row. The device screen uses the same words.
-- "<" and ">" are the two arrow buttons of the left group. ">" is the button that saves and confirms. "<" does what PATCH does when pressed alone.
+- "<" and ">" are the two arrow buttons of the left group. ">" saves, confirms, and in the menu enters. "<" goes back one level (from tabby-v1.8; before, it did what PATCH did). PATCH opens the menu (4.0).
 - The printed words come from M-VAVE's own firmware and often say little about what a button does here: KNOB BANK is the shift button (hold it for a second function), CHORD sends a track back to the scenes, PARA opens the STEP page, GLOBE the mixer. Guides before version 3.6 and firmware before tabby-v04.18 used other names: SHIFT for KNOB BANK, HOME for PATCH and <, "the 4th button in the left group" for >, OCT - and OCT + for OCTAVE- and OCTAVE+, PAD / STEP for NOTE REPEAT, SCL for SCALE, ENV for CHORD, MIX for GLOBE, HOME / SRC for PATCH, EDIT for PARA, PLAY for SEQ PLAY and REC for SEQ REC.
 - "Press" means a short tap. "Turn K5 right" means clockwise.
 - Text in capitals, like SONG MODE, is what the device screen shows.
@@ -49,7 +49,7 @@ Everything a song needs can be done on the panel, without a computer:
 - Set the song's click, count-in, the four controller knobs, EVENT LEAD and SCENE CH. Give a clip a program change and bank select.
 - Set each track's MIDI channels and output, the clock source, tempo and swing.
 - Choose a track's built-in sound and its preset, set level, pan, sends and effects, save and load projects, name a project, start clean (INIT PROJECT), delete a project (DELETE PROJECT).
-- Set how the pads respond: PAD THRESHOLD, PAD SENSITIVITY, PAD CURVE (ACTIONS: PAD SETTINGS).
+- Set how the pads respond: PAD THRESHOLD, PAD SENSITIVITY, PAD CURVE (MENU > PADS).
 - Erase old data and compact the song storage.
 
 These still need the workbench (the web page, in Chrome, over USB):
@@ -92,7 +92,7 @@ Removed:
 - The stock pattern sequencer and its pages (STEP DETAILS, LOCKS, RHYTHM, pad-step mode). Clips are edited on the STEP page and recorded with SEQ REC instead.
 - DX7 operator editing on the device. The DX7 quick page stays.
 - The Bluetooth page and the project NAME page on the device. Both moved to the workbench.
-- The factory scenes. PATCH on the overview lists your 16 project slots.
+- The factory scenes. MENU > PROJECT > LOAD lists your 16 project slots.
 - The old Enable force flash button on the update page.
 
 2.2 What each Classic Tabby release changed
@@ -142,7 +142,7 @@ Oldest first. The last line is the release this guide is for.
 - tabby-v1.1: the screen is readable on stage. Up to tabby-v1.0.2 almost all text was 5 x 7 pixels a character; now nothing is smaller than 10 x 14, and the tempo, PLAY / STOP / REC, the selected track, the song and scene, queued launches and every message are 15 x 21. The top line is the same on every page. Messages are an amber box (across the bottom in tabby-v1.1, across the top from tabby-v1.2). The pages show fewer things: the key help left the screen (it is in this guide), CLIP SETTING has four pages, the pages with four knobs show one line per knob. Nothing else changed: no new function, the same songs and projects.
 - tabby-v1.2: a message is an amber box across the top, over the top line, for about a second and a half as before: it no longer covers the pads' cells on CLIPS and SCENES. The firmware can give back what it sent to the screen (a remote command that reads only); the release test compares those pixels with the simulator's on every page, stopped and playing, and this guide's pictures are taken that way from the device.
 - tabby-v1.7: SCENE CH on CLIP SETTING (the last line): each scene sends its number as a program change on that channel, and a program change coming in on it recalls that scene. On the STEP page K1 one click past the last note chooses ALL the notes of the step for K2 to K4.
-- tabby-v1.8: ACTIONS has INIT PROJECT, DELETE SONG and DELETE PROJECT (4.6), and PAD SETTINGS: PAD THRESHOLD, PAD SENSITIVITY and PAD CURVE, device settings that start as the pads always were (4.1). A song is named on the panel: NAME, the last line of CLIP SETTING (4.11). The message for an empty slot names NEW SONG, not the workbench.
+- tabby-v1.8: the menu (4.0): PATCH opens it, K5 scrolls, > enters, < goes back, on every page; PATCH no longer goes to the overview and < no longer does what PATCH did. In it: INIT PROJECT, DELETE SONG, DELETE PROJECT, the song's name, PADS (PAD THRESHOLD, SENSITIVITY, CURVE: device settings that start as the pads always were), and a question before unsaved changes are lost. On STEP, OCTAVE- and OCTAVE+ move the keys (the bar is K6), and every note shows its name, number and, on a drum track, the drum. A song is named on the panel: NAME, the last line of CLIP SETTING (4.11). The message for an empty slot names NEW SONG, not the workbench.
 - tabby-v1.6: step input on the STEP page: SCALE has a third way, PADS INPUT: play the notes one after the other and the step moves on by itself.
 - tabby-v1.5.1: a clip launched in the last moment before the bar line keeps its first note (tabby-v1.5 could drop it).
 - tabby-v1.5: KNOB BANK + pad 9 to 16 mutes when the pad is held for a moment (0.15 s); a brushed pad does nothing. The mixer page mutes with one press as before.
@@ -225,6 +225,54 @@ A message is an amber box across the top with large black letters, for about a s
 
 The help lines that older versions showed at the bottom of every page are gone from the screen. This section 4 says what every button does on every page.
 
+4.0 The menu: getting anywhere (tabby-v1.8)
+--------------------------------------------
+
+Pictures: menu menu-track menu-clip | The main menu; MENU > CLIPS or EDIT STEPS: the eight tracks by number and sound; EDIT STEPS > a track: its 64 clip places.
+
+Three controls take you everywhere, on every page, and the screen always names them:
+
+- PATCH: the menu. Press it on any page; press it again to go back to that page. (Held with another control it does only that combination: PATCH + SEQ PLAY stops all sound, PATCH + SEQ taps the tempo.)
+- K5: scrolls the list.
+- >: enters the chosen line, or does it.
+- <: back one level. On a page you opened from the menu, < takes you back to that menu list.
+
+The top of every menu screen shows where you are, for example MENU>EDIT STEPS>T8. On the STEP page the title is the same path: T8>C01>STEPS.
+
+| Main menu | What you choose next | Where you land |
+| TRACKS | | the overview: the eight tracks, their sounds and levels |
+| CLIPS | the track (T1 PIANO 1 ... T8 808 KIT) | CLIPS on that track: launch and stop its clips |
+| EDIT STEPS | the track, then the clip (CLIP 01 USED, CLIP 05 NEW) | the STEP page on that clip; a NEW place makes a new clip there |
+| SCENES | | the SONG page: recall scenes, the scene chain |
+| SONGS | the slot (01 WRONG ROOM, 02 EMPTY) | that song on SCENES; an empty slot offers NEW SONG |
+| MIXER | | MIX |
+| PROJECT | LOAD, SAVE, INIT, DELETE | the project list; SAVE PROJECT (name and slot); INIT PROJECT?; the slot to delete |
+| SONG | SAVE, RENAME, SETTINGS, NEW, DELETE | RENAME and SETTINGS open CLIP SETTING on the song's lines (NAME, COUNT-IN, CLICK ...) |
+| SOUND | SOUND SOURCE, DX7 QUICK EDIT, ARP, EFFECTS | each for the selected track |
+| PADS | | PAD THRESHOLD, SENSITIVITY, CURVE (4.1) |
+| MIDI / SYNC | SYNC / MIDI, MIDI TRACK, SEND SETUP, PLAY FOCUS | clock, channels, the scene events now, keys or pads in front |
+| SETTINGS | | ACTIONS: timbre copy, storage, the older entries |
+| SHORTCUTS | | one screen with every shortcut (below) |
+
+Pictures: menu-project menu-ask menu-song | PROJECT; a question (here INIT PROJECT?): > yes, < no; SONG.
+
+Pictures: menu-songs menu-sound menu-midi | SONGS, SOUND, MIDI / SYNC.
+
+Edit the steps of a clip, from the menu alone:
+
+1. Press PATCH. Turn K5 to EDIT STEPS and press >.
+2. Turn K5 to the track (T8 808 KIT for the drums) and press >.
+3. Turn K5 to the clip: USED is a clip that is there, NEW an empty place. Press >. The STEP page opens on it (a NEW place makes a clip of one bar).
+4. Enter notes (4.9). < takes you back to the clip list; PATCH to the menu.
+
+Questions before something is lost: choosing another song (SONGS) while the song has unsaved changes, or loading a project (PROJECT > LOAD) while the project has unsaved changes, asks first: SONG NOT SAVED (or PROJECT NOT SAVED), with > SAVE FIRST, FX DROP CHANGES, < CANCEL. Before tabby-v1.8 another song saved the old one by itself and a project load dropped unsaved sounds without a word.
+
+Pictures: menu-shortcuts pads | SHORTCUTS: the quick ways that stay for playing live; the PADS page.
+
+Shortcuts (they stay, for playing live; all of them are on the SHORTCUTS screen): BT for CLIPS, SCALE between CLIPS and SCENES, SEQ for SYNC / MIDI, GLOBE for the mixer, FX on CLIPS for CLIP SETTING, PARA on CLIPS for STEP, SEQ + PARA for ACTIONS; KNOB BANK with pad 1 to 8 selects a track, with pad 9 to 16 (held) mutes one, with CHORD sends every track back to the scenes, with SEQ opens MIDI TRACK, with PATCH SOUND SOURCE, with NOTE REPEAT switches the keys or the pads to the front, with SEQ REC switches input quantize, with OCTAVE on STEP shifts the clip a step; CHORD sends the track back to the scenes; NOTE REPEAT held repeats, with pad 9 to 12 on CLIPS loops the last steps; PARA + K1 on SCENES moves a scene, FX twice deletes it; FX held with a key during a take erases that key's notes; PATCH + SEQ PLAY stops all sound; PATCH + SEQ taps the tempo; SEQ PLAY and SEQ REC.
+
+The stage shortcuts are unchanged. Two buttons changed: PATCH alone opens the menu (before, it went to the overview, and from the overview to the project list), and < goes back one level (before, it did what PATCH did).
+
 4.1 Playing keys and pads
 -------------------------
 
@@ -232,7 +280,7 @@ Pictures: home | The overview: a row per track with its number, K or P where the
 
 At start, the keys play track 1 on MIDI channel 1. The pads play track 8 on channel 10. On the overview a K stands before the track the keys play and a P before the track the pads play.
 
-1. Press PATCH until the overview shows eight tracks.
+1. Press < until the overview shows eight tracks (or press PATCH and choose TRACKS).
 2. Press a key. You hear track 1. MIDI goes out on channel 1. The lowest key is note 48 (C3).
 3. Press pad 1. You hear the 808 kick on track 8. MIDI goes out on channel 10, note 36.
 4. Press OCTAVE+ to move the keys up one octave each press. Press OCTAVE- to move down.
@@ -245,9 +293,9 @@ Pad feel: threshold, sensitivity, curve (tabby-v1.8)
 
 What the pads do with the settings as they come (and did before tabby-v1.8): each pad's sensor reads 0 to 1023. A press counts once the reading rises past 300 (a light tap reads about 300 to 400, a firm hit about 800, the hardest about 1000), stands at least 64 above that pad's own resting noise, and does not end like a spike. A press that rises slowly must reach 512 to sound. The velocity follows an expanding curve: a light tap gives about 12, half force about 31, a firm hit about 67, and 127 from a reading of 957. tabby-v1.4 did not raise the 300: it added the rules about the resting noise and the spike, which stop presses nobody made; a tap that clears 300 cleanly counts as before. Only a very short, sharp tap can now be taken for a spike.
 
-1. Press SEQ and PARA together for ACTIONS. Turn K1 to PAD SETTINGS and press the > button. The PADS page opens.
+1. Press PATCH for the menu, turn K5 to PADS and press the > button. The PADS page opens.
 2. K1 PAD THRESHOLD, K2 PAD SENSITIVITY, K3 PAD CURVE, K4 FIXED VELOCITY. Under them: HIT and VEL, the reading and the velocity of the last pad you pressed, so you can try a setting at once.
-3. These are settings of the device, not of a project: they stay when you load another project and are stored by themselves about a second and a half after the last change. A Full backup keeps them (5.5). PATCH leaves.
+3. These are settings of the device, not of a project: they stay when you load another project and are stored by themselves about a second and a half after the last change. A Full backup keeps them (5.5). < goes back.
 
 | Setting | Values | What it does |
 | PAD THRESHOLD | 1 to 100, 26 as it comes | How hard a pad must be pressed to count at all. 26 is the reading 300 of before; each step is 8: 1 is 100 (the lightest touch), 100 is 892 (only a hard hit counts). A slow press must reach the larger of 512 and this. The per-pad rules against presses nobody made hold at every value: even at 1 the level is far above the pads' resting noise (16 at most, measured). |
@@ -270,35 +318,35 @@ The drum track's note map
 
 A track whose sound is DRUM 808 (track 8 at the start) plays one drum per pad. Each pad sends one MIDI note on the track's OUT CH (channel 10 unless you changed it), so an outside drum machine set to the usual drum notes follows. Pads 12 to 16 are empty on a drum track.
 
-| Pad | Drum | MIDI note |
-| 1 | BD, bass drum | 36 (C1) |
-| 2 | SD, snare drum | 38 (D1) |
-| 3 | LT, low tom | 41 (F1) |
-| 4 | MT, mid tom | 45 (A1) |
-| 5 | HT, high tom | 48 (C2) |
-| 6 | RIM, rim shot | 37 (C#1) |
-| 7 | CLAP, hand clap | 39 (D#1) |
-| 8 | COW, cowbell | 56 (G#2) |
-| 9 | CYM, cymbal | 49 (C#2) |
-| 10 | OH, open hi-hat | 46 (A#1) |
-| 11 | CH, closed hi-hat | 42 (F#1) |
+| Pad | Drum (the screen's name) | Note: name and number |
+| 1 | KICK (BD) | C2 36 |
+| 2 | SNARE (SD) | D2 38 |
+| 3 | LO TOM (LT) | F2 41 |
+| 4 | MID TOM (MT) | A2 45 |
+| 5 | HI TOM (HT) | C3 48 |
+| 6 | RIM (RIM) | C#2 37 |
+| 7 | CLAP (CLAP) | D#2 39 |
+| 8 | COWBELL (COW) | G#3 56 |
+| 9 | CYMBAL (CYM) | C#3 49 |
+| 10 | OP HAT (OH) | A#2 46 |
+| 11 | CL HAT (CH) | F#2 42 |
 
-The keys send their own notes, whatever the track's sound is: the lowest key is note 48, the highest 84, and OCTAVE- / OCTAVE+ move all of them by 12. On a drum track the built-in kit plays the drum that has the key's note and nothing on any other note; the note goes out by MIDI either way. At the start (lowest key 48) three keys are drums; press OCTAVE- once (lowest key 36) and all eleven are on the keys:
+The keys send their own notes, whatever the track's sound is: the lowest key is C3 48, the highest C6 84 (middle C is C4 60), and OCTAVE- / OCTAVE+ move all of them by 12. On a drum track the built-in kit plays the drum that has the key's note and nothing on any other note; the note goes out by MIDI either way. At the start (lowest key 48) three keys are drums; press OCTAVE- once (lowest key C2 36) and all eleven are on the keys:
 
 | Key, counted from the lowest, after OCTAVE- once | MIDI note | Drum |
-| 1 | 36 | BD |
+| 1 | 36 | KICK |
 | 2 | 37 | RIM |
-| 3 | 38 | SD |
+| 3 | 38 | SNARE |
 | 4 | 39 | CLAP |
-| 6 | 41 | LT |
-| 7 | 42 | CH |
-| 10 | 45 | MT |
-| 11 | 46 | OH |
-| 13 | 48 | HT |
-| 14 | 49 | CYM |
-| 21 | 56 | COW |
+| 6 | 41 | LO TOM |
+| 7 | 42 | CL HAT |
+| 10 | 45 | MID TOM |
+| 11 | 46 | OP HAT |
+| 13 | 48 | HI TOM |
+| 14 | 49 | CYMBAL |
+| 21 | 56 | COWBELL |
 
-On a track that is not a drum track the pads play notes too: pad 1 is note 48 and each pad is one semitone higher, up to pad 16 at note 63. On the STEP page of a drum track, PADS TOGGLE puts the current note on a step: play the drum's key, or turn K5, to choose which drum.
+On a track that is not a drum track the pads play notes too: pad 1 is C3 48 and each pad is one semitone higher, up to pad 16 at D#4 63. On the STEP page of a drum track, PADS TOGGLE puts the current note on a step: play the drum's key, or turn K5, to choose which drum.
 
 Note repeat (tabby-v04.22)
 1. Hold NOTE REPEAT. The screen says NOTE REPEAT 1/16 and the button lights.
@@ -333,7 +381,7 @@ On any other sound, pressing PARA only says VOICE EDIT MOVED TO WORKBENCH. Other
 
 1. Hold KNOB BANK and press PATCH. The SOUND SOURCE page opens for the selected track.
 2. Turn K2 right. TRACK goes PROJECT, then LIVE, then OFF. Turn K2 left to go back.
-3. The screen explains each choice under the line. Press PATCH to leave.
+3. The screen explains each choice under the line. Press < to go back.
 
 4.4 MIDI channels and output per track
 --------------------------------------
@@ -348,7 +396,7 @@ Each track has its own input channel, output channel, local or MIDI choice and p
 4. K2 OUT CH is the channel the track sends on. When it changes, the screen says MIDI SET - NOTES RELEASED.
 5. K3 SEQ: LOCAL plays the built-in sound only. BOTH plays the built-in sound and sends MIDI. MIDI sends MIDI only.
 6. K4 OUT PORT: ALL sends on USB, Bluetooth and the TRS jack. OFF sends nothing from this track. Turn K4 left for OFF.
-7. Press PATCH to leave.
+7. Press < to go back.
 
 The port setting is the same for all tracks. A song's own output channel for a track wins while the song plays. When the song stops, the device setting is back.
 
@@ -372,24 +420,24 @@ Tempo: on the overview turn K4. Or tap the tempo: hold PATCH and tap SEQ. The fi
 4.6 The ACTIONS menu
 --------------------
 
-Pictures: actions actions-confirm | ACTIONS, and a question (here NEW SONG): the amber box stays until you press the > button (yes) or PATCH (no).
+Pictures: actions actions-confirm | ACTIONS, and a question (here NEW SONG): the amber box stays until you press the > button (yes) or < (no).
 
 1. Press SEQ and PARA together. The ACTIONS menu opens.
 2. Do not hold SEQ alone. It does not open ACTIONS. The SYNC / MIDI page of tabby-v04.2 says SEQ+PARA: ACTIONS (older firmware said HOLD SEQ: ACTIONS, which was wrong).
 3. Under the list the screen shows the storage: FREE and RECL (reclaimable), then USER 471040 READY.
-4. Turn K1 or K5 to choose an entry. Press the > button to run it. PATCH leaves.
-5. The entries are: COPY TIMBRE, PASTE TIMBRE, STOP ALL / REWIND, ERASE OLD DATA, SONG MODE, COMPACT SONG STORAGE, SEND SETUP, NEW SONG (tabby-v04.21; section 4.11), A2 FAST MIDI: ON (or OFF), which switches fast MIDI for this session only, and from tabby-v1.8 PAD SETTINGS (4.1), INIT PROJECT, DELETE SONG and DELETE PROJECT. The list shows nine entries at a time and moves up as you turn past the ninth.
+4. Turn K1 or K5 to choose an entry. Press the > button to run it. < goes back. ACTIONS is also MENU > SETTINGS.
+5. The entries are: COPY TIMBRE, PASTE TIMBRE, STOP ALL / REWIND, ERASE OLD DATA, SONG MODE, COMPACT SONG STORAGE, SEND SETUP, NEW SONG (tabby-v04.21; section 4.11), A2 FAST MIDI: ON (or OFF), which switches fast MIDI for this session only, and A2 FAST MIDI (diagnostic). INIT PROJECT, DELETE SONG, DELETE PROJECT and the pad settings are in the menu (4.0). The list shows nine entries at a time and moves up as you turn past the ninth.
 6. STOP ALL / REWIND stops all sound and rewinds. It is in the list; on its own it shows DONE.
 
-Starting clean and deleting (tabby-v1.8)
+Starting clean and deleting (tabby-v1.8): in the menu
 
-All three work only while the song is stopped (STOP THE SONG FIRST). The > button asks first; the > button again does it; PATCH or another entry cancels.
+All three work only while the song is stopped (STOP THE SONG FIRST). Each asks a question first: > is yes, < is no.
 
-1. INIT PROJECT: INIT PROJECT? then PROJECT INITIALIZED - NOT SAVED. The project in memory goes back to that of a new device: every track's sound, level, pan, sends, mute and arpeggiator, the effects, tempo 120, the name UNTITLED. The loaded song becomes an empty one: no clips, one empty scene, the settings of a new song.
-2. INIT PROJECT stores nothing. The project slot changes only when you save the project (4.15). The song slot changes only when you save the song with the > button on CLIPS or SCENES. Until then the stored song is exactly as it was: after INIT PROJECT the song does not save itself, not after ten seconds and not when you choose another song. If you choose another song or switch off before you save, the stored song is still there and what you made since INIT PROJECT is gone.
-3. INIT PROJECT does not change the device's MIDI settings (channels, clock, ports): they are not part of a project.
-4. DELETE SONG nn: turn K2 to the slot (it is the slot you choose with K5 on SCENES). DELETE SONG nn? then SONG nn DELETED. An empty slot says SLOT nn IS EMPTY. If you delete the song that is loaded, no song is loaded afterward. No other slot is touched. The room its clips took comes back with COMPACT SONG STORAGE.
-5. DELETE PROJECT nn: turn K2 to the slot (it starts at the loaded project's slot). DELETE PROJECT nn? then PROJECT nn DELETED, or SLOT nn IS EMPTY. The sounds in memory stay as they are. No other slot is touched. Slot 16 also keeps the device's settings; they stay when its project is deleted.
+1. MENU > PROJECT > INIT: INIT PROJECT? then PROJECT INITIALIZED - NOT SAVED. The project in memory goes back to that of a new device: every track's sound, level, pan, sends, mute and arpeggiator, the effects, tempo 120, the name UNTITLED. The loaded song becomes an empty one: no clips, one empty scene, the settings of a new song.
+2. INIT PROJECT stores nothing. The project slot changes only when you save the project (MENU > PROJECT > SAVE). The song slot changes only when you save the song (MENU > SONG > SAVE, or the > button on CLIPS or SCENES). Until then the stored song is exactly as it was: after INIT PROJECT the song does not save itself.
+3. INIT PROJECT does not change the device's MIDI settings (channels, clock, ports) or the pad settings: they are not part of a project.
+4. MENU > SONG > DELETE, then the slot (K5): DELETE SONG nn? then SONG nn DELETED. An empty slot says SLOT nn IS EMPTY. If you delete the song that is loaded, no song is loaded afterward. No other slot is touched. The room its clips took comes back with COMPACT SONG STORAGE.
+5. MENU > PROJECT > DELETE, then the slot (K5): DELETE PROJECT nn? then PROJECT nn DELETED. The sounds in memory stay as they are. No other slot is touched. Slot 16 also keeps the device's settings; they stay.
 6. There is no undo for a delete. Make a Full backup (5.5) before you delete what you may want again.
 
 4.7 Song mode: choose a song, play, recall a scene
@@ -408,7 +456,7 @@ You need a song on the device first (section 5.3).
 7. K4 switches JUMP between CYC (the next cycle) and END (the scene's end). [not checked in simulator]
 8. OCTAVE+ and OCTAVE- move the pad page by 16 scenes. [not checked in simulator]
 9. A pad with no scene, or a press while the song is stopped, says NO SUCH SCENE / NOT PLAYING.
-10. Press PATCH to leave the page. The song keeps playing.
+10. Press < to go back. The song keeps playing.
 
 With CLOCK on MIDI (tabby-v04.3.1 and later) SEQ PLAY arms the song and the master runs it: Start, Continue, Stop and Song Position Pointer, over USB or Bluetooth. See test T32. [not checked in simulator]
 
@@ -451,7 +499,7 @@ Pictures: step-stopped step-selected-stopped step-input-stopped step-playing | S
 Here you change the notes of a clip on the SMK-37 itself. The pads say where, the keys say what.
 
 1. On the CLIPS page select a clip: hold its pad for half a second (it turns bright white), or launch it. Press PARA. The STEP page opens: STEP, the track, CLIP and its number, SAVED.
-2. The 16 pads are the 16 steps of one bar. Green pads hold notes. OCTAVE+ and OCTAVE- show the next and the previous bar.
+2. The 16 pads are the 16 steps of one bar. Green pads hold notes. K6 shows the next and the previous bar (K6 BAR 1/2 on the screen). OCTAVE+ and OCTAVE- move the keys by an octave, as everywhere (from tabby-v1.8; before, they paged the bar here).
 3. Press a pad. It turns cyan and the screen lists the notes on that step.
 4. Play a key. Its note is entered on the step, as loud as you played it, one step long. The screen says NOTE ENTERED, and *SNG (unsaved) appears in the top line. Play the same key again to remove it. Play more keys for a chord.
 5. Turn K2 for the velocity, K3 to move the note a little early or late, K4 for its length. With several notes on the step, K1 chooses which one (the > mark). Turn K1 one click past the last note for ALL (tabby-v1.7): K2, K3 and K4 then change every note of the step together, by the same amount.
@@ -505,7 +553,7 @@ A new clip
 
 A new song (tabby-v04.21)
 1. Go to SCENES (BT, then SCALE) with the song stopped. Turn K5 to a slot that says NO SONG.
-2. Press SEQ and PARA together. Turn K1 to NEW SONG and press the > button. The screen asks NEW SONG IN SLOT nn? Press the > button again. PATCH cancels.
+2. Press SEQ and PARA together. Turn K1 to NEW SONG and press the > button. The screen asks NEW SONG IN SLOT nn? Press the > button again. < cancels. (The same from the menu: MENU > SONG > NEW, then the slot.)
 3. The screen says NEW SONG - EMPTY PAD, SEQ REC and shows CLIPS. The song is named NEW SONG, uses the project that is loaded and its tempo, and has one empty scene of 16 steps. It is stored at once.
 4. Make the first clip as above: press an empty pad, then SEQ REC or PARA. Launch your clips and store them as scenes (below). Scene 1 stays empty; when you have stored a scene of your own, stop the song and delete scene 1 (FX twice on SCENES) if you do not want a silent start.
 5. A slot that holds a song is never replaced: SLOT HOLDS A SONG - K5 ON SCENES. While a song plays: STOP THE SONG FIRST. To name the song: NAME, the last line of CLIP SETTING (below).
@@ -593,7 +641,7 @@ Your sounds, mixer and MIDI settings live in a project. There are 16 project slo
 1. Press the > button. The SAVE PROJECT page opens. It shows USER 01/16 and a working name.
 2. Turn K5 or K7 to choose the slot. K1 moves the cursor in the name and K2 changes the letter.
 3. Press the > button again. The screen says PROJECT SAVED and goes back to the overview.
-4. PATCH cancels without saving.
+4. < cancels without saving.
 
 STOP TO SAVE: while a song or pattern plays, the device writes nothing to flash. If you press the > button a second time while something plays, the page says STOP TO SAVE in orange. Stop the song, then save. Changes you made while playing are kept and can be saved after the stop.
 
@@ -604,10 +652,10 @@ The same rule holds for ERASE and COMPACT in ACTIONS and for any write from the 
 
 Pictures: presets | PRESETS: the slot and the name stored in it.
 
-1. On the overview, press PATCH. The PRESETS list opens.
+1. Press PATCH (the menu), choose PROJECT, then LOAD. The PRESETS list opens.
 2. Turn K5 or K7 to pick a project, or press a pad from 1 to 16 to load it directly.
 3. Press SEQ PLAY to load and run. An empty slot says EMPTY SLOT - CHOOSE ANOTHER.
-4. PATCH goes back. PATCH with the > button undoes the last change.
+4. < goes back. PATCH held with the > button undoes the last change.
 
 4.17 Erasing old data
 ---------------------
@@ -615,7 +663,7 @@ Pictures: presets | PRESETS: the slot and the name stored in it.
 After a storage move, the device can announce OLD DATA - SEE ACTIONS for six seconds. Then the SONG page cannot write or play songs. The ACTIONS first line says SONG OLD DATA.
 
 1. Press SEQ and PARA together. Turn K1 or K5 to ERASE OLD DATA.
-2. Press the > button. The screen says ERASE OLD DATA? and, at the bottom, > CONFIRM and PATCH CANCEL.
+2. Press the > button. The screen asks ERASE OLD DATA? - > CONFIRMS. < cancels.
 3. Press the > button again. The page says DONE and the storage line changes to USER 471040 READY.
 4. Nothing is erased without the second press. Projects, tunings and settings are never touched.
 
@@ -745,7 +793,7 @@ Result: PASS / FAIL   Notes: ________________________________
 T3. Storage state
 Set up: T2 done.
 1. Press SEQ and PARA together.
-You should see: ACTIONS with FREE and RECL and the line USER 471040 READY under the list. Press PATCH to leave.
+You should see: ACTIONS with FREE and RECL and the line USER 471040 READY under the list. Press < to go back.
 Result: PASS / FAIL   Notes: ________________________________
 
 GROUP B. PLAYING
@@ -906,7 +954,7 @@ Result: PASS / FAIL   Notes: ________________________________
 
 T25. Load a project
 Set up: T23 done. The overview.
-1. Press PATCH. Press pad 3.
+1. Press PATCH, choose PROJECT, then LOAD. Press pad 3.
 You should see: the PRESETS list, then your saved project loaded.
 Result: PASS / FAIL   Notes: ________________________________
 
@@ -1439,7 +1487,7 @@ Set up: the SMK-37 where you play it, the room as dark as a stage, you an arm's 
 2. Press BT. Press SEQ PLAY. Read the song, the scene and the clip each track plays. Press an empty pad of the selected track, then a pad that holds another clip.
 3. Press SCALE. Read the song, the scene and what comes next. Press the pad of another scene.
 4. Press the > button while the song plays.
-5. Press SEQ PLAY. Press PARA, FX, SEQ, GLOBE in turn (PATCH or the same button leaves each) and read every line.
+5. Press SEQ PLAY. Press PARA, FX, SEQ, GLOBE in turn (< or the same button leaves each) and read every line.
 You should see: every line readable without leaning in; nothing in the small letters of older versions. The tempo, PLAY or STOP and the track in the top line; SCENE and its number; a queued clip as >02 in amber under its track; a queued scene as TO and its number in amber; EMPTY PAD and STOP TO SAVE in an amber box with black letters across the top, the pads' cells still in view. On PARA, FX and SEQ one line per knob with a large value.
 Result: PASS / FAIL   Notes: ________________________________
 
@@ -1498,7 +1546,7 @@ Power-up order
 What to check on the screen
 1. The boot screen shows SMK37, OFFICIAL OPEN and the version you rehearsed with.
 2. No OLD DATA or STORAGE ERROR in large amber letters on the SCENES or CLIPS page. If one shows, do not erase anything at the venue: the songs may not load; use the backup plan you rehearsed.
-3. Press SEQ: CLOCK says INT (K1), SEQ OUT says ON (K4). Press PATCH.
+3. Press SEQ: CLOCK says INT (K1), SEQ OUT says ON (K4). Press <.
 4. Press BT, then SCALE: the SCENES page shows your song's number. Turn K5 if it is another song.
 5. Press SEQ and PARA together, choose SEND SETUP, press the > button: SETUP SENT - ROW 1 EVENTS. Every synth is now on its first sound.
 6. Play one key on each track (KNOB BANK and pad 1 to 8 choose the track): every synth answers.

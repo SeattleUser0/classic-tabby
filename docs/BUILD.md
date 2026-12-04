@@ -8247,3 +8247,35 @@ suite; docs/DEV_CHECKS.md). The guide's page generator learned tables (guide-htm
 
 Image 499652 bytes, margin 19805 (4445 above the reserve).
 
+## 77. tabby-v1.8: the menu; STEP's octave, notes and drums; the pad settings in a Full backup (2026-12-03)
+
+The owner, playing the SMK-37 away from this computer: "The panel is unusable without the guide in hand. Build a real
+menu system." (with the STEP request of the same evening folded in). The tree is CONTROL-MAP 21, written before the code.
+
+- PATCH is MENU when let go alone (held with SEQ PLAY, SEQ, >, K7 or with KNOB BANK it does only what it did); < has its
+  own button id (LEFT, 14; it was HOME like PATCH) and goes up a level; > enters; K5 scrolls. The menu is page 23 with a
+  stack of levels (MAIN, the track, the clip, SONGS, PROJECT, the project slots, SONG, the song slots, SOUND, MIDI,
+  SHORTCUTS, a question). A page opened from the menu remembers the level, so < comes back to it; other pages go back
+  where they came from (STEP and CLIP SETTING to CLIPS, the rest to the overview). Stage shortcuts unchanged.
+- The unsaved-changes question (SONG NOT SAVED / PROJECT NOT SAVED: > SAVE FIRST, FX DROP CHANGES, < CANCEL) before
+  another song (SONGS) or a project load (PROJECT > LOAD). song_drop_changes() gives the stored song back.
+- ACTIONS is as in tabby-v1.7 again: INIT PROJECT, DELETE SONG, DELETE PROJECT and PADS are in the menu only (shared
+  code: do_init_project, do_delete_song, do_delete_project).
+- STEP: OCTAVE- / OCTAVE+ move the keys (KNOB BANK + OCTAVE still shifts the clip); the bar is K6 (`K6 BAR 1/2`); the
+  title is the path `T8>C01>STEPS`; the PADS TOGGLE note as `TOGGLE C2 36 KICK`; with no step `K5 NOTE  K6 BAR`; the
+  chosen note's strip `N36 / C2`. CLICK NOTE reads `C#2 37`. Drum names from the kit's pad labels (KICK, SNARE, CL HAT ...).
+- The pad settings are in a Full backup: the settings block is version 2 (44 bytes); version 1 (40) still restores
+  (the pads stay as they are); restoring a version-2 block to firmware without pad settings drops them with a note.
+- Tests: tests/workbench/menu-sim.mjs (31 checks: PATCH, every main line and <, CLIPS and EDIT STEPS step by step, a new
+  clip on an empty place, the unsaved question's three answers, STEP's octave, K5 note and K6 bar);
+  init-delete-sim.mjs and pad-feel-sim.mjs go through the menu now; steps-sim (< to CLIPS); the stale-phrase list +17.
+  The screen tour v0.6 leaves pages with < and pictures the menu (57 pictures; device pictures when the SMK-37 is back).
+- The guide (4.0), the Help (chapter 02, The menu) and CONTROL-MAP (1.1, 2, 2.2, 21) are written around the menu; the
+  drum map's note names now follow the device's (C2 36; they were an octave lower).
+
+**Flash: 504548 bytes, margin 14909: 451 bytes UNDER the reserve of 15360.** Taking the four ACTIONS entries back out
+won 544 bytes; size attributes on the menu code made it larger (undone). By the rule recorded in FLASH-BUDGET 55.7
+(the owner, 2026-11-28: "If a later feature would take the margin under the reserve, cut to 64 then, and tell me in
+the report first") nothing is built further toward a release: the report says so first. The cut is not made yet:
+it changes the DX7 voices a saved project can name (65 to 128) and the bank knob, so the report asks the owner before.
+

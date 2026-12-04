@@ -21,7 +21,7 @@ numbers in brackets are the manual's.
 
 1. The boot screen shows SMK37, OFFICIAL OPEN and the version you rehearsed with.
 2. No OLD DATA or STORAGE ERROR in large amber letters on the SCENES or CLIPS page. If one shows, do not erase anything at the venue: the songs may not load; use the backup plan you rehearsed.
-3. Press SEQ: CLOCK says INT (K1), SEQ OUT says ON (K4). Press PATCH.
+3. Press SEQ: CLOCK says INT (K1), SEQ OUT says ON (K4). Press <.
 4. Press BT, then SCALE: the SCENES page shows your song's number. Turn K5 if it is another song.
 5. Press SEQ and PARA together, choose SEND SETUP, press the > button: SETUP SENT - ROW 1 EVENTS. Every synth is now on its first sound.
 6. Play one key on each track (KNOB BANK and pad 1 to 8 choose the track): every synth answers.

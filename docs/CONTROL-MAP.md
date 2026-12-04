@@ -30,16 +30,16 @@ test tools keep their own names; this table is the bridge.
 | --- | --- | --- | --- |
 | KNOB BANK | left, row 1 | SHIFT | Held: second functions (pads select and mute tracks; + SEQ REC input quantize; + CHORD every track) |
 | FADER BANK | left, row 1 | FADER BANK | Faders on tracks 1 to 4 or 5 to 8 |
-| < | left, row 2 | HOME | As PATCH pressed alone |
+| < | left, row 2 | HOME (tabby-v1.8: its own id, LEFT) | BACK: one level up (21.1). Until tabby-v1.7 it did what PATCH did. |
 | > | left, row 2 | SAVE; "the 4th left button", 4TH LEFT BTN, BTN 4 | Saves (the song, the clip, the project) and confirms |
-| OCTAVE-, OCTAVE+ | left, row 3 | OCT_DOWN, OCT_UP; OCT -, OCT + | Octave of the keys; pad bank on CLIPS and SCENES; bar on STEP (with KNOB BANK: shift the clip a step); line on CLIP SETTING |
+| OCTAVE-, OCTAVE+ | left, row 3 | OCT_DOWN, OCT_UP; OCT -, OCT + | Octave of the keys (on STEP too, from tabby-v1.8; with KNOB BANK there: shift the clip a step); pad bank on CLIPS and SCENES; line on CLIP SETTING |
 | ARP | right, upper | ARP | Arpeggiator on / off; held: its settings |
 | NOTE REPEAT | right, upper | PAD / STEP | Held: note repeat (a held key or pad repeats at the ARP rate; K1 sets the rate). With KNOB BANK: the playing focus, keys or pads (tabby-v04.22; before, the button alone) |
 | SCALE | right, upper | SCL | CLIPS <> SCENES; pad mode on STEP |
 | CHORD | right, upper | ENV (ENV / LFO) | Selected track back to the scenes (with KNOB BANK: every track); clears a step on STEP |
 | GLOBE | right, upper | GLO; MIX | The mixer |
 | BT | right, upper | BT | To the CLIPS page |
-| PATCH | right, lower | HOME; HOME / SRC | The overview and the preset list; with KNOB BANK the sound source page |
+| PATCH | right, lower | HOME; HOME / SRC | MENU (21.1), when let go alone; held: PATCH + SEQ PLAY stops all sound, + SEQ taps the tempo, + > undoes; with KNOB BANK the sound source page. Until tabby-v1.7: the overview and the preset list |
 | PARA | right, lower | EDIT | The STEP page of the selected clip; on SCENES held with K1: move a scene |
 | FX | right, lower | FX | CLIP SETTING; undo on STEP; twice on SCENES: delete a scene; held with a key during a take: clear that key's notes |
 | SEQ | right, lower | SEQ | SYNC / MIDI; with PARA the ACTIONS menu; with KNOB BANK the MIDI TRACK page |
@@ -69,7 +69,8 @@ tabby-v1.0. Before, it was written on the line the list covers and was seen only
 | --- | --- |
 | BT | Opens CLIPS. Press BT again to return to the page you came from (the overview, SYNC / MIDI, the mixer or SCENES; from any other page, the overview). |
 | SCALE (on CLIPS or SCENES) | Switches between CLIPS and SCENES. |
-| PATCH | Leaves to the overview. The song keeps playing. |
+| PATCH | Opens the menu (21); TRACKS in it is the overview. The song keeps playing. |
+| < | Back one level: from a page reached by a shortcut to the overview (STEP and CLIP SETTING to CLIPS). |
 | SEQ + PARA, then SONG MODE | The older way into SCENES (the SONG page); still works. |
 
 The Bluetooth notice that BT used to show is gone; Bluetooth is set in the web workbench.
@@ -79,7 +80,7 @@ The Bluetooth notice that BT used to show is gone; Bluetooth is set in the web w
 | Step | Press | Result |
 | --- | --- | --- |
 | 1 | On SCENES, song stopped: K5 to an empty slot | NO SONG. |
-| 2 | SEQ + PARA, K1 to NEW SONG, the > button | NEW SONG IN SLOT nn? (PATCH cancels). |
+| 2 | SEQ + PARA, K1 to NEW SONG, the > button (or MENU > SONG > NEW, the slot) | NEW SONG IN SLOT nn? (< cancels). |
 | 3 | The > button again | The song is made and stored: named NEW SONG, the loaded project, its tempo, looping, master cycle 16 steps, one empty scene of 16 steps, no clips. CLIPS opens: NEW SONG - EMPTY PAD, SEQ REC. |
 
 A slot that holds a song is never replaced: SLOT HOLDS A SONG - K5 ON SCENES. While the song plays: STOP THE SONG
@@ -87,16 +88,16 @@ FIRST. Unsaved changes of the song being left are saved first, as when another s
 empty until it is deleted (section 5; FX twice) after a scene of your own is stored.
 
 
-### 2.2 ACTIONS: INIT PROJECT, DELETE SONG, DELETE PROJECT (tabby-v1.8)
+### 2.2 INIT PROJECT, DELETE SONG, DELETE PROJECT (tabby-v1.8; in the menu, 21.2)
 
-The three follow the entries that were there (after PAD SETTINGS, 20.14); nothing that was on ACTIONS moved or changed. All three: song stopped
-only (STOP THE SONG FIRST), the > button asks (PATCH or another entry cancels), the > button again does it.
+MENU > PROJECT > INIT, MENU > SONG > DELETE and the slot, MENU > PROJECT > DELETE and the slot. All three: song stopped
+only (STOP THE SONG FIRST); a question first: > yes, < no.
 
 | Entry | Asks | Does |
 | --- | --- | --- |
 | INIT PROJECT | INIT PROJECT? | The loaded project and the loaded song go back to a clean start in memory. Project: every track's sound, level, pan, sends, mute, arpeggiator and the effects as on a new device, tempo 120, name UNTITLED. Song: no clips, one empty scene of 16 steps, master cycle 16 steps, the song's settings as in a new song. PROJECT INITIALIZED - NOT SAVED. Nothing stored changes: the project slot until SAVE PROJECT, the song slot until the > button saves the song. |
-| DELETE SONG nn | DELETE SONG nn? | Empties song slot nn. K2 turns nn (it is the slot chosen with K5 on the SONG page). SONG nn DELETED; an empty slot: SLOT nn IS EMPTY. If it was the loaded song, no song is loaded afterward. No other slot is written. |
-| DELETE PROJECT nn | DELETE PROJECT nn? | Empties project slot nn. K2 turns nn (it starts at the loaded project's slot). PROJECT nn DELETED; an empty slot: SLOT nn IS EMPTY. The sounds in memory stay as they are. No other slot is written. |
+| DELETE SONG nn | DELETE SONG nn? | Empties song slot nn (chosen with K5 in the list). SONG nn DELETED; an empty slot: SLOT nn IS EMPTY. If it was the loaded song, no song is loaded afterward. No other slot is written. |
+| DELETE PROJECT nn | DELETE PROJECT nn? | Empties project slot nn (chosen with K5 in the list; it starts at the loaded project's slot). PROJECT nn DELETED; an empty slot: SLOT nn IS EMPTY. The sounds in memory stay as they are. No other slot is written. |
 
 After INIT PROJECT the song is held: it does not save itself (a song otherwise saves itself ten seconds after a change
 and when another song is chosen). Until the > button saves it, the stored song is as it was; choosing another song or
@@ -211,7 +212,8 @@ blue: internal sound only, dim green: not muted).
 | SCALE | To the SCENES page. | same |
 | CHORD | Selected track back to the scenes at the next master cycle. | Every track back. |
 | BT | Back to the page you came from. | same |
-| PATCH | To the overview. | SRC: the source page. |
+| PATCH | The menu (21). | SRC: the source page. |
+| < | Back: to the overview (or the menu list that opened CLIPS). | |
 | FADER BANK | Faders work tracks 1 to 4 / 5 to 8. | same |
 | GLOBE | The mixer page (levels, mute, solo); GLOBE again returns. | same |
 | SEQ REC | Starts a take into the track's selected clip, or stops it (section 13). | Input quantize on / off. |
@@ -462,8 +464,8 @@ pads in Note mode, here the 16 pads and the 37 keys.
 | K2 | Velocity, 1 to 127. |
 | K3 | Start: earlier or later than the grid line, in steps of 10 units (480 units = one step), up to half a step each way. |
 | K4 | Length, in steps of 60 units (an eighth of a step). |
-| K5 | The current note, a semitone per click (for PADS TOGGLE without touching the keys). |
-| K6 | The bar on the pads (same as OCTAVE- / OCTAVE+). |
+| K5 | The current note, a semitone per click (for PADS TOGGLE without touching the keys). The screen: `TOGGLE C2 36 KICK` and, with no step selected, `K5 NOTE  K6 BAR`. |
+| K6 | The bar on the pads (tabby-v1.8: the only way; OCTAVE- / OCTAVE+ move the keys). The screen: `K6 BAR 1/2`. |
 | K7 | The selected step's probability: ALWAYS, or 1 to 7 (as stored in the song). |
 | K8 | Master volume. |
 
@@ -471,14 +473,15 @@ pads in Note mode, here the 16 pads and the 37 keys.
 
 | Button | Press | With KNOB BANK |
 | --- | --- | --- |
-| OCTAVE- / OCTAVE+ | Previous / next bar of 16 steps. | tabby-v04.21: shifts the clip one step earlier / later. Every event moves (notes, controllers, step probabilities); what leaves one end comes in at the other; a note keeps its place inside its step. A run of shifts is one undo level. Not during a take. |
+| OCTAVE- / OCTAVE+ | The keys an octave down / up (tabby-v1.8; until tabby-v1.7 the bar). | tabby-v04.21: shifts the clip one step earlier / later. Every event moves (notes, controllers, step probabilities); what leaves one end comes in at the other; a note keeps its place inside its step. A run of shifts is one undo level. Not during a take. |
 | CHORD | Clears the selected step. | Discards every unsaved change of the clip and returns to CLIPS. |
 | FX | Undo, four levels. | Redo. |
 | > button | Saves the clip into the song (only while the song is stopped; otherwise STOP TO SAVE). | same |
 | SEQ PLAY | Starts and stops the song. | same |
 | PARA | Back to CLIPS. The clip stays open and unsaved changes are kept. | same |
 | BT | To CLIPS. | same |
-| PATCH | To the overview. Unsaved changes are kept. | SRC: the source page. |
+| PATCH | The menu (21). Unsaved changes are kept. | SRC: the source page. |
+| < | Back: to CLIPS (or the menu's clip list). Unsaved changes are kept. | |
 
 ### 12.5 Hearing and saving
 
@@ -583,7 +586,8 @@ Without a selected clip the clip's lines show a dash and the song's lines still 
 | > button | On COPY TO PAD: makes the copy. On DELETE CLIP: pressed twice within two seconds, deletes the clip. On every other line: saves the song (stopped only). |
 | FX, PARA, BT | Back to CLIPS. |
 | SEQ PLAY | Starts and stops the song. |
-| PATCH | To the overview. |
+| PATCH | The menu (21). |
+| < | Back: to CLIPS (or the menu list that opened the page). |
 
 | Line | Values | What it does |
 | --- | --- | --- |
@@ -962,8 +966,8 @@ T1   T2   T3   T4               scale 2: K1 to K4
 
 | Page | What shows |
 | --- | --- |
-| ACTIONS | Nine entries at a time at scale 2, 17 px apart, the chosen one on a gray bar; of the thirteen entries the list shows the first nine and moves up by one for each entry past the ninth (tabby-v1.8), so the first nine look as before. DELETE SONG and DELETE PROJECT carry their slot (`DELETE SONG 07`); on those two and on NEW SONG the last line reads `K2 SLOT    > DOES IT`. Below, scale 2: `FREE 317K RECL 0K`, `USER 471040 READY` (or SCAN, OLD DATA, ERASING, ERROR, COMPACT), `K1/K5 PICK > DOES IT`. A question is the amber box (`NEW SONG IN SLOT 03?` / `> CONFIRMS`). |
-| SOURCE | The chosen source at scale 3; SOUND SOURCE; the five sources in two columns at scale 2; CURRENT SOUND or NEW: RESETS TIMBRE; K2 TRACK: PROJECT / LIVE / OFF; K1 / PADS CHOOSE; > APPLY PATCH BACK. |
+| ACTIONS | The nine entries at scale 2, 17 px apart, the chosen one on a gray bar (as before tabby-v1.8; the menu, 21, holds INIT PROJECT, the deletes and PADS). Below, scale 2: `FREE 317K RECL 0K`, `USER 471040 READY` (or SCAN, OLD DATA, ERASING, ERROR, COMPACT), `K1/K5 PICK > DOES IT`. A question is the amber box (`NEW SONG IN SLOT 03?` / `> CONFIRMS`). |
+| SOURCE | The chosen source at scale 3; SOUND SOURCE; the five sources in two columns at scale 2; CURRENT SOUND or NEW: RESETS TIMBRE; K2 TRACK: PROJECT / LIVE / OFF; K1 / PADS CHOOSE; > APPLY  < BACK. |
 | PRESETS | PRESETS, the slot (01/16) and the stored name at scale 3; K5/K7 CHOOSE SLOT, SEQ PLAY: LOAD+RUN, > SAVE, PADS 1-16: LOAD at scale 2; EMPTY SLOT / LOAD FAILED amber at scale 3. |
 | SAVE PROJECT | SAVE PROJECT at scale 3; SLOT 01/16 and what it holds at scale 2; the name being written at scale 3 with its cursor; K1 CURSOR K2 LETTER, K5/K7 CHOOSE SLOT, >: WRITE PROJECT at scale 2; OVERWRITE? amber at scale 3; the result at scale 3: READY, SAVING, SAVED green; STOP TO SAVE, NO VALID SAVE, OLD DATA, NO MEMORY, BAD PROJECT, FLASH BUSY, NO FLASH, FLASH ERROR amber. |
 | Start screen | SMK37 at scale 4; OFFICIAL OPEN, the version and M-VAVE at scale 2. |
@@ -1006,10 +1010,10 @@ no command can return what the glass shows. The nearest proof, built in tabby-v1
 
 ### 20.14 PADS: PAD THRESHOLD, PAD SENSITIVITY, PAD CURVE (tabby-v1.8; the owner's request of 2026-12-03)
 
-ACTIONS, PAD SETTINGS, the > button. A third view of the SEQ pages (the page of SYNC / MIDI and MIDI TRACK), so no
+MENU > PADS. A third view of the SEQ pages (the page of SYNC / MIDI and MIDI TRACK), so no
 existing control changes: the title PADS at scale 3; K1 to K4 as lines like 20.9 (THRESHOLD, SENSITIVITY, CURVE,
 FIXED VEL; the value at scale 3, CURVE's word at scale 2); under them at scale 2 `HIT 0612  VEL 033` (the last real
-press: its sensor peak and velocity), `DEVICE SETTING`, `PATCH LEAVES`. K5 still selects a track (it does nothing
+press: its sensor peak and velocity), `DEVICE SETTING`, `< BACK  PATCH MENU`. K5 still selects a track (it does nothing
 here). Device settings: the tuning sector's tail after the panel preferences (app/project.c), stored 1.5 s after
 the last change like the other device settings; not in a project; in a Full backup (the settings block, version 2).
 

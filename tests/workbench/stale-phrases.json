@@ -7,32 +7,181 @@
     "regard to case, a word-start phrase only at a word start. Version 0.1, 2026-12-03 (tabby-v1.8)."
   ],
   "phrases": [
-    {"phrase": "UPLOAD FROM THE WEB WORKBENCH", "why": "tabby-v1.8: an empty slot names NEW SONG too; the old screen text"},
-    {"phrase": "NO SONG - UPLOAD FROM WORKBENCH", "why": "tabby-v1.8: the message is NO SONG - MENU: SONG NEW"},
-    {"phrase": "HOLD A PAD, SEQ REC", "why": "tabby-v1.8: a new clip is an empty pad pressed, then SEQ REC (no hold)"},
-    {"phrase": "name is changed in the workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
-    {"phrase": "its name in the web workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
-    {"phrase": "To name the song, read it in the workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
-    {"phrase": "no project NAME page", "why": "a project is named on SAVE PROJECT"},
-    {"phrase": "songs can only be made", "why": "songs are made on the panel too (NEW SONG, tabby-v04.21)"},
-    {"phrase": "songs are only made", "why": "songs are made on the panel too"},
-    {"phrase": "only from the workbench", "why": "songs are made on the panel too"},
-    {"phrase": "Holding an empty pad on SCENES", "why": "tabby-v1.4: a scene is stored with SEQ REC held and an empty pad"},
-    {"phrase": "hold an empty pad", "why": "tabby-v1.4: an empty pad alone stores nothing; a new clip needs no hold"},
-    {"phrase": "long press on an empty pad stores", "why": "tabby-v1.4: SEQ REC + an empty pad"},
-    {"phrase": "the last scene is followed by the loop start", "why": "tabby-v1.8: one statement of what follows the last scene (CONTROL-MAP 18.1)"},
-    {"phrase": "the usual song end applies", "why": "tabby-v1.8: one statement of what follows the last scene"},
-    {"phrase": "pads select or toggle", "why": "tabby-v1.6: PADS INPUT is a third way"},
-    {"phrase": "This guide is for tabby-v1.7", "why": "the guide names the release it is for"},
-    {"phrase": "The page you are on is tabby-v1.7", "why": "the Help names the release it is for"},
-    {"phrase": "colour", "why": "American spelling (the owner, 2026-12-03)"},
-    {"phrase": "grey", "why": "American spelling"},
-    {"phrase": "metre", "why": "American spelling"},
-    {"phrase": "behaviour", "why": "American spelling"},
-    {"phrase": "centre", "why": "American spelling"},
-    {"phrase": "forwards", "why": "American spelling"},
-    {"phrase": "backwards", "why": "American spelling"},
-    {"phrase": "afterwards", "why": "American spelling"},
-    {"phrase": "whilst", "why": "American spelling"}
+    {
+      "phrase": "UPLOAD FROM THE WEB WORKBENCH",
+      "why": "tabby-v1.8: an empty slot names NEW SONG too; the old screen text"
+    },
+    {
+      "phrase": "NO SONG - UPLOAD FROM WORKBENCH",
+      "why": "tabby-v1.8: the message is NO SONG - MENU: SONG NEW"
+    },
+    {
+      "phrase": "HOLD A PAD, SEQ REC",
+      "why": "tabby-v1.8: a new clip is an empty pad pressed, then SEQ REC (no hold)"
+    },
+    {
+      "phrase": "name is changed in the workbench",
+      "why": "tabby-v1.8: a song is named on CLIP SETTING"
+    },
+    {
+      "phrase": "its name in the web workbench",
+      "why": "tabby-v1.8: a song is named on CLIP SETTING"
+    },
+    {
+      "phrase": "To name the song, read it in the workbench",
+      "why": "tabby-v1.8: a song is named on CLIP SETTING"
+    },
+    {
+      "phrase": "no project NAME page",
+      "why": "a project is named on SAVE PROJECT"
+    },
+    {
+      "phrase": "songs can only be made",
+      "why": "songs are made on the panel too (NEW SONG, tabby-v04.21)"
+    },
+    {
+      "phrase": "songs are only made",
+      "why": "songs are made on the panel too"
+    },
+    {
+      "phrase": "only from the workbench",
+      "why": "songs are made on the panel too"
+    },
+    {
+      "phrase": "Holding an empty pad on SCENES",
+      "why": "tabby-v1.4: a scene is stored with SEQ REC held and an empty pad"
+    },
+    {
+      "phrase": "hold an empty pad",
+      "why": "tabby-v1.4: an empty pad alone stores nothing; a new clip needs no hold"
+    },
+    {
+      "phrase": "long press on an empty pad stores",
+      "why": "tabby-v1.4: SEQ REC + an empty pad"
+    },
+    {
+      "phrase": "the last scene is followed by the loop start",
+      "why": "tabby-v1.8: one statement of what follows the last scene (CONTROL-MAP 18.1)"
+    },
+    {
+      "phrase": "the usual song end applies",
+      "why": "tabby-v1.8: one statement of what follows the last scene"
+    },
+    {
+      "phrase": "pads select or toggle",
+      "why": "tabby-v1.6: PADS INPUT is a third way"
+    },
+    {
+      "phrase": "This guide is for tabby-v1.7",
+      "why": "the guide names the release it is for"
+    },
+    {
+      "phrase": "The page you are on is tabby-v1.7",
+      "why": "the Help names the release it is for"
+    },
+    {
+      "phrase": "colour",
+      "why": "American spelling (the owner, 2026-12-03)"
+    },
+    {
+      "phrase": "grey",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "metre",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "behaviour",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "centre",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "forwards",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "backwards",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "afterwards",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "whilst",
+      "why": "American spelling"
+    },
+    {
+      "phrase": "PATCH leaves",
+      "why": "tabby-v1.8: PATCH opens the menu; < goes back"
+    },
+    {
+      "phrase": "Press PATCH to leave",
+      "why": "tabby-v1.8: < goes back"
+    },
+    {
+      "phrase": "PATCH cancels",
+      "why": "tabby-v1.8: < cancels"
+    },
+    {
+      "phrase": "PATCH CANCEL",
+      "why": "tabby-v1.8: < cancels"
+    },
+    {
+      "phrase": "PATCH leaves to the overview",
+      "why": "tabby-v1.8: PATCH is the menu"
+    },
+    {
+      "phrase": "PATCH on the overview",
+      "why": "tabby-v1.8: MENU > PROJECT > LOAD"
+    },
+    {
+      "phrase": "does what PATCH does",
+      "why": "tabby-v1.8: < is BACK"
+    },
+    {
+      "phrase": "PATCH BACK",
+      "why": "tabby-v1.8: < BACK"
+    },
+    {
+      "phrase": "YES  PATCH NO",
+      "why": "tabby-v1.8: < NO"
+    },
+    {
+      "phrase": "PATCH to return",
+      "why": "tabby-v1.8: < goes back"
+    },
+    {
+      "phrase": "PATCH to cancel",
+      "why": "tabby-v1.8: < cancels"
+    },
+    {
+      "phrase": "ACTIONS: PAD SETTINGS",
+      "why": "tabby-v1.8: MENU > PADS"
+    },
+    {
+      "phrase": "PAD SETTINGS (ACTIONS",
+      "why": "tabby-v1.8: MENU > PADS"
+    },
+    {
+      "phrase": "K2 turns the slot",
+      "why": "tabby-v1.8: the slot is chosen in the menu with K5"
+    },
+    {
+      "phrase": "show the next and the previous bar",
+      "why": "tabby-v1.8: on STEP the bar is K6; OCTAVE moves the keys"
+    },
+    {
+      "phrase": "NEW SONG ON ACTIONS",
+      "why": "tabby-v1.8: MENU: SONG NEW"
+    },
+    {
+      "phrase": "PATCH goes back",
+      "why": "tabby-v1.8: < goes back"
+    }
   ]
 }
