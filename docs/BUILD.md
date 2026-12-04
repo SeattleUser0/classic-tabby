@@ -8235,8 +8235,8 @@ on the device (the main page's tabby-v1.7 cannot read its 44-byte settings block
 
 Candidate 2 (tag tabby-v1.7.2-rc2, build 736e6545704c5087; 2026-12-04 00:02 to 01:48): page, backup, one install (ready
 in 10 s), identity; backup, restore, verify (42 items), the panel state, the guard, audio gap 3.02 ms, no real presses:
-PASS. 19 steps failed, 18 of them listen on DIN (no byte arrived on DIN, as after tabby-v1.8 candidate 1: the cable,
-not the firmware) and the screen step (one picture, not matched; to rerun with DIN). Not promoted.
+PASS. 19 steps failed, 18 of them listen on DIN (no byte arrived on DIN, as after tabby-v1.8 candidate 1: not the
+cable and not the firmware but the device's MIDI out setting, no output port; see the tabby-v1.7.2 branch, BUILD 75.2) and the screen step (one picture, not matched; to rerun with DIN). Not promoted.
 On the device after the run (scratchpad scripts, the page's own Library): COMPACT cannot be started by remote in a
 release build (command 26 is diagnostic only; SAVE, which confirms it on ACTIONS, is refused by command 29), so the
 upload path was tested instead. song_block_batch reuses a sector the live scan reports empty; with the old scan a
