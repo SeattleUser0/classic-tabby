@@ -121,7 +121,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/setup-sim.mjs` | tests/workbench/setup-sim.mjs:27 |  |
 | `tests/workbench/song-write.mjs` | tests/workbench/song-write.mjs:28 |  |
 | `tests/workbench/stale-phrases.mjs` | tests/workbench/stale-phrases.mjs:21 |  |
-| `tests/workbench/steps-sim.mjs` | tests/workbench/steps-sim.mjs:25 |  |
+| `tests/workbench/steps-sim.mjs` | tests/workbench/steps-sim.mjs:26 |  |
 | `tests/workbench/transfer-radio.mjs` | tests/workbench/transfer-radio.mjs:28 |  |
 | `tests/workbench/update-ports.mjs` | tests/workbench/update-ports.mjs:52 |  |
 | `tests/workbench/update-safety.mjs` | tests/workbench/update-safety.mjs:35 |  |
