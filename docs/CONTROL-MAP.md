@@ -1,6 +1,6 @@
 # Classic Tabby control map: clips and scenes on the SMK-37
 
-Version: 0.35 (2026-12-03). 21: the menu (PATCH: MENU, <: BACK, >: ENTER, K5: SCROLL), the path, shortcuts, STEP notes. v0.34: 20.14: PADS (PAD THRESHOLD, SENSITIVITY, CURVE); 18.1: what follows the last scene; 2.2 and 20.11: INIT PROJECT, DELETE SONG, DELETE PROJECT on ACTIONS (tabby-v1.8). v0.33 (2026-11-30): 12.3 and 20.7: K1 past the last note chooses ALL the notes of the step (tabby-v1.7). v0.32: 11 (the song's lines) and 20.8: SCENE CH, the scene program change on a control channel (tabby-v1.7). v0.31 (2026-11-28): 12.1 and 20.7: PADS INPUT, step input that moves on by itself (tabby-v1.6). v0.30 (2026-11-25): 4 and 13.1: the figure a player gets: up to about 15 ms late still lands on the line (the user's wording). v0.29: 13.1: SEQ REC inside the grace after the bar line starts the take on that line. v0.28: Sections 3, 4, 7: a mute under KNOB BANK needs its pad HELD (tabby-v1.5); 4: a grace landing cuts the old notes. v0.27: Section 4 and 5: the grace after the bar line (tabby-v1.4). v0.26: Section 5: a scene is stored with SEQ REC + an empty pad (tabby-v1.4); 13.2: a control that wiggles at rest is not recorded. v0.25: 12.5, 13.2: eight clips can be unsaved at a time (tabby-v1.3). v0.24: 20.3: the play state at the left end of a message, any press clears it (tabby-v1.2.1); section 7: a muted internal sound is not rendered. v0.23: 20.3: the message box is at the top (tabby-v1.2); 20.13: how the screen is proven on the device. v0.22: Section 20: the screen of tabby-v1.1, as built (v0.21 was the design, written before the build); sections 4, 5, 7, 9, 12, 14, 17 and 18 say what the new screen shows. v0.20 applied from tabby-v1.0.2 (section 14: EVENT LEAD). v0.19 was for tabby-v1.0 (1.2: the pad rows confirmed on the device; where a KNOB BANK shortcut's message is shown). v0.18 was for tabby-v04.23 (3.2: the step loop). v0.17 was for tabby-v04.22 (3.1: NOTE REPEAT repeats; the focus switch is KNOB BANK + NOTE REPEAT). v0.16 was for tabby-v04.21 (12.4: shift a clip; 13.2: clear notes in a take; 2.1: NEW SONG; 1.2: the pad rows). v0.15 was for tabby-v04.20 (section 14: DIRECTION). v0.14 was for tabby-v04.19 (section 14: STEP SIZE). v0.13 was for tabby-v04.18 (every button by its printed word; section 1.1 is the name table). v0.12 was for tabby-v04.17 (section 14: SHUFFLE, PLAY QUANTIZE, three pages). v0.11 was for tabby-v04.16 (section 5: a scene deleted and moved; 13.2: a stop takes an armed take off). v0.10 was for tabby-v04.15 (section 14: TRANSPOSE and DELETE CLIP). v0.9 was for tabby-v04.14 (section 14: CLIP SETTING has two pages; CLICK LEVEL; the controller numbers of K1 to K4 are the song's). v0.8 was for tabby-v04.13 (section 19: a clip's program and bank, the controller knobs). v0.7 was for tabby-v04.12 (section 18, the scene chain); v0.6 was for tabby-v04.11 (section 17, clip chains); v0.5 was for tabby-v04.10 (sections 14 to 16: CLIP SETTING, click and count-in, clip lengths; new clips; stored scenes). v0.4 was for tabby-v04.9 (section 13, recording); v0.3 was for tabby-v04.8 (section 12, the STEP page); v0.2 was for tabby-v04.7.1, v0.1 for tabby-v04.7.
+Version: 0.36 (2026-12-03). 22: the stock-based layout (the owner's order of 2026-12-03; replaces 21 as the design; the firmware follows it from tabby-v2.0). v0.35: 21: the menu (PATCH: MENU, <: BACK, >: ENTER, K5: SCROLL), the path, shortcuts, STEP notes. v0.34: 20.14: PADS (PAD THRESHOLD, SENSITIVITY, CURVE); 18.1: what follows the last scene; 2.2 and 20.11: INIT PROJECT, DELETE SONG, DELETE PROJECT on ACTIONS (tabby-v1.8). v0.33 (2026-11-30): 12.3 and 20.7: K1 past the last note chooses ALL the notes of the step (tabby-v1.7). v0.32: 11 (the song's lines) and 20.8: SCENE CH, the scene program change on a control channel (tabby-v1.7). v0.31 (2026-11-28): 12.1 and 20.7: PADS INPUT, step input that moves on by itself (tabby-v1.6). v0.30 (2026-11-25): 4 and 13.1: the figure a player gets: up to about 15 ms late still lands on the line (the user's wording). v0.29: 13.1: SEQ REC inside the grace after the bar line starts the take on that line. v0.28: Sections 3, 4, 7: a mute under KNOB BANK needs its pad HELD (tabby-v1.5); 4: a grace landing cuts the old notes. v0.27: Section 4 and 5: the grace after the bar line (tabby-v1.4). v0.26: Section 5: a scene is stored with SEQ REC + an empty pad (tabby-v1.4); 13.2: a control that wiggles at rest is not recorded. v0.25: 12.5, 13.2: eight clips can be unsaved at a time (tabby-v1.3). v0.24: 20.3: the play state at the left end of a message, any press clears it (tabby-v1.2.1); section 7: a muted internal sound is not rendered. v0.23: 20.3: the message box is at the top (tabby-v1.2); 20.13: how the screen is proven on the device. v0.22: Section 20: the screen of tabby-v1.1, as built (v0.21 was the design, written before the build); sections 4, 5, 7, 9, 12, 14, 17 and 18 say what the new screen shows. v0.20 applied from tabby-v1.0.2 (section 14: EVENT LEAD). v0.19 was for tabby-v1.0 (1.2: the pad rows confirmed on the device; where a KNOB BANK shortcut's message is shown). v0.18 was for tabby-v04.23 (3.2: the step loop). v0.17 was for tabby-v04.22 (3.1: NOTE REPEAT repeats; the focus switch is KNOB BANK + NOTE REPEAT). v0.16 was for tabby-v04.21 (12.4: shift a clip; 13.2: clear notes in a take; 2.1: NEW SONG; 1.2: the pad rows). v0.15 was for tabby-v04.20 (section 14: DIRECTION). v0.14 was for tabby-v04.19 (section 14: STEP SIZE). v0.13 was for tabby-v04.18 (every button by its printed word; section 1.1 is the name table). v0.12 was for tabby-v04.17 (section 14: SHUFFLE, PLAY QUANTIZE, three pages). v0.11 was for tabby-v04.16 (section 5: a scene deleted and moved; 13.2: a stop takes an armed take off). v0.10 was for tabby-v04.15 (section 14: TRANSPOSE and DELETE CLIP). v0.9 was for tabby-v04.14 (section 14: CLIP SETTING has two pages; CLICK LEVEL; the controller numbers of K1 to K4 are the song's). v0.8 was for tabby-v04.13 (section 19: a clip's program and bank, the controller knobs). v0.7 was for tabby-v04.12 (section 18, the scene chain); v0.6 was for tabby-v04.11 (section 17, clip chains); v0.5 was for tabby-v04.10 (sections 14 to 16: CLIP SETTING, click and count-in, clip lengths; new clips; stored scenes). v0.4 was for tabby-v04.9 (section 13, recording); v0.3 was for tabby-v04.8 (section 12, the STEP page); v0.2 was for tabby-v04.7.1, v0.1 for tabby-v04.7.
 
 This is the complete control map for the clip workflow: what every button, pad, knob and fader does on the
 two pages you play a song from, CLIPS and SCENES, on the STEP page, where you edit a clip, and when you record. Control names are the ones in SPEC.md 17.4: knobs K1 to K8
@@ -1038,7 +1038,7 @@ Velocity for each sensor reading at SENSITIVITY 50 (app/pad_feel.c; tests/workbe
 defaults give every one of the 1023 readings the velocity tabby-v1.7 gave). Injected presses (remote command 29) carry
 their velocity and do not pass the curve.
 
-## 21. The menu (tabby-v1.8; the owner's request of 2026-12-03: "the panel is unusable without the guide in hand")
+## 21. The menu (tabby-v1.8; REPLACED as the design by section 22, kept as the record of what tabby-v1.8 does; the owner's request of 2026-12-03: "the panel is unusable without the guide in hand")
 
 ### 21.1 The three controls, everywhere
 
@@ -1115,3 +1115,119 @@ drum track the drum's name follows: `C2 36 KICK`, `D2 38 SNARE`, `F#2 42 CL HAT`
 MID TOM, OP HAT, HI TOM, CYMBAL, COWBELL). On STEP: the row under the steps `TOGGLE C2 36 KICK` (the pad mode, the note
 PADS TOGGLE puts); the bar line `K6 BAR 1/2`; with no step selected `K5 NOTE  K6 BAR`. K5 chooses the note (it did; now
 the screen says so), and a key played chooses it too.
+
+## 22. The stock-based layout (tabby-v2.0 design; the owner's order of 2026-12-03)
+
+"Redo the control layout around how a musician works, and base it on the stock SMK-37 Pro layout. This replaces every
+navigation, menu and drum request I sent tonight." Sources: M-VAVE's SMK-37 Pro user manual (EN 01 to EN 07, read
+2026-12-03), the panel photograph panel.jpg, and the label strip above the keys. The workflows this is designed
+against are docs/WORKFLOWS.md. Section 21 (the menu of tabby-v1.8) is replaced by this section; its tested functions
+(INIT, the deletes, the song's name, the unsaved question, PADS) are reused.
+
+### 22.1 Every printed label and stock gesture
+
+Stock = what M-VAVE's firmware does (the manual). Tabby now = tabby-v1.7/v1.8. New = this design.
+
+| Label / gesture | Stock (manual) | Tabby now | New |
+| --- | --- | --- | --- |
+| KNOB BANK | knobs 9..16 | held: second functions (+pads: track, mute) | the same; with FADER BANK: PAD BANK |
+| FADER BANK | faders 5..8 | faders on tracks 5..8 | the same |
+| PAD BANK (KNOB BANK + FADER BANK) | pads 17..32 | none | the pad bank: PLAY, CLIPS, SCENES, TRANSPORT (22.3) |
+| < | custom MIDI or "functions on the next page" (the manual uses it for the previous step page) | back (v1.8); before: as PATCH | previous page (bar, clip bank, menu page); in MENU and on its pages: back |
+| > | as <: next page; with GLOBE / SEQ held: the next page of their settings | save, confirm, enter | next page; in MENU: enter; on a question: yes |
+| OCTAVE- / OCTAVE+ | the keys' octave | octave; pad bank on CLIPS/SCENES; bar on STEP (v1.7) | the keys' octave, everywhere |
+| ARP | tap: on/off; held: Arpeggiator page K1..K7 (Mode, Octave, Gate, Swing, Tempo, Rate, Latch); held + the ARP keys | the same, fewer parameters | the same; the ARP keys as printed (22.2) |
+| NOTE REPEAT | held: repeat at the rate; held + K1..K5 (Gate, Swing, Tempo, Rate, Latch) | held: repeat (the track's arpeggiator); KB+: keys/pads focus | the same; the focus moves to the PLAY pad bank |
+| SCALE | held: Scale page (Base K1, Scale K2); out-of-scale keys corrected | CLIPS <> SCENES; pad mode on STEP | SCALE: the stock scale (proposal 22.6); until built the page says `SCALE: NOT IN TABBY YET` |
+| CHORD | held: Chord page (Chord K1, Type K2) | the track back to the scenes; clear a step | CHORD: the stock chord (proposal 22.6); until built: `CHORD: NOT IN TABBY YET` |
+| GLOBE | held: Globe menu (Preset K1, Key Chn K2, Pad Chn K3, Key Vel K4, Pad Vel K5, Pad Aft K6, Pedal K7; > : Rest Factory K8); held + CHN keys / pads: channels | the mixer | tap: MENU; held: GLOBE settings (keys, pads, curves, PADS AND KEYS, MIDI / SYNC); held + the GLOBE keys as printed |
+| BT | held: Bluetooth pairing | CLIPS | BLUETOOTH: on / off and the link (the device's own Bluetooth) |
+| PATCH | held: presets, banks A..D on K1..K4, Latch K5, SAVE K8 | the overview; KB+: sound source | held: PROJECTS (16 slots as banks A..D x 4), K8 SAVE; KB+: SOUND SOURCE |
+| PARA | held: DX7 Algorithm, Feedback, Mono/Poly, Volume, Latch | DX7 quick edit; STEP on CLIPS | held: the track's sound (DX7: the stock four; others: their main parameters) |
+| FX | held: Cutoff, Distortion, Reverb, Delay, Latch | effects; CLIP SETTING on CLIPS; undo on STEP | held: effects only |
+| SEQ | tap: the sequencer; held: Pattern, Mode, Step, Gate, Swing, Tempo, Rate; > : SAVE K7, Clean Pattern K8 | SYNC / MIDI | tap: DRUM EDIT or NOTE EDIT (the selected track's clip); held: SEQ SETTINGS (CLIP, MODE, STEPS, GATE, SWING, TEMPO, RATE; > : SAVE, CLEAR with RESET) |
+| SEQ PLAY | play / stop the sequencer | the song on the song pages; elsewhere the old empty pattern transport (why it "did nothing") | play / stop what the screen shows (22.4) |
+| SEQ REC | step recording (each key to a step, the step moves on) | a take into the clip | stopped: step recording (stock); playing: a live take, quantized |
+| ▶ ⏸ ● ⏪ ⏩ ◁ ▷ UNDO (under the lower pads) | not in the manual (its drawing only); the manual's PAD BANK gives pads 17..32 | nothing | the TRANSPORT pad bank's lower row does exactly that (22.3). Not found in the stock manual: my design, to be checked on the stock firmware by the owner if wanted |
+| ARP keys: UP DOWN INCL EXCL RAND ORDER REPEAT OCT+ LATCH GATE+ GATE- TAP SWING+ SWING- TEMPO+ TEMPO- SYNC, RATE 1/4..1/32T | ARP held + key | nothing | ARP held + key does what it says (22.2) |
+| GLOBE keys: CHN 1..16, PRE 1..8, SC C..B, RESET | GLOBE held + key: key channel, presets; SC: the scale's base; RESET: confirms a clear | nothing | GLOBE held + key does what it says (22.2) |
+| Pads (play) | notes, velocity, aftertouch | notes / the kit; KB+: track, mute | the PLAY bank: the kit by name on a drum track, notes otherwise |
+| Pads (sequencer) | Key mode: 16 steps; Drum mode: 16 drum tracks, pad again: its steps | STEP: steps | DRUM EDIT / NOTE EDIT the stock way (22.5) |
+| K1..K8 | assignable MIDI; on a held page: its parameters | page parameters; K1..K4 CCs on CLIPS | the same |
+
+### 22.2 The key strip
+
+GLOBE held + key: CHN 1..16 (keys 1..16) set the MIDI channel the selected track sends on; PRE 1..8 (keys 17..24)
+load project 1..8; SC C..B (keys 25..36) the scale's base (with SCALE, 22.6); RESET (key 37) is the confirm key of a
+clear (SEQ SETTINGS > CLEAR) and of INIT. GLOBE held + pad 1..16: the pad track's channel.
+ARP held + key: UP, DOWN, INCL (up-down), RAND as the arpeggiator has them; EXCL, ORDER, REPEAT: `NOT IN TABBY YET`;
+OCT+ one more octave of range; LATCH the arpeggiator's hold; GATE+ / GATE-; TAP taps the tempo; SWING+ / SWING-;
+TEMPO+ / TEMPO- one BPM; SYNC the clock INT / MIDI; RATE 1/4 .. 1/32T the rate.
+
+### 22.3 The pad banks (PAD BANK: KNOB BANK + FADER BANK, as printed above them)
+
+| Bank | Upper row | Lower row | Title |
+| --- | --- | --- | --- |
+| PLAY | notes / the kit | notes / the kit | the page's own |
+| CLIPS | the 16 clips of the selected track (< > the bank of 16) | | CLIPS |
+| SCENES | the 16 scenes (< > the bank) | | SCENES |
+| TRANSPORT | track 1..8 | ▶ play, ⏸ stop, ● record, ⏪ previous scene, ⏩ next scene, ◁ ▷ previous / next page, UNDO | TRANSPORT |
+
+PAD BANK goes PLAY, CLIPS, SCENES, TRANSPORT and round. The bank shows on the screen's title. KNOB BANK + pads
+(track, mute) works in every bank as before.
+
+### 22.4 SEQ PLAY
+
+Plays what the screen shows: in DRUM EDIT, DRUM STEPS and NOTE EDIT the edited clip loops on its track (launched,
+from a stopped song: the song starts with that clip launched); on CLIPS, SCENES, TRACKS, SONGS and the mixer: the song.
+Pressed again: stop. The old empty pattern transport is never started.
+
+### 22.5 The pages
+
+Every page: the title big at the top (scale 3), the play state at its right (▶ green, ■, ● red); under it one line
+of where (T8 C01 BAR 1/2, scale 2); at the bottom two lines (scale 2) with what the controls do on this page.
+
+| Page | Reached by | Pads | Knobs | Bottom lines |
+| --- | --- | --- | --- | --- |
+| TRACKS | MENU > TRACKS; the start | play | K1 level, K2 sound, K4 BPM | `KB+PAD SELECT  SEQ EDIT` / `GLOBE MENU` |
+| DRUM EDIT | SEQ on a drum track | the kit by name: tap picks and plays; the picked pad again: DRUM STEPS | K5 drum (all 16), K6 bar | `PAD PICK  AGAIN STEPS` / `PLAY LOOP  REC LIVE` |
+| DRUM STEPS | the picked pad again | the 16 steps of the bar: tap a hit on / off, hold clears the step (every drum) | K6 bar; < > bar | `TAP HIT  HOLD CLEAR` / `SEQ+PAD DRUM  < > BAR` |
+| NOTE EDIT | SEQ on a melodic track | the 16 steps: hold a pad + keys: notes on / off; hold two pads + key: a long note | K1 note, K2 velocity, K3 start, K4 length; < > bar | `HOLD PAD + KEY: NOTE` / `REC STEP  < > BAR` |
+| SEQ SETTINGS | SEQ held | | K1 CLIP, K2 MODE, K3 STEPS, K4 GATE, K5 SWING, K6 TEMPO, K7 RATE; > page 2: TRANSPOSE, DIRECTION, PLAY QUANT, PROGRAM, BANK, NAME, K7 SAVE, K8 CLEAR (+ RESET) | `TURN TO SET  > MORE` / `LET GO: BACK` |
+| CLIPS | PAD BANK; MENU > CLIPS | launch | K1..K4 the song's CCs | `PAD LAUNCH  < > BANK` / `KB+PAD TRACK  FX SCENES` |
+| SCENES | PAD BANK; MENU > SCENES | recall; SEQ REC + empty pad: store | K1 TIMES, K2 THEN, K3 HOLD, K4 JUMP | `PAD RECALL  < > BANK` / `REC+EMPTY PAD STORE` |
+| TRANSPORT | PAD BANK | 22.3 | | the legends of the lower row |
+| MENU | GLOBE tap | | K5 scroll | `K5 SCROLL  > ENTER` / `< BACK  GLOBE CLOSE` |
+| GLOBE | GLOBE held | | K1 KEY CH, K2 PAD CH, K3 KEY CURVE, K4 PAD CURVE, K5 PAD THRESH, K6 PAD SENS, K7 PAD AFTERTOUCH, K8 FIXED VEL; > : MIDI / SYNC | `TURN TO SET  > MORE` / `+KEY: CHN PRE SC RESET` |
+| PROJECTS | PATCH held | K1..K4 bank A..D slot | K8 SAVE | |
+| SONGS, MIXER, PROJECT, SONG, SETTINGS, SHORTCUTS | MENU | | | from section 21 |
+
+The menu (GLOBE tap): DRUMS (DRUM EDIT on the drum track), CLIPS, SCENES, SONGS, MIXER, PROJECT (load, save, init,
+delete), SONG (new, rename, delete), PADS AND KEYS (threshold, sensitivity, curve; also on GLOBE held), MIDI / SYNC,
+SETTINGS, SHORTCUTS, TRACKS. K5 scrolls, > enters, < goes back, GLOBE closes.
+
+### 22.6 Proposals that change what an existing control does (the owner's word needed)
+
+1. SCALE and CHORD: the stock functions (a scale the keys stay in; one key plays a chord). Not in Tabby; until built
+   their pages say so. Their Tabby uses (CLIPS <> SCENES, back to the scenes) move to PAD BANK and to FX on CLIPS.
+2. BT: Bluetooth only (it opened CLIPS).
+3. GLOBE: the menu and the global settings (it opened the mixer; the mixer is MENU > MIXER and GLOBE held + FADERS).
+4. PATCH: the project presets the stock way (it was the overview, then the menu).
+5. SEQ: the clip editor (it opened SYNC / MIDI, now on GLOBE >).
+6. FX: effects only (it was also CLIP SETTING on CLIPS and undo on STEP: undo is the TRANSPORT bank's UNDO pad and
+   SEQ SETTINGS; CLIP SETTING is SEQ held).
+7. Stop all sound: GLOBE held + SEQ PLAY (PATCH + SEQ PLAY before).
+
+### 22.7 Changed by walking the browser panel (2026-12-03, before any firmware)
+
+Walking W1 to W9 in the browser panel (docs/manual/panel/, pictures in docs/manual/panel/walk/) as a first-time user
+changed three things in this section:
+
+1. A message never covers the page's title. It takes the line under the title (the "where" line) for 1.5 s. With the
+   message box at the top (20.3) the first pictures of W1 showed `T8 SELECTED` and `HIT ON 13` where DRUM EDIT and
+   DRUM STEPS should have been.
+2. DRUM EDIT lists the kit by name in two columns of eight: the left column is the upper row of pads (1 to 8), the
+   right column the lower row (9 to 16); the picked drum is highlighted, a drum with hits in the clip is blue. A grid of
+   16 boxes at scale 2 left three letters per name (KIC, SNA).
+3. SEQ REC acts when it is let go alone. Held with a pad (SCENES: an empty pad stores a scene) it does not also start
+   recording. Every bottom line fits 20 characters at scale 2 (`PAD:PICK AGAIN:STEPS`, `REC:STOP NR+PAD:ROLL`).
