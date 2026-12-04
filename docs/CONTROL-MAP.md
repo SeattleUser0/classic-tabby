@@ -1075,8 +1075,8 @@ on a gray bar, and at the bottom `K5 SCROLL  > ENTER` and `< BACK  PATCH CLOSE`.
 | SETTINGS | | | the ACTIONS list (every entry: timbre copy, storage, A2 ...) |
 | SHORTCUTS | | | one screen: the live shortcuts (21.4) |
 
-The unsaved-changes question: choosing another song (SONGS), loading a project (PROJECT > LOAD) or INIT PROJECT while
-something is unsaved asks first: `SONG NOT SAVED` (or `PROJECT NOT SAVED`) with `> SAVE FIRST`, `FX DROP CHANGES`,
+The unsaved-changes question: choosing another song (SONGS) or loading a project (PROJECT > LOAD) while something is
+unsaved asks first (INIT PROJECT asks its own question, INIT PROJECT?, and stores nothing): `SONG NOT SAVED` (or `PROJECT NOT SAVED`) with `> SAVE FIRST`, `FX DROP CHANGES`,
 `< CANCEL`. Before, another song saved the old one by itself and a project load dropped unsaved sounds without a word.
 
 ### 21.3 The path
