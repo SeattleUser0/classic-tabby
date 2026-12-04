@@ -247,7 +247,7 @@ What the pads do with the settings as they come (and did before tabby-v1.8): eac
 
 1. Press SEQ and PARA together for ACTIONS. Turn K1 to PAD SETTINGS and press the > button. The PADS page opens.
 2. K1 PAD THRESHOLD, K2 PAD SENSITIVITY, K3 PAD CURVE, K4 FIXED VELOCITY. Under them: HIT and VEL, the reading and the velocity of the last pad you pressed, so you can try a setting at once.
-3. These are settings of the device, not of a project: they stay when you load another project and are stored by themselves about a second and a half after the last change. PATCH leaves.
+3. These are settings of the device, not of a project: they stay when you load another project and are stored by themselves about a second and a half after the last change. A Full backup keeps them (5.5). PATCH leaves.
 
 | Setting | Values | What it does |
 | PAD THRESHOLD | 1 to 100, 26 as it comes | How hard a pad must be pressed to count at all. 26 is the reading 300 of before; each step is 8: 1 is 100 (the lightest touch), 100 is 892 (only a hard hit counts). A slow press must reach the larger of 512 and this. The per-pad rules against presses nobody made hold at every value: even at 1 the level is far above the pads' resting noise (16 at most, measured). |

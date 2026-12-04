@@ -74,9 +74,10 @@ enum {
     CT_DIAG_TICK_HZ = 24000000,      /* TIMER4 */
     CT_DIAG_REPLY_BYTES = 64,        /* command 25's reply, the protocol's maximum */
     CT_DIAG_KEY_BINS = 8,            /* <0.5, <1, <2, <4, <8, <16, <32, >=32 ms */
-    CT_SETTINGS_BYTES = 40,          /* transfer kind 8 */
+    CT_SETTINGS_BYTES = 44,          /* transfer kind 8; tabby-v1.8: version 2 carries the pad settings (bytes 36..39) */
+    CT_SETTINGS_V1_BYTES = 40,       /* version 1 (to tabby-v1.7): still taken by the import */
     CT_SETTINGS_MAGIC = 0x31534254U, /* "TBS1", little-endian */
-    CT_SETTINGS_VERSION = 1
+    CT_SETTINGS_VERSION = 2
 };
 /* Written by the scan ISRs (app/board/scan.c), read by command 25. */
 extern volatile uint32_t ct_diag_scan_count, ct_diag_scan_last, ct_diag_scan_gap_max;

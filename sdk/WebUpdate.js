@@ -912,7 +912,7 @@
       if(kind===0&&this.tuningBytes)kind=3;
       // The device may have begun even if every start ACK was lost.
       try {
-        const head=await this.query(1,[kind,target]),size=le(head,0,2);check(head.length===2&&(kind?size===(kind===8?40:kind===5?4096:kind===4?4096:kind===3?4264:kind===2?223:156):[4048,4064].includes(size)),'Invalid device file length');   // Task 11: kind 8 = device settings (40)
+        const head=await this.query(1,[kind,target]),size=le(head,0,2);check(head.length===2&&(kind?(kind===8?[40,44].includes(size):size===(kind===5?4096:kind===4?4096:kind===3?4264:kind===2?223:156)):[4048,4064].includes(size)),'Invalid device file length');   // Task 11: kind 8 = device settings (40; 44 from tabby-v1.8 with the pad settings)
         const bytes=new Uint8Array(size);
         for(let at=0;at<size;at+=64){const n=Math.min(64,size-at),part=await this.query(2,[at&255,at>>8,n]);check(part.length===n,'Incomplete file chunk');bytes.set(part,at);}return bytes;
       }
@@ -1066,7 +1066,7 @@
       }
       else if(kind===4){check(this.programs===128,'Update the firmware to use the 128-voice library');bankFile(bytes);}
       else if(kind===5){check(bytes.length===SONG_RECORD,'Invalid song record length');}
-      else if(kind===8){check(this.settingsTransfer&&bytes.length===40,'Invalid device settings length');}   // Task 11: device settings, sent as they are
+      else if(kind===8){check(this.settingsTransfer&&(bytes.length===40||bytes.length===44),'Invalid device settings length');}   // Task 11: device settings, sent as they are
       if(kind>=5&&kind<=8)await this.writeGuard();   // Task 12 A3: the flash kinds
       else {
         bytes=this.projectPayload(bytes);
@@ -1380,8 +1380,8 @@
     const projects=f.projects.map(p=>{if(p.empty)return {slot:p.slot,empty:true};if(p.error)return {slot:p.slot,name:p.name,error:p.error};
       const bytes=dec(p,'project slot '+(p.slot+1),[4048,4064,4264]);projectVersion(bytes);return {slot:p.slot,name:p.name,bytes};});
     check(f.settings&&Number.isInteger(f.settings.clock),'Backup file: settings missing');
-    const kind8=f.settings.kind8?dec(f.settings.kind8,'device settings',[40]):null;
-    if(kind8)check(le(kind8,0,4)===0x31534254&&kind8[4]===1&&le(kind8,36,4)===crc32(kind8.subarray(0,36)),'Backup file: device settings damaged');
+    const kind8=f.settings.kind8?dec(f.settings.kind8,'device settings',[40,44]):null;
+    if(kind8){const end=kind8.length===44?40:36;check(le(kind8,0,4)===0x31534254&&kind8[4]===(end===40?2:1)&&le(kind8,end,4)===crc32(kind8.subarray(0,end)),'Backup file: device settings damaged');}
     check(Array.isArray(f.songs)&&f.songs.length===16&&f.songs.every((s,i)=>s&&s.slot===i),'Backup file: song list incomplete');
     let blockCount=0;
     const songs=f.songs.map(s=>{if(s.empty)return {slot:s.slot,empty:true};
@@ -1406,7 +1406,12 @@
       check(st.state===0,'Song storage is not ready (state '+st.state+'). Wait for the scan or the compaction, then retry. Nothing was changed.');
       check(st.playing===0,'Stop song playback before a restore. Nothing was changed.');}
     // Device and session settings first: track roles decide how the projects load.
-    if(b.settings.kind8){if(this.settingsTransfer)await this.upload(8,0,b.settings.kind8);else notes.push('Device settings are in the file but this firmware cannot take them (no kind 8): not restored.');}
+    if(b.settings.kind8){if(this.settingsTransfer){
+        // tabby-v1.8: a block with the pad settings (44 bytes, version 2) goes to firmware that knows only version 1 (40) without them
+        let k8=b.settings.kind8;const now=await this.download(8);
+        if(k8.length===44&&now.length===40){const v=k8.slice(0,40);v[4]=1;new DataView(v.buffer).setUint32(36,crc32(v.subarray(0,36)),true);k8=v;notes.push('Pad settings are in the file but this firmware has none: not restored.');}
+        await this.upload(8,0,k8);}
+      else notes.push('Device settings are in the file but this firmware cannot take them (no kind 8): not restored.');}
     else notes.push('The file holds no device MIDI settings, track roles or panel preferences (made on firmware without kind 8).');
     if(!b.settings.kind8&&b.settings.radio&&this.radioSettings)await this.radioWrite(b.settings.radio);
     progress(0.03);
@@ -1445,7 +1450,12 @@
       else if(f.empty&&!g.empty)return report('Project slot '+(i+1)+': empty in the file, holds a project on the device (no command can clear a slot)');}
     if(d.current!==b.current)return report('Current slot: file '+(b.current+1)+', device '+(d.current+1));
     {const x=cmp('Workspace',b.workspace,d.workspace);if(x)return report(x);}
-    if(b.settings.kind8){if(d.settings.kind8){const x=cmp('Device settings',b.settings.kind8,d.settings.kind8);if(x)return report(x);}else notes.push('Device settings not compared: this firmware has no kind 8.');}
+    if(b.settings.kind8){if(d.settings.kind8){
+        // tabby-v1.8: the two versions share bytes 5..35; only the version with pad settings (44) on both sides compares them all
+        const f8=b.settings.kind8,g8=d.settings.kind8;let x;
+        if(f8.length===g8.length)x=cmp('Device settings',f8,g8);
+        else{x=cmp('Device settings',f8.subarray(5,36),g8.subarray(5,36));notes.push(f8.length<g8.length?'Pad settings not compared: the file was made before tabby-v1.8.':'Pad settings not compared: this firmware has none.');}
+        if(x)return report(x);}else notes.push('Device settings not compared: this firmware has no kind 8.');}
     else if(b.settings.radio&&d.settings.radio){checked++;if(JSON.stringify(b.settings.radio)!==JSON.stringify(d.settings.radio))return report('Bluetooth settings differ');}
     if(d.settings.clock!==b.settings.clock)return report('Clock mode: file '+b.settings.clock+', device '+d.settings.clock);
     for(let i=0;i<16;i++){const f=b.songs[i],g=d.songs[i];

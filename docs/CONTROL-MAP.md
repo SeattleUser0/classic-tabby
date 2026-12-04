@@ -1011,7 +1011,7 @@ existing control changes: the title PADS at scale 3; K1 to K4 as lines like 20.9
 FIXED VEL; the value at scale 3, CURVE's word at scale 2); under them at scale 2 `HIT 0612  VEL 033` (the last real
 press: its sensor peak and velocity), `DEVICE SETTING`, `PATCH LEAVES`. K5 still selects a track (it does nothing
 here). Device settings: the tuning sector's tail after the panel preferences (app/project.c), stored 1.5 s after
-the last change like the other device settings; not in a project, not (yet) in a Full backup's settings block.
+the last change like the other device settings; not in a project; in a Full backup (the settings block, version 2).
 
 What the pads do with the settings as they come (and did before tabby-v1.8): each pad's sensor reads 0 to 1023. A press counts once the reading rises past 300 (a light tap reads about 300 to 400, a firm hit about 800, the hardest about 1000), stands at least 64 above that pad's own resting noise, and does not end like a spike. A press that rises slowly must reach 512 to sound. The velocity follows an expanding curve: a light tap gives about 12, half force about 31, a firm hit about 67, and 127 from a reading of 957. tabby-v1.4 did not raise the 300: it added the rules about the resting noise and the spike, which stop presses nobody made; a tap that clears 300 cleanly counts as before. Only a very short, sharp tap can now be taken for a spike.
 

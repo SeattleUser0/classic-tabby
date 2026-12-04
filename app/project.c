@@ -1027,14 +1027,17 @@ int groove_settings_export(uint8_t out[CT_SETTINGS_BYTES])
     for (unsigned t = 0; t < 8; ++t) { out[16 + t] = (uint8_t)groove_track_role(t); out[24 + t] = (uint8_t)groove_midi_input_channel(t); }
     memset(out + 32, 0xff, 4);
     if (smk37_panel_preferences_read) smk37_panel_preferences_read(out + 32);
-    put32le(out + 36, ~groove_crc32(~0U, out, 36));
+    pad_feel_read(out + 36);   /* tabby-v1.8 (version 2): PAD THRESHOLD, SENSITIVITY, CURVE, FIXED VELOCITY */
+    put32le(out + 40, ~groove_crc32(~0U, out, 40));
     return 0;
 }
 int groove_settings_import(const uint8_t *in, unsigned bytes)
 {
     _Static_assert(sizeof(struct groove_midi_config) == 8, "settings wire layout");
-    if (!in || bytes != CT_SETTINGS_BYTES || get32le(in) != CT_SETTINGS_MAGIC || in[4] != CT_SETTINGS_VERSION ||
-        get32le(in + 36) != ~groove_crc32(~0U, in, 36) || in[5] > FM1_BLE_CENTRAL || in[6] > GROOVE_CLOCK_MIDI ||
+    /* tabby-v1.8: version 2 (44 bytes, the pad settings at 36..39) or version 1 (40 bytes, as before: the pads stay) */
+    unsigned v2 = bytes == CT_SETTINGS_BYTES && in && in[4] == 2, end = v2 ? 40U : 36U;
+    if (!in || (bytes != CT_SETTINGS_BYTES && bytes != CT_SETTINGS_V1_BYTES) || get32le(in) != CT_SETTINGS_MAGIC || in[4] != (v2 ? 2 : 1) ||
+        (bytes == CT_SETTINGS_V1_BYTES) == v2 || get32le(in + end) != ~groove_crc32(~0U, in, end) || in[5] > FM1_BLE_CENTRAL || in[6] > GROOVE_CLOCK_MIDI ||
         (in[7] & ~GROOVE_RADIO_ALL))
         return GROOVE_PROJECT_INVALID;
     struct groove_midi_config midi;
@@ -1044,6 +1047,7 @@ int groove_settings_import(const uint8_t *in, unsigned bytes)
         if (in[16 + t] > GROOVE_TRACK_OFF || in[24 + t] > 15) return GROOVE_PROJECT_INVALID;
     unsigned panel = !(in[32] == 0xff && in[33] == 0xff && in[34] == 0xff && in[35] == 0xff);
     if (panel && (in[32] >= 8 || in[33] >= 8 || in[34] > 4 || in[35] > 4)) return GROOVE_PROJECT_INVALID;
+    if (v2 && (in[36] < 1 || in[36] > 100 || in[37] < 1 || in[37] > 100 || in[38] >= PAD_CURVES || in[39] < 1 || in[39] > 127)) return GROOVE_PROJECT_INVALID;
     /* Everything is valid: apply. */
     int r = groove_settings_radio((GROOVE_RADIO_ALL ^ in[7]) & GROOVE_RADIO_ALL, in[5]);
     if (r) return GROOVE_PROJECT_INVALID;
@@ -1059,5 +1063,6 @@ int groove_settings_import(const uint8_t *in, unsigned bytes)
         if (smk37_panel_preferences_read) smk37_panel_preferences_read(now);
         if (memcmp(now, in + 32, 4)) { smk37_panel_preferences_apply(in + 32); settings_mark(1); }
     }
+    if (v2) { uint8_t now[4]; pad_feel_read(now); if (memcmp(now, in + 36, 4)) { (void)pad_feel_apply(in + 36); settings_mark(1); } }
     return 0;
 }

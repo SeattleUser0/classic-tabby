@@ -150,8 +150,10 @@ async function populate(lib, c) {
     k[16 + 1] = 1;            /* track 2: LIVE */
     k[24 + 2] = 4;            /* track 3: input channel 5 */
     k[8] = (k[8] & 0xf0) | 6; /* track 1 output channel 7 (config.channel[0] low nibble) */
-    k[36] = 0; k[37] = 0; k[38] = 0; k[39] = 0;
-    const crc = W.crc32(k.subarray(0, 36)); k[36] = crc & 255; k[37] = crc >>> 8 & 255; k[38] = crc >>> 16 & 255; k[39] = crc >>> 24;
+    /* tabby-v1.8: version 2 (44 bytes) carries the pad settings at 36..39 and its CRC at 40; version 1 (40) its CRC at 36 */
+    const end = k.length - 4;
+    if (k.length === 44) { k[36] = 40; k[37] = 70; k[38] = 3; k[39] = 90; }   /* PAD THRESHOLD 40, SENSITIVITY 70, S-CURVE, FIXED 90 */
+    const crc = W.crc32(k.subarray(0, end)); k[end] = crc & 255; k[end + 1] = crc >>> 8 & 255; k[end + 2] = crc >>> 16 & 255; k[end + 3] = crc >>> 24;
     await lib.upload(8, 0, k);
   }
   await lib.query(8, [3]);

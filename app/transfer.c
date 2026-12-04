@@ -122,7 +122,7 @@ static int transfer_begin(unsigned kind, unsigned target, unsigned size, unsigne
     if (kind == 7 && (!writing || target >= SONG_SONGS || size < SONG_BLOCK_HEADER + SONG_PAYLOAD_V3_MIN ||
                       size > SONG_BATCH_BYTES)) return GROOVE_PROJECT_INVALID;
     /* Task 11: kind 8 = the device and session settings (40 bytes, target 0), both ways. */
-    if (kind == 8 && (target || size != CT_SETTINGS_BYTES)) return GROOVE_PROJECT_INVALID;
+    if (kind == 8 && (target || (size != CT_SETTINGS_BYTES && !(writing && size == CT_SETTINGS_V1_BYTES)))) return GROOVE_PROJECT_INVALID;   /* tabby-v1.8: a version-1 block (40) is still taken */
     if (kind == 4 || kind > 8 || (kind == 1 && (target >= GROOVE_TRACKS || size != 156)) ||
         (kind == 2 && (target >= GROOVE_TRACKS || size != sizeof(struct groove_preset))) ||
         (!kind && (target || (size != GROOVE_PROJECT_BYTES && size != GROOVE_PROJECT_LEGACY_BYTES &&

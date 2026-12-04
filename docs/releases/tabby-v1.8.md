@@ -12,8 +12,9 @@ Start clean, delete, name a song, and set how the pads respond, all on the panel
   tabby-v04.15, SHUFFLE and PLAY QUANTIZE before tabby-v04.17, STEP SIZE before tabby-v04.19, DIRECTION before
   tabby-v04.20. A song with EVENT LEAD set plays on older firmware, without the lead. A song with SCENE CH set plays
   on older firmware; the setting is ignored there.
-- The pad settings are stored in the device's settings; firmware before tabby-v1.8 ignores them (the pads are then as
-  they always were), and a Full backup does not carry them yet.
+- The pad settings are stored in the device's settings and carried by a Full backup (its device settings block is
+  version 2 now, 44 bytes). A backup made before tabby-v1.8 restores as before and leaves the pad settings as they are;
+  restored to firmware before tabby-v1.8, a new backup's pad settings are left out (the restore says so).
 - Not released yet: built and tested on this computer and in the simulator while the SMK-37 was away; the device tests
   and the candidate flow follow when it is back.
 
