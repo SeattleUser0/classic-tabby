@@ -1230,4 +1230,7 @@ changed three things in this section:
    right column the lower row (9 to 16); the picked drum is highlighted, a drum with hits in the clip is blue. A grid of
    16 boxes at scale 2 left three letters per name (KIC, SNA).
 3. SEQ REC acts when it is let go alone. Held with a pad (SCENES: an empty pad stores a scene) it does not also start
-   recording. Every bottom line fits 20 characters at scale 2 (`PAD:PICK AGAIN:STEPS`, `REC:STOP NR+PAD:ROLL`).
+   recording. Changed again before the firmware (2026-12-04): SEQ REC acts on the PRESS everywhere a take can start,
+   because a take is judged against the bar line within a grace of 20 ms (the device test recline) and a release comes
+   as late as the player holds the button. On SCENES (the only page where SEQ REC is held with a pad) it starts nothing
+   anyway: alone it shows SEQ REC + PAD - NEW SCENE. The firmware already does this; the browser panel now does too. Every bottom line fits 20 characters at scale 2 (`PAD:PICK AGAIN:STEPS`, `REC:STOP NR+PAD:ROLL`).

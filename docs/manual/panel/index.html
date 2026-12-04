@@ -137,7 +137,7 @@ function buttonDown(b) {
   if (b === 'R') { if (S.page === 'MENU') return menuEnter(); return pageNext(1); }
   if (b === 'OM' || b === 'OP') { if (S.page === 'DRUM STEPS' && S.held.KB) return say('CLIP SHIFTED'); S.octave = Math.max(-2, Math.min(2, S.octave + (b === 'OP' ? 1 : -1))); return say('KEYS: ' + nnum(48 + 12 * S.octave) + ' AND UP'); }
   if (b === 'PLAY') { if (S.held.GLOBE) { turned.GLOBE = true; S.playing = false; return say('ALL SOUND OFF'); } return play(); }
-  if (b === 'REC') return;   /* SEQ REC acts when let go alone: held with a pad it stores a scene instead */
+  if (b === 'REC') { if (S.bank !== 'SCENES') rec(); return; }   /* SEQ REC acts on the press (a take starts on time); on SCENES, held with a pad it stores a scene (CONTROL-MAP 22.7) */
   if (HOLD_PAGES[b]) { S.prev = S.page; S.page = HOLD_PAGES[b]; }
   if (b === 'GLOBE') { S.prevGlobe = S.page; }
   if (b === 'SEQ') { S.prevSeq = S.page; }
@@ -145,7 +145,7 @@ function buttonDown(b) {
 function buttonUp(b) {
   const long = now() - downAt[b] > 400 || turned[b];
   delete S.held[b];
-  if (b === 'REC') { if (!turned.REC) rec(); return; }
+  if (b === 'REC') { if (S.bank === 'SCENES' && !turned.REC) say('SEQ REC + PAD - NEW SCENE'); return; }
   if (b === 'GLOBE') { if (!long) { openMenu(); } else if (S.page === 'GLOBE') go(S.prevGlobe); return; }
   if (b === 'SEQ') { if (!long) { if (S.page === 'DRUM STEPS' || S.page === 'DRUM EDIT' || S.page === 'NOTE EDIT') return; S.drumPick = null; go(editorPage()); } else if (S.page === 'SEQ SETTINGS') go(S.prevSeq); return; }
   if (HOLD_PAGES[b] && S.page === HOLD_PAGES[b] && !S.latch) go(S.prev);
