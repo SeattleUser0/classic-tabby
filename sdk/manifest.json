@@ -67,7 +67,7 @@
                   "sdk/tools/pack/ota.bin":  "ef1f2db89b011fa53e71df363f0122de0ea896618c53fb53e8da676322004541",
                   "sdk/tools/pack/uboot.boot":  "b88747cb72afc554d6ca078594a89f4fdcea5a74d26345b633f8e2524e7e3415",
                   "sdk/Update.html.in":  "11c70f68ca4f4bef0320acd73ddd97a35a85eaf1b84ce2af0cca28509dfc7bf4",
-                  "sdk/WebUpdate.js":  "71e49e8c9c37fa21671a6d07816c62f708d0afd55b4debc6ac84a0b9cd84a026",
+                  "sdk/WebUpdate.js":  "b5972cfa76aae7409489f4b46c7e6c00b3b979cb92b44d6ed3e2c042a0b52339",
                   "sdk/lib/libfm1_engine.a":  "a0acbcf25273225b2224aca4964ba7491d2b0f326af9abd2da366f9ecbdd9527",
                   "sdk/synth.json":  "eb5dac7a1a82640176cbee2bd4a06a1c321061ffe037b8c66e926bbc4c219f79",
                   "sdk/config/linker.ld.in":  "2c453b48f4ba8169de37615f9240f2ebd207fdfc28a2804276f6d14651c0057c"
