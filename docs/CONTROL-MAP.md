@@ -477,7 +477,7 @@ pads in Note mode, here the 16 pads and the 37 keys.
 | CHORD | Clears the selected step. | Discards every unsaved change of the clip and returns to CLIPS. |
 | FX | Undo, four levels. | Redo. |
 | > button | Saves the clip into the song (only while the song is stopped; otherwise STOP TO SAVE). | same |
-| SEQ PLAY | Starts and stops the song. | same |
+| SEQ PLAY | Stopped: starts the song with this clip looping on its track (the other tracks follow scene 1, or what is reserved); playing: stops it. tabby-v2.0 (22.4); before, the song started at scene 1 and a clip in no scene stayed silent. | same |
 | PARA | Back to CLIPS. The clip stays open and unsaved changes are kept. | same |
 | BT | To CLIPS. | same |
 | PATCH | The menu (21). Unsaved changes are kept. | SRC: the source page. |

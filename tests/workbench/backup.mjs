@@ -34,9 +34,10 @@
 //   Run:  /usr/bin/node tests/workbench/backup.mjs NORMAL.wasm DIAG.wasm PROBE.wasm
 //         (or: make backup-test, which builds the three)
 //
-// Version: 0.6
+// Version: 0.7
 //
 // Revision log
+//   v0.7  2026-12-04  tabby-v2.0: SEQ PLAY plays the song, no stock transport: section 8 plays a looping song.
 //   v0.6  2026-11-16  The flash part page (command 25 request 11) on the normal build, and its text.
 //   v0.5  2026-11-08  Task 12 A4: section 5, the normal build has the counters and kind 8 (no
 //                     command 26); the loop profile adds up and counts the hooks.
@@ -314,10 +315,15 @@ check(mverify.pass, 'after the move the file restores and verifies', mverify.dif
   check(lib.tabbyFlags & 1, 'command 27 flag bit 0: writes are refused while playing');
   const transport = async () => (await lib.query(27))[7];
   const press = i => { c.sim_control(0, i, 1); for (let k = 0; k < 20; k++) c.sim_render(); c.sim_control(0, i, 0); for (let k = 0; k < 20; k++) c.sim_render(); };
+  /* tabby-v2.0 (docs/CONTROL-MAP.md 22.4): SEQ PLAY no longer starts the stock pattern transport; it plays the song. A
+   * looping song in slot 6 (selected by remote, as on SCENES) is what runs here. */
+  { const s = W.songEmpty(); s.name = 'GUARD LOOP'; s.tempo = 0; s.rows = [{ block: [1, 0, 0, 0, 0, 0, 0, 0], repeat: 1, loopHere: true, steps: 64 }]; s.events = [];
+    await lib.songWrite(5, W.songRecordBuild(s), new Map([[1, W.songPayloadBuild(Array.from({ length: 64 }, () => ({ probability: 0, alt: false, notes: [] })))]])); }
+  await lib.query(29, [1, 5]); settle(c, 200);
   check(await transport() === 0, 'stopped: command 27 reports the transport stopped');
   const slot0 = await lib.download(0);
-  press(12);                                           // PLAY: the stock transport
-  check(await transport() === 1, 'PLAY: command 27 reports the transport running');
+  press(12);                                           // SEQ PLAY: the song
+  check(await transport() === 1, 'SEQ PLAY: command 27 reports the transport running');
   const PLAYING = /playing/i, CODE76 = /76|playing/i;
   // the workbench refuses before sending (writeGuard) ...
   await refused(lib.saveProject(2, slot0), 'playing: project save refused by the workbench', PLAYING);
@@ -351,7 +357,7 @@ check(mverify.pass, 'after the move the file restores and verifies', mverify.dif
   check(await transport() === 1, 'playing: OCT+ keeps the transport running');
   check(c.sim_flash_revision() === rev, 'playing: nothing reached flash (the preference save waits for the stop)');
   press(12);                                           // stop
-  check(await transport() === 0, 'PLAY again stops the transport');
+  check(await transport() === 0, 'SEQ PLAY again stops the transport');
   settle(c, 3000);
   check(c.sim_flash_revision() !== rev, 'stopped: the deferred settings save runs');
   // and every write works again when stopped
@@ -365,21 +371,20 @@ check(mverify.pass, 'after the move the file restores and verifies', mverify.dif
 }
 {
   /* Task 12 A3: a confirmed erase started while stopped pauses when the transport starts and
-   * finishes after the stop. 30 planted old sectors, one erased per 10 ms poll. */
+   * finishes after the stop. 30 planted old sectors, one erased per 10 ms poll. tabby-v2.0: SEQ PLAY starts the song,
+   * which does not start while song storage erases (busy), so nothing plays and the erase runs on; the pause itself is
+   * left for a transport started from outside (app/song_storage.c, the poll). */
   const image = flashImage(simulator(probePath));
   for (let k = 0; k < 30; k++) { const at = 69632 + 17 * 4096 + (10 + k) * 4096; image.set([0x46, 0x4d, 0x31, 0x53], at); image.fill(0x11, at + 4, at + 32); }
   const c = simulator(probePath, image);
   const lib = await library(c);
   check((c.sim_song_storage_state() & 255) === 2, 'erase pause: 30 old sectors planted (OLD DATA)');
   await lib.eraseOldData();
-  c.sim_control(0, 12, 1); c.sim_render(); c.sim_control(0, 12, 0);   // PLAY right after the erase starts
+  c.sim_control(0, 12, 1); c.sim_render(); c.sim_control(0, 12, 0);   // SEQ PLAY right after the erase starts
   for (let k = 0; k < 10; k++) c.sim_render();
-  const rev = c.sim_flash_revision();
-  for (let k = 0; k < 700; k++) c.sim_render();                        // 2 s of play
-  check((c.sim_song_storage_state() & 255) === 3 && c.sim_flash_revision() === rev, 'erase pause: ERASING waits while playing (no flash write)', (c.sim_song_storage_state() & 255) + ' rev ' + rev + '->' + c.sim_flash_revision());
-  c.sim_control(0, 12, 1); for (let k = 0; k < 20; k++) c.sim_render(); c.sim_control(0, 12, 0);
+  check((await lib.query(27))[7] === 0, 'erase: SEQ PLAY starts nothing while song storage erases');
   for (let k = 0; k < 700; k++) c.sim_render();
-  check((c.sim_song_storage_state() & 255) === 1, 'erase pause: the erase finishes after the stop (READY)');
+  check((c.sim_song_storage_state() & 255) === 1, 'erase: the erase runs on and finishes (READY)');
 }
 
 /* ---- 5. NORMAL (Task 12 A4): the counters and kind 8 are in the normal build; no command 26 ------ */

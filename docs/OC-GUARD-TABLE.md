@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 123 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 124 scripts.
 
 ## Makefile targets
 
@@ -93,7 +93,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/simulator-wasm-smoke.mjs` | tests/simulator-wasm-smoke.mjs:27 |  |
 | `tests/timed-note/make-vectors.py` | tests/timed-note/make-vectors.py:32 |  |
 | `tests/timed-note/run.mjs` | tests/timed-note/run.mjs:25 |  |
-| `tests/workbench/backup.mjs` | tests/workbench/backup.mjs:52 |  |
+| `tests/workbench/backup.mjs` | tests/workbench/backup.mjs:53 |  |
 | `tests/workbench/clips-sim.mjs` | tests/workbench/clips-sim.mjs:30 |  |
 | `tests/workbench/compact-v3-sim.mjs` | tests/workbench/compact-v3-sim.mjs:18 |  |
 | `tests/workbench/devices.mjs` | tests/workbench/devices.mjs:33 |  |
@@ -114,6 +114,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/rig-profile.mjs` | tests/workbench/rig-profile.mjs:22 |  |
 | `tests/workbench/row-events-sim.mjs` | tests/workbench/row-events-sim.mjs:24 |  |
 | `tests/workbench/screen-copy.mjs` | tests/workbench/screen-copy.mjs:20 |  |
+| `tests/workbench/seqplay-sim.mjs` | tests/workbench/seqplay-sim.mjs:22 |  |
 | `tests/workbench/setup-sim.mjs` | tests/workbench/setup-sim.mjs:27 |  |
 | `tests/workbench/song-write.mjs` | tests/workbench/song-write.mjs:28 |  |
 | `tests/workbench/stale-phrases.mjs` | tests/workbench/stale-phrases.mjs:21 |  |

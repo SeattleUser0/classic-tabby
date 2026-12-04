@@ -553,6 +553,25 @@ static void setup_open(unsigned place)
 /* tabby-v1.3: a clip could not be opened, made, copied or recorded into: eight unsaved clips are held (they are
  * written when the song stops), or a take is armed or runs on the open one. */
 static const char *busy_text(void) { return song_unsaved_clips() >= 8U ? "8 UNSAVED - STOP TO SAVE" : "END THE TAKE FIRST"; }
+/* tabby-v2.0 (docs/CONTROL-MAP.md 22.4): SEQ PLAY plays what the screen shows, on every page. A playing song stops.
+ * Stopped: with a clip open (edit_track < 8) that clip is launched on its track first (stopped, song_clip_launch
+ * reserves it and the song starts with it looping); 255: the song selected on SCENES plays; 254: the loaded one. The stock pattern
+ * transport is never started; a running one is stopped. -1: the MIDI post must be retried (the caller returns 0). */
+static int seq_play(uint32_t now, unsigned edit_track, unsigned edit_place)
+{
+    struct song_status st; song_status_read(&st);
+    struct groove_view view; groove_get_view(track, cursor, &view);
+    if (st.playing) { song_stop(); return 0; }
+    if (view.playing) return post(0xfc, 0, 0, 1) ? 0 : -1;
+    if (edit_track == 255 && song_loaded() != song_select) (void)song_load(song_select);   /* 254: the loaded song as it is */
+    int l = edit_track < 8 ? song_clip_launch(edit_track, edit_place) : 0;
+    int r = song_play();
+    if (r == SONG_EMPTY) announce("NO SONG - MENU: SONG NEW", now + 2000U);
+    else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
+    else if (r) announce("SONG STORAGE BUSY", now + 2000U);
+    else if (l) announce("CLIP NOT IN THE SONG YET", now + 2000U);
+    return 0;
+}
 static const char *setup_do(void)
 {
     struct song_edit_info ei; song_edit_info(&ei);
@@ -2593,16 +2612,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         }
         if (d) { const char *m = setup_edit(d); if (m) announce(m, now + 2000U); cache->middle_cache = ~0U; }
         if (pressed & BUTTON(SAVE)) { announce(setup_do(), now + 2000U); cache->middle_cache = ~0U; }
-        if (pressed & BUTTON(PLAY)) {
-            struct song_status st; song_status_read(&st);
-            if (st.playing) song_stop();
-            else {
-                int r = song_play();
-                if (r) announce(r == SONG_EMPTY ? "NO SONG - MENU: SONG NEW" : "SONG CANNOT START", now + 2000U);
-                else { struct groove_view view; groove_get_view(track, cursor, &view);
-                       if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
-            }
-        }
+        if ((pressed & BUTTON(PLAY)) && seq_play(now, 254, 0) < 0) return 0;   /* tabby-v2.0: 22.4 */
         goto controls_done;
     }
     if (page == CLIP_STEPS) {
@@ -2687,16 +2697,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             if (controls->encoders[5]) (void)song_edit_note_adjust(step_sel, which, 2, controls->encoders[5] * 60);
             if (controls->encoders[6] && song_edit_note_adjust(step_sel, 0, 3, controls->encoders[6]) == SONG_FULL) announce("CLIP FULL", now + 1500U);
         }
-        if (pressed & BUTTON(PLAY)) {
-            struct song_status st; song_status_read(&st);
-            if (st.playing) song_stop();
-            else {
-                int r = song_play();
-                if (r) announce(r == SONG_EMPTY ? "NO SONG - MENU: SONG NEW" : "SONG CANNOT START", now + 2000U);
-                else { struct groove_view view; groove_get_view(track, cursor, &view);
-                       if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
-            }
-        }
+        if ((pressed & BUTTON(PLAY)) && seq_play(now, ei.track, ei.place) < 0) return 0;   /* tabby-v2.0 (22.4): the edited clip loops */
         goto controls_done;
     }
     /* Task 06 (c): on the song pages SCL switches SONG and TRACK LAUNCH, ENV sends the
@@ -2876,18 +2877,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                   if (!st.playing && jr >= 0) announce(jr ? "TAKEN BACK - FROM SCENE 1" : "RESERVED FOR SEQ PLAY", now + 1500U);
                   else if (jr) announce("NO SUCH SCENE / NOT PLAYING", now + 1500U); }
             }
-        if (pressed & BUTTON(PLAY)) {
-            if (st.playing) song_stop();
-            else {
-                if (song_loaded() != song_select) (void)song_load(song_select);
-                int r = song_play();
-                if (r == SONG_EMPTY) announce("NO SONG - MENU: SONG NEW", now + 2000U);
-                else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
-                else if (r) announce("SONG STORAGE BUSY", now + 2000U);
-                else { struct groove_view view; groove_get_view(track, cursor, &view);
-                       if (view.playing && !post(0xfc, 0, 0, 1)) return 0; } /* stock patterns stop */
-            }
-        }
+        if ((pressed & BUTTON(PLAY)) && seq_play(now, 255, 0) < 0) return 0;   /* tabby-v2.0: 22.4 */
         goto controls_done;
     }
     if (page == TRACK_LAUNCH) {
@@ -2957,18 +2947,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                 clip_hold_pad = 255;
             }
         }
-        if (pressed & BUTTON(PLAY)) {
-            if (st.playing) song_stop();
-            else {
-                if (song_loaded() != song_select) (void)song_load(song_select);
-                int r = song_play();
-                if (r == SONG_EMPTY) announce("NO SONG - MENU: SONG NEW", now + 2000U);
-                else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
-                else if (r) announce("SONG STORAGE BUSY", now + 2000U);
-                else { struct groove_view view; groove_get_view(track, cursor, &view);
-                       if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
-            }
-        }
+        if ((pressed & BUTTON(PLAY)) && seq_play(now, 255, 0) < 0) return 0;   /* tabby-v2.0: 22.4 */
         goto controls_done;
     }
     if (page == SOURCE) {
@@ -3216,13 +3195,9 @@ controls_done:
         if (page != STEPS) seq_down = 0;
     }
     if (page != old_page && page != ARP_EDIT) arp_down = arp_long = 0;
-    if ((pressed & BUTTON(PLAY)) && !play_handled) {
-        struct groove_view view;
-        groove_get_view(track, cursor, &view);
-        uint8_t command = view.playing ? 0xfc : 0xfb;   /* Task 12 A2: no count-in start (0xfa) */
-        if (song_playing()) song_stop(); /* Task 03 d: PLAY anywhere stops a playing song */
-        else if (!post(command, 0, 0, 1)) return 0;
-    }
+    /* tabby-v2.0 (22.4): on every other page SEQ PLAY plays the song too; it never starts the empty stock pattern
+     * transport any more (why SEQ PLAY "did nothing" on most pages, the owner 2026-12-03). */
+    if ((pressed & BUTTON(PLAY)) && !play_handled && seq_play(now, 255, 0) < 0) return 0;
     unsigned mode = navigation_mode();
     if (mode != old_mode || page != old_page) {
         blocked_keys |= old_keys;
