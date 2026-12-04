@@ -674,6 +674,7 @@ Pictures: mixer fx arp | The mixer (GLOBE): mute and solo in two rows like the p
 
 - GLOBE: tap to open the mixer. Pads 1 to 8 mute. Pads 9 to 16 solo. Tap GLOBE again to leave.
 - FADER BANK: moves the four faders between tracks 1 to 4 and 5 to 8. Move a fader through its shown level to take over.
+- KNOB BANK + FADER BANK (PAD BANK, tabby-v2.0): hold KNOB BANK and press FADER BANK to give the pads their next bank: CLIPS, then SCENES, then TRANSPORT, then back to the page you were on, where the pads play again. On TRANSPORT the upper pads choose track 1 to 8 and the lower pads do what is printed under them: play, stop, record (as SEQ REC on CLIPS), the scene before, the scene after, the clip bank back, the clip bank on (clips 1-16, 17-32 ...) and undo. < goes back to the page you came from.
 
 
 5. USING THE WORKBENCH

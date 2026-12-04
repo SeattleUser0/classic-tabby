@@ -1176,6 +1176,25 @@ TEMPO+ / TEMPO- one BPM; SYNC the clock INT / MIDI; RATE 1/4 .. 1/32T the rate.
 PAD BANK goes PLAY, CLIPS, SCENES, TRANSPORT and round. The bank shows on the screen's title. KNOB BANK + pads
 (track, mute) works in every bank as before.
 
+The firmware (2026-12-04): PAD BANK is FADER BANK pressed while KNOB BANK is held (FADER BANK alone still switches
+the faders). From any page the first press opens CLIPS and remembers that page; then SCENES, TRANSPORT, and back to
+the remembered page (the PLAY bank). The message says PAD BANK: CLIPS (and so on) on the where line.
+The TRANSPORT page, every line at scale 2 or more:
+
+| Rows (y) | What |
+| --- | --- |
+| 35 to 58 | TRANSPORT, scale 3, accent |
+| 60 to 75 | where: `T1  CLIPS 01-16` (the selected track, the CLIPS bank that ◁ ▷ move) |
+| 82 to 105 | the upper pads, eight cells of 30: T1 to T8; the selected track in its color |
+| 110 to 133 | the lower pads: `PL ST RC S- S+ B- B+ UN` (▶ ⏸ ● ⏪ ⏩ ◁ ▷ UNDO as printed); PL green while playing, RC red while recording |
+| 144 to 159 | `SCENE 001  PLAYING` (or STOPPED, or the scene reserved for SEQ PLAY) |
+| 200 to 233 | `PADS AS PRINTED` / `PAD BANK: NEXT BANK` |
+
+The lower pads: ▶ plays (SEQ PLAY's song, 22.4) and does nothing while playing; ⏸ stops; ● is SEQ REC as on CLIPS
+(the selected track's clip); ⏪ ⏩ the scene before or after the one playing (queued as a SCENES pad; stopped: reserved);
+◁ ▷ the CLIPS bank (the browser panel left them without an action); UNDO undoes the open clip's last edit or take.
+< goes back to the remembered page.
+
 ### 22.4 SEQ PLAY
 
 Plays what the screen shows: in DRUM EDIT, DRUM STEPS and NOTE EDIT the edited clip loops on its track (launched,

@@ -362,7 +362,8 @@ void smk37_control_event(unsigned kind,unsigned id,int value)
         }
         if(value) {
             if(physical_buttons&1U)shifted_buttons|=bit&((1U<<9)|(1U<<12)|(1U<<15));
-            if(id==1) {bank^=1;pickup=15;}
+            if(id==1 && (physical_buttons&1U))smk37_screen_page(SMK37_PAGE_PADBANK);   /* tabby-v2.0 (docs/CONTROL-MAP.md 22.3): PAD BANK */
+            else if(id==1) {bank^=1;pickup=15;}
             else if(id==7 && !(physical_buttons&1U)) {
                 /* tabby-v04.22: NOTE REPEAT held = note repeat (its printed meaning): the arpeggiator of the key track
                  * and of the pad track is on for as long as the button is down (a held key or pad repeats at the ARP
