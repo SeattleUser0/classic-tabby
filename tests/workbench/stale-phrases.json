@@ -8,7 +8,7 @@
   ],
   "phrases": [
     {"phrase": "UPLOAD FROM THE WEB WORKBENCH", "why": "tabby-v1.8: an empty slot names NEW SONG too; the old screen text"},
-    {"phrase": "NO SONG - UPLOAD FROM WORKBENCH", "why": "tabby-v1.8: the message is NO SONG - NEW SONG ON ACTIONS"},
+    {"phrase": "NO SONG - UPLOAD FROM WORKBENCH", "why": "tabby-v1.8: the message is NO SONG - MENU: SONG NEW"},
     {"phrase": "HOLD A PAD, SEQ REC", "why": "tabby-v1.8: a new clip is an empty pad pressed, then SEQ REC (no hold)"},
     {"phrase": "name is changed in the workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},
     {"phrase": "its name in the web workbench", "why": "tabby-v1.8: a song is named on CLIP SETTING"},

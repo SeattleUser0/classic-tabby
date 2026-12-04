@@ -195,9 +195,17 @@ enum { OVERVIEW, STEPS, FM_EDIT, FM_ENV, FM_LFO, TONE_EDIT, MIX, BLE, PROJECT, N
        SONG, /* Task 03 d: song mode, page 19 (ACTIONS "SONG MODE", web shortcut 19) */
        TRACK_LAUNCH /* Task 06 c: per-track launching, page 20 (SCL from the SONG page, web shortcut 20) */,
        CLIP_STEPS /* Goal 6: the STEP page, page 21: the steps of the clip being edited (EDIT from the CLIPS page) */,
-       CLIP_SETUP /* tabby-v04.10: the CLIP SETTING page, page 22 (FX from the CLIPS page): the selected clip's and the song's settings */ };
-enum { OCT_DOWN, OCT_UP, FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC };
+       CLIP_SETUP /* tabby-v04.10: the CLIP SETTING page, page 22 (FX from the CLIPS page): the selected clip's and the song's settings */,
+       MENU /* tabby-v1.8: the menu, page 23 (PATCH; docs/CONTROL-MAP.md 21) */ };
+enum { OCT_DOWN, OCT_UP, FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC, LEFT /* tabby-v1.8: <, BACK (it was HOME) */ };
 #define BUTTON(b) (1U << (b))
+static void menu_draw(void);   /* tabby-v1.8: the menu (docs/CONTROL-MAP.md 21) */
+enum { M_MAIN, M_TRACK, M_CLIP, M_SONGS, M_PROJECT, M_PROJECTS, M_SONG, M_SONG_SLOTS, M_SOUND, M_MIDI, M_SHORTCUTS, M_ASK };
+enum { ASK_NEW_SONG, ASK_DELETE_SONG, ASK_DELETE_PROJECT, ASK_INIT_PROJECT, ASK_SONG_UNSAVED, ASK_PROJECT_UNSAVED };
+struct menu_frame { uint8_t level, sel, purpose, arg; };
+static struct menu_frame menu_stack[6] = {{M_MAIN, 0, 0, 0}};
+static uint8_t menu_depth = 1, menu_from = OVERVIEW, menu_left_page = 255, menu_left_depth = 1, menu_names_rev;
+
 static const uint16_t colors[8] = {0x3c9f, 0x07bf, 0x4eae, 0x06d4, 0xac9f, 0xed18, 0xff06, 0xfba5};
 static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 /* Classic Tabby (Task 03 a): the sampler is not selectable; SOURCE_CHOICES excludes it.
@@ -216,28 +224,18 @@ static const char *const actions[] = {"COPY TIMBRE", "PASTE TIMBRE", "STOP ALL /
      * pass on demand (app/midi_router.c). Off at boot; the entry's text shows the state. */
     , "A2 FAST MIDI: ON"
 #endif
-    /* tabby-v1.8 (the owner's request of 2026-12-03; docs/CONTROL-MAP.md 2.2): after everything that was there */
-    , "PAD SETTINGS", "INIT PROJECT", "DELETE SONG", "DELETE PROJECT"
     };
-enum { ACT_COPY_TIMBRE, ACT_PASTE_TIMBRE, ACT_STOP_ALL, ACT_ERASE_OLD, ACT_SONG_MODE, ACT_COMPACT, ACT_SEND_SETUP, ACT_NEW_SONG,
-#ifdef CT_A2
-       ACT_A2,
-#endif
-       ACT_PAD_SETTINGS, ACT_INIT_PROJECT, ACT_DELETE_SONG, ACT_DELETE_PROJECT };
-enum { ACTION_ROWS = 9 };   /* entries on the screen at a time: the list moves up by one for each entry past the ninth */
+/* tabby-v1.8: PAD SETTINGS, INIT PROJECT, DELETE SONG and DELETE PROJECT are in the menu (docs/CONTROL-MAP.md 21), not here */
+enum { ACT_COPY_TIMBRE, ACT_PASTE_TIMBRE, ACT_STOP_ALL, ACT_ERASE_OLD, ACT_SONG_MODE, ACT_COMPACT, ACT_SEND_SETUP, ACT_NEW_SONG, ACT_A2 };
 enum { ACTION_COUNT = sizeof actions / sizeof actions[0] };
 static unsigned source_preview, action, action_confirm, tone_clip_ready;
 /* Task 12 A1: the question the ACTIONS page asks before a destructive entry runs. */
 static unsigned song_select;   /* defined with the SONG page's state below */
-static unsigned delete_project_slot;   /* tabby-v1.8: the slot DELETE PROJECT names (K2 on ACTIONS) */
 static void two_digits(char *at, unsigned n) { at[0] = (char)('0' + n / 10U); at[1] = (char)('0' + n % 10U); }
 static const char *confirm_prompt(void)
 {
     static char ask[] = "NEW SONG IN SLOT 00? - > CONFIRMS";
     ask[17] = (char)('0' + (song_select + 1U) / 10); ask[18] = (char)('0' + (song_select + 1U) % 10);
-    if (action == ACT_INIT_PROJECT) return "INIT PROJECT? - > CONFIRMS";
-    if (action == ACT_DELETE_SONG) { static char q[] = "DELETE SONG 00? - > CONFIRMS"; two_digits(q + 12, song_select + 1U); return q; }
-    if (action == ACT_DELETE_PROJECT) { static char q[] = "DELETE PROJECT 00? - > CONFIRMS"; two_digits(q + 15, delete_project_slot + 1U); return q; }
     return action == ACT_ERASE_OLD ? "ERASE OLD DATA? - > CONFIRMS" : action == ACT_COMPACT ? "COMPACT SONG STORAGE? - > CONFIRMS" : action == ACT_NEW_SONG ? ask : "REPLACE TIMBRE? - > CONFIRMS";
 }
 static struct groove_preset tone_clip;
@@ -357,6 +355,33 @@ static void project_refresh(void)
 {
     project_stored_result = groove_project_info(project_slot, project_stored);
     project_drawn_revision = groove_project_revision();
+}
+/* tabby-v1.8: ACTIONS' and the menu's destructive entries (docs/CONTROL-MAP.md 2.2); stopped only; they say what they did */
+static const char *do_init_project(void)
+{
+    if (ct_transport_running() || song_playing()) return "STOP THE SONG FIRST";
+    int e = groove_project_reset();
+    if (!e) { e = song_init_loaded(); if (e == SONG_EMPTY) e = 0; }
+    if (!e) { song_mute_bits = 0; memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; }
+    return e ? "INIT FAILED" : "PROJECT INITIALIZED - NOT SAVED";
+}
+static const char *do_delete_song(unsigned s)
+{
+    static char said[24];
+    if (ct_transport_running() || song_playing()) return "STOP THE SONG FIRST";
+    int e = song_delete(s);
+    if (!e) { memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; }
+    strcpy(said, e == SONG_EMPTY ? "SLOT 00 IS EMPTY" : "SONG 00 DELETED"); two_digits(said + 5, s + 1U);
+    return e && e != SONG_EMPTY ? "SONG STORAGE NOT READY" : said;
+}
+static const char *do_delete_project(unsigned s)
+{
+    static char said[24];
+    if (ct_transport_running() || song_playing()) return "STOP THE SONG FIRST";
+    int e = groove_project_delete_slot(s);
+    strcpy(said, e == GROOVE_PROJECT_EMPTY ? "SLOT 00 IS EMPTY" : "PROJECT 00 DELETED"); two_digits(said + (e == GROOVE_PROJECT_EMPTY ? 5 : 8), s + 1U);
+    project_refresh();
+    return e && e != GROOVE_PROJECT_EMPTY ? "DELETE FAILED" : said;
 }
 static void preset_refresh(void)
 {
@@ -652,6 +677,27 @@ static void note_name(unsigned note, char out[12])
     decimal(oct, (int)(note / 12) - 1, 1);
     strcpy(out + n, oct);
 }
+/* tabby-v1.8 (docs/CONTROL-MAP.md 21.6): a note as name and number, "C2 36"; and on a drum track its drum's name */
+static void note_full(unsigned note, char out[12])
+{
+    note_name(note, out);
+    unsigned n = (unsigned)strlen(out);
+    out[n++] = ' ';
+    decimal(out + n, (int)note, 1);
+}
+static const char *drum_name(unsigned t, unsigned note)
+{
+    static const char *const shorts[] = {"BD", "SD", "LT", "MT", "HT", "RIM", "CLAP", "COW", "CYM", "OH", "CH"};
+    static const char *const longs[] = {"KICK", "SNARE", "LO TOM", "MID TOM", "HI TOM", "RIM", "CLAP", "COWBELL", "CYMBAL", "OP HAT", "CL HAT"};
+    unsigned pads = groove_pad_count(t);
+    for (unsigned p = 0; p < pads; ++p)
+        if (groove_pad_note(t, p) == note) {
+            const char *l = groove_pad_label(t, p);
+            for (unsigned k = 0; k < 11; ++k) if (l && !strcmp(l, shorts[k])) return longs[k];
+            return l;
+        }
+    return NULL;
+}
 static uint32_t signature(uint32_t seed, const void *bytes, unsigned n)
 {
     const uint8_t *p = bytes;
@@ -854,7 +900,7 @@ static __attribute__((noinline)) void sync_draw(const struct groove_view *v)
         if (peak) { decimal(line + 4, (int)peak, 4); line[8] = ' '; decimal(line + 13, (int)vel, 3); }
         plain_text(4, 172, line);
         dim_text(4, 200, "DEVICE SETTING");
-        dim_text(4, 218, "PATCH LEAVES");
+        dim_text(4, 218, "< BACK  PATCH MENU");
         return;
     }
     if (seq_page == SEQ_MIDI_TRACK) {
@@ -929,14 +975,14 @@ static __attribute__((noinline)) void project_draw(void)
     if (cache->row_cache[0] != sig) {
         cache->row_cache[0] = sig;
         erase(0, 146, 240, 42);
-        if (project_reload) { big_text(4, 146, "OVERWRITE?", AMBER); plain_text(4, 172, "> YES  PATCH NO"); }
+        if (project_reload) { big_text(4, 146, "OVERWRITE?", AMBER); plain_text(4, 172, "> YES  < NO"); }
         else plain_text(4, 150, ">: WRITE PROJECT");
     }
     if (cache->hint_cache != 1U) {
         cache->hint_cache = 1U;
         dim_text(4, 76, "K1 CURSOR K2 LETTER");
         dim_text(4, 126, "K5/K7 CHOOSE SLOT");
-        dim_text(4, 222, "PATCH BACK");
+        dim_text(4, 222, "< BACK  PATCH MENU");
     }
     sig = (unsigned)(project_result + 16) | (project_operation << 16);
     if (cache->row_cache[1] == sig) return;
@@ -972,7 +1018,7 @@ static __attribute__((noinline)) void preset_draw(void)
     plain_text(4, 152, "> SAVE");
     dim_text(4, 170, "PADS 1-16: LOAD");
     if (project_result) big_text(4, 198, project_result == GROOVE_PROJECT_EMPTY ? "EMPTY SLOT" : "LOAD FAILED", AMBER);
-    else { dim_text(4, 200, "PATCH BACK"); dim_text(4, 218, "PATCH + >: UNDO"); }
+    else { dim_text(4, 200, "< BACK  PATCH MENU"); dim_text(4, 218, "PATCH + >: UNDO"); }
 }
 static __attribute__((noinline)) void effects_draw(void)
 {
@@ -1113,6 +1159,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             sig = signature(sig, &ei, sizeof ei);
             sig = sig * 33U + step_bar + ((unsigned)step_sel << 4) + ((unsigned)step_cursor << 12) + ((unsigned)step_pitch << 16) + ((unsigned)step_pads_toggle << 23) + ((unsigned)st.playing << 24);
         }
+        if (visible == MENU) { sig = signature(sig, menu_stack, sizeof menu_stack) * 33U + menu_depth + ((unsigned)menu_names_rev << 8) + ((unsigned)track << 16) + ((unsigned)pad_focus << 20); }   /* tabby-v1.8 */
         if (visible == ARP_EDIT) {
             sig = sig * 33U + track + (groove_arp_enabled(track) << 8) + (arp_page << 9);
             for (unsigned i = 0; i < 6; ++i) sig = sig * 33U + groove_arp_setting(track, i);
@@ -1132,6 +1179,9 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
     erase(0, 33, 240, 207);
     cache->hint_cache = ~0U;
     memset(cache->foot_cache, 0xff, sizeof cache->foot_cache);
+    if (visible == MENU) {
+        menu_draw();   /* tabby-v1.8 */
+    } else
     if (visible == SOURCE) {
         /* tabby-v1.1 (docs/CONTROL-MAP.md 20.11) */
         big_text(4, 35, source_names[source_preview], ACCENT);
@@ -1149,22 +1199,18 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
         static const char *const hints[] = {"FOLLOWS THE PROJECT", "KEEPS SOUND ON LOAD", "K2 LEFT: ENABLE"};
         dim_text(4, 172, source_preview == groove_source_type(track) ? hints[role] : "CHANGE CLEARS STEPS");
         plain_text(4, 200, "K1 / PADS CHOOSE");
-        dim_text(0, 218, role == GROOVE_TRACK_OFF ? "K2 ENABLES  PATCH BK" : "> APPLY  PATCH BACK");
+        dim_text(0, 218, role == GROOVE_TRACK_OFF ? "K2 ENABLES  < BACK" : "> APPLY  < BACK");
     } else if (visible == ACTIONS) {
         /* Task 11: the USER size the SDK validated, the song storage state and the free / reclaimable storage, so
          * the probe's result can be read on the device without a monitor. tabby-v1.1: the entries at scale 2, a
          * question as the amber box (banner_text). */
         char diag_user[40], diag_song[40];
         ct_diag_storage_lines(diag_user, diag_song);
-        unsigned first = action >= ACTION_ROWS ? action - (ACTION_ROWS - 1U) : 0U;   /* tabby-v1.8: twelve entries, nine at a time */
-        for (unsigned i = first; i < first + ACTION_ROWS && i < ACTION_COUNT; ++i) {
-            unsigned y = 34 + (i - first) * 17;
+        for (unsigned i = 0; i < ACTION_COUNT; ++i) {
+            unsigned y = 34 + i * 17;
             uint16_t bg = i == action ? PANEL : BACK;
             paint_fill(0, y, 240, 16, bg);
             const char *label = actions[i];
-            static char del_song[] = "DELETE SONG 00", del_project[] = "DELETE PROJECT 00";
-            if (i == ACT_DELETE_SONG) { two_digits(del_song + 12, song_select + 1U); label = del_song; }
-            if (i == ACT_DELETE_PROJECT) { two_digits(del_project + 15, delete_project_slot + 1U); label = del_project; }
 #ifdef CT_A2
             if (i == ACT_A2 && !ct_a2_get()) label = "A2 FAST MIDI: OFF";   /* Task 15; v0.8: on at boot */
 #endif
@@ -1172,7 +1218,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
         }
         plain_text(0, 191, diag_song);
         accent_text(0, 208, diag_user);
-        dim_text(0, 225, action == ACT_NEW_SONG || action == ACT_DELETE_SONG || action == ACT_DELETE_PROJECT ? "K2 SLOT    > DOES IT" : "K1/K5 PICK > DOES IT");
+        dim_text(0, 225, "K1/K5 PICK > DOES IT");
     } else if (visible == SONG) {
         /* Task 03 d: song mode. tabby-v1.1 (docs/CONTROL-MAP.md 20.6): song, scene and what comes next at scale 3. */
         struct song_status st; song_status_read(&st);
@@ -1234,7 +1280,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
         } else {
             big_text(3, 78, st.error == (unsigned)(SONG_FULL & 255) ? "TOO MANY BLKS" : "NO SONG HERE", AMBER);
             dim_text(4, 104, "UPLOAD: WORKBENCH");
-            dim_text(4, 122, "OR ACTIONS: NEW SONG");
+            dim_text(4, 122, "OR MENU: SONG NEW");
         }
     } else if (visible == TRACK_LAUNCH) {
         /* Task 17 Goal 4. tabby-v1.1 (docs/CONTROL-MAP.md 20.5): song and scene at scale 3; a cell per track in two
@@ -1341,7 +1387,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             else if (i == SET_CLICK) strcpy(val, modes[song_setting(SONG_SET_CLICK)]);
             else if (i == SET_CLICK_OUT) strcpy(val, outs[song_setting(SONG_SET_CLICK_OUT)]);
             else if (i == SET_CLICK_CH) decimal(val, (int)song_setting(SONG_SET_CLICK_CH) + 1, 2);
-            else if (i == SET_CLICK_NOTE) { char nn[12]; note_name(song_setting(SONG_SET_CLICK_NOTE), nn); decimal(val, (int)song_setting(SONG_SET_CLICK_NOTE), 3); strcat(val, " "); strcat(val, nn); }
+            else if (i == SET_CLICK_NOTE) note_full(song_setting(SONG_SET_CLICK_NOTE), val);   /* tabby-v1.8: C#2 37 */
             else if (i == SET_CLICK_LEVEL) strcpy(val, levels[song_setting(SONG_SET_CLICK_LEVEL)]);
             else if (i == SET_EVENT_LEAD) { static const char *const leads[] = {"OFF", "1/32", "1/16", "1/8", "1/4"}; strcpy(val, leads[song_setting(SONG_SET_EVENT_LEAD)]); }
             else if (i == SET_SCENE_CH) { unsigned sc = song_setting(SONG_SET_SCENE_CH); if (sc) decimal(val, (int)sc, 2); else strcpy(val, "OFF"); }   /* tabby-v1.7 */
@@ -1367,10 +1413,10 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
          * pads, the selected step's notes on one line, the chosen note's values in the knob line. */
         struct song_edit_info ei; song_edit_info(&ei);
         const uint8_t *clip = song_edit_clip();
-        big_text(3, 35, "STEP CLIP", ACCENT); big_number(183, 35, ei.place + 1, 2, TEXT);
+        { char where[16] = "T1>C00>STEPS"; where[1] = (char)('1' + ei.track); two_digits(where + 4, ei.place + 1U); big_text(3, 35, where, ACCENT); }   /* tabby-v1.8: the path (21.3) */
         unsigned bars = (ei.steps + 15U) / 16U;
-        dim_text(4, 60, "BAR"); small_number(46, 60, step_bar + 1U, 1, ACCENT); dim_text(58, 60, "/"); small_number(70, 60, (int)bars, 1, TEXT);
-        dim_text(96, 60, "LEN"); small_number(138, 60, ei.steps, 3, TEXT);
+        dim_text(4, 60, "K6 BAR"); small_number(82, 60, step_bar + 1U, 1, ACCENT); dim_text(94, 60, "/"); small_number(106, 60, (int)bars, 1, TEXT);   /* tabby-v1.8 */
+        dim_text(124, 60, "L"); small_number(136, 60, ei.steps, 3, TEXT);
         dim_text(192, 60, ei.quantize ? "Q ON" : "QOFF");
         dim_text(4, 77, "EV"); small_number(34, 77, ei.events, 3, ei.events >= CLIP_V3_EVENTS_MAX ? AMBER : TEXT); dim_text(70, 77, "/512");
         dim_text(132, 77, "UN"); small_number(158, 77, ei.undo, 1, TEXT); dim_text(184, 77, "RE"); small_number(210, 77, ei.redo, 1, TEXT);
@@ -1382,8 +1428,10 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             if (n) number(x + 8, y + 3, n > 9 ? 9 : (int)n, 1, 2, BACK, c);
             if (inside && step_sel == step) { frame(x, y, 28, 19, ACCENT); frame(x + 1, y + 1, 26, 17, ACCENT); }
         }
-        char name[12]; note_name(step_pitch, name); name[4] = 0;
-        dim_text(4, 138, step_pads_toggle == 2 ? "PADS INPUT" : step_pads_toggle ? "PADS TOGGLE" : "PADS SELECT"); color_text(156, 138, name, step_pads_toggle ? AMBER : TEXT);
+        /* tabby-v1.8 (21.6): the pad mode, the note as name and number, the drum's name on a drum track */
+        char name[12]; note_full(step_pitch, name);
+        dim_text(4, 138, step_pads_toggle == 2 ? "INPUT" : step_pads_toggle ? "TOGGLE" : "SELECT"); color_text(84, 138, name, step_pads_toggle ? AMBER : TEXT);
+        { const char *dn = drum_name(ei.track, step_pitch); if (dn) color_text(168, 138, dn, TEXT); }
         unsigned shown = 0;
         if (clip && step_sel != 255 && step_sel < ei.steps) {
             uint16_t idx[6]; unsigned n = clip_v3_step_notes(clip, step_sel, idx, 6), mod = clip_v3_step_mod(clip, step_sel) & 7U;
@@ -1403,14 +1451,15 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
                 st[0] = start < 0 ? '-' : '+'; decimal(st + 1, start < 0 ? -start : start, 3);
                 if (e.length < 10000) decimal(len, (int)e.length, 1); else { decimal(len, (int)(e.length / 480U), 1); strcat(len, "S"); }
                 note_name(e.a, nn); nn[4] = 0;
-                if (all) strcpy(nn, "ALL");
-                strip(0, "NOTE", nn, colors[0]); strip(1, "VEL", vel, colors[1]); strip(2, "STRT", st, colors[2]); strip(3, "LEN", len, colors[3]);
+                char num[8] = "N"; decimal(num + 1, (int)e.a, 1);   /* tabby-v1.8: the number over the name */
+                if (all) { strcpy(nn, "ALL"); strcpy(num, "NOTE"); }
+                strip(0, num, nn, colors[0]); strip(1, "VEL", vel, colors[1]); strip(2, "STRT", st, colors[2]); strip(3, "LEN", len, colors[3]);
                 shown = 1;
             }
             if (!n) dim_text(4, 155, "EMPTY: PLAY A KEY");
             dim_text(4, 176, "STEP"); small_number(58, 176, step_sel + 1U, 3, ACCENT);
             dim_text(106, 176, "PROB"); if (mod) small_number(160, 176, (int)mod, 1, TEXT); else dim_text(160, 176, "ALWAYS");
-        } else { dim_text(4, 155, step_pads_toggle == 1 ? "A PAD PUTS THE NOTE" : "PRESS A PAD, THEN"); dim_text(4, 176, step_pads_toggle == 1 ? "ON ITS STEP" : "PLAY KEYS"); }
+        } else { plain_text(4, 155, "K5 NOTE  K6 BAR"); dim_text(4, 176, step_pads_toggle == 1 ? "A PAD PUTS THE NOTE" : "A PAD, THEN KEYS"); }   /* tabby-v1.8: the controls on the screen */
         if (!shown) { strip(0, "NOTE", "--", DIM); strip(1, "VEL", "--", DIM); strip(2, "STRT", "--", DIM); strip(3, "LEN", "--", DIM); }
     } else if (visible == ARP_EDIT) {
         /* tabby-v1.1 (docs/CONTROL-MAP.md 20.9) */
@@ -1419,7 +1468,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
         accent_text(4, 170, arp_page ? "2/2 HOLD/MIDI K6" : "1/2 NOTES  K6 PAGE");
         dim_text(0, 188, arp_page ? "NEW CHORD: RELEASE" : groove_pad_count(track) ? "DRUMS: NO RANGE/GATE" : "RATE FOLLOWS THE BPM");
         dim_text(4, 206, "TAP ARP: ON/OFF");
-        dim_text(0, 223, "K5 TRACK  PATCH BACK");
+        dim_text(0, 223, "K5 TRACK  < BACK");
         static const char *const rates[] = {"1/4", "1/8", "1/16", "1/32"};
         static const char *const modes[] = {"UP", "DOWN", "UP-DN", "RANDOM"};
         char range[12], gate[12];
@@ -2077,6 +2126,280 @@ void groove_screen_tap(uint32_t now)
 }
 static void kb_mute_poll(uint32_t now);   /* tabby-v1.5: below, with smk37_screen_shortcut */
 /* Keep modal editors out of the common key/transport control frame. */
+
+/* ---- tabby-v1.8: the menu (docs/CONTROL-MAP.md 21; the owner's request of 2026-12-03) -------------------------------
+ * PATCH (let go alone) opens it, K5 scrolls, > enters, < goes up a level. A frame per level; the page a menu line opened
+ * remembers the depth it came from, so < on that page comes back to the list. */
+static char menu_names[16][13];
+static const char *const menu_main[] = {"TRACKS", "CLIPS", "EDIT STEPS", "SCENES", "SONGS", "MIXER", "PROJECT", "SONG", "SOUND",
+                                        "PADS", "MIDI / SYNC", "SETTINGS", "SHORTCUTS"};
+static const char *const menu_project[] = {"LOAD", "SAVE", "INIT", "DELETE"};
+static const char *const menu_song[] = {"SAVE", "RENAME", "SETTINGS", "NEW", "DELETE"};
+static const char *const menu_sound[] = {"SOUND SOURCE", "DX7 QUICK EDIT", "ARP", "EFFECTS"};
+static const char *const menu_midi[] = {"SYNC / MIDI", "MIDI TRACK", "SEND SETUP", "PLAY FOCUS"};
+static const char *const menu_shortcuts[] = {"KB = KNOB BANK", "BT: CLIPS", "SCALE: CLIPS/SCENES", "SEQ: SYNC / MIDI", "GLOBE: MIXER",
+    "FX ON CLIPS: SETTING", "PARA ON CLIPS: STEP", "SEQ+PARA: ACTIONS", "KB+PAD 1-8: TRACK", "KB+PAD 9-16: MUTE", "CHORD: TO SCENES",
+    "KB+CHORD: ALL SCENES", "KB+SEQ: MIDI TRACK", "KB+PATCH: SOURCE", "KB+NOTE RPT: FOCUS", "KB+REC: QUANTIZE", "KB+OCT STEP: SHIFT",
+    "PATCH+PLAY: STOP ALL", "PATCH+SEQ: TAP BPM", "NOTE RPT: REPEAT", "RPT+PAD 9-12: LOOP", "PARA+K1 SCENE: MOVE",
+    "FX TWICE: DEL SCENE", "FX+KEY TAKE: ERASE", "SEQ PLAY, SEQ REC"};
+#define MENU_N(a) ((unsigned)(sizeof a / sizeof a[0]))
+static const char *track_sound_name(unsigned t)
+{
+    static const char *const psg_names[] = {"PSG YM", "PSG AY", "PSG NOIS", "PSG MIX"};
+    const struct groove_view *v = &frame_views[t];
+    return !v->ready ? "ERROR" : v->type == GROOVE_DX7 ? frame_fm_names[t] : v->type == GROOVE_303 ? (v->program ? "303 SQR" : "303 SAW")
+         : v->type == GROOVE_PSG ? psg_names[v->program & 3U] : v->type == GROOVE_PLUCK ? "PLUCK" : v->type == GROOVE_SAMPLE ? "SAMPLER" : "808 KIT";
+}
+static void menu_load_names(unsigned projects)
+{
+    for (unsigned i = 0; i < 16; ++i) {
+        int r = projects ? groove_project_info(i, menu_names[i]) : song_slot_name(i, menu_names[i]);
+        if (r) strcpy(menu_names[i], r < 0 && r != SONG_EMPTY ? "READ ERROR" : "EMPTY");
+        menu_names[i][12] = 0;
+    }
+    ++menu_names_rev;
+}
+static unsigned menu_count(unsigned level)
+{
+    switch (level) {
+    case M_MAIN: return MENU_N(menu_main);
+    case M_TRACK: return 8;
+    case M_CLIP: return song_loaded() == SONG_NONE ? 1U : SONG_CLIPS;
+    case M_SONGS: case M_PROJECTS: case M_SONG_SLOTS: return 16;
+    case M_PROJECT: return MENU_N(menu_project);
+    case M_SONG: return MENU_N(menu_song);
+    case M_SOUND: return MENU_N(menu_sound);
+    case M_MIDI: return MENU_N(menu_midi);
+    case M_SHORTCUTS: return MENU_N(menu_shortcuts);
+    default: return 0;
+    }
+}
+static void menu_text(unsigned level, unsigned i, char out[24])
+{
+    out[0] = 0;
+    switch (level) {
+    case M_MAIN: strcpy(out, menu_main[i]); break;
+    case M_TRACK: out[0] = 'T'; out[1] = (char)('1' + i); out[2] = ' '; strcpy(out + 3, track_sound_name(i)); break;
+    case M_CLIP:
+        if (song_loaded() == SONG_NONE) { strcpy(out, "NO SONG: SEE SONGS"); break; }
+        strcpy(out, "CLIP 00 "); two_digits(out + 5, i + 1U); strcat(out, mdl_holds(track, i) ? "USED" : "NEW"); break;
+    case M_SONGS: case M_PROJECTS: case M_SONG_SLOTS: two_digits(out, i + 1U); out[2] = ' '; strcpy(out + 3, menu_names[i]); break;
+    case M_PROJECT: strcpy(out, menu_project[i]); break;
+    case M_SONG: strcpy(out, menu_song[i]); break;
+    case M_SOUND: strcpy(out, menu_sound[i]); break;
+    case M_MIDI: strcpy(out, i == 3 ? (pad_focus ? "PLAY FOCUS: PADS" : "PLAY FOCUS: KEYS") : menu_midi[i]); break;
+    case M_SHORTCUTS: strcpy(out, menu_shortcuts[i]); break;
+    default: break;
+    }
+    out[20] = 0;
+}
+static void menu_push(unsigned level, unsigned purpose, unsigned sel)
+{
+    if (menu_depth >= 6) return;
+    menu_stack[menu_depth].level = (uint8_t)level; menu_stack[menu_depth].sel = (uint8_t)sel;
+    menu_stack[menu_depth].purpose = (uint8_t)purpose; menu_stack[menu_depth].arg = 0;
+    ++menu_depth;
+    if (level == M_SONGS || level == M_SONG_SLOTS) menu_load_names(0);
+    if (level == M_PROJECTS) menu_load_names(1);
+}
+static void menu_leave(unsigned target)
+{
+    menu_left_page = (uint8_t)target; menu_left_depth = menu_depth;
+    page = target; boot_active = 0; cache->shown_page = ~0U;
+}
+static void menu_ask(unsigned what, unsigned arg) { menu_push(M_ASK, what, 0); menu_stack[menu_depth - 1].arg = (uint8_t)arg; }
+static void menu_open_song(unsigned s)
+{
+    ct_screen_song_select(s);
+    if (song_loaded() != s) (void)song_load(s);
+    memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0;
+    menu_leave(SONG);
+}
+static void menu_open_projects(void) { preset_refresh(); project_result = 0; menu_leave(PRESET_BROWSER); }
+static void menu_question(unsigned what, unsigned arg, char a[24], char b[24])
+{
+    a[0] = b[0] = 0;
+    switch (what) {
+    case ASK_NEW_SONG: strcpy(a, "NEW SONG IN SLOT 00?"); two_digits(a + 17, arg + 1U); break;
+    case ASK_DELETE_SONG: strcpy(a, "DELETE SONG 00?"); two_digits(a + 12, arg + 1U); strcpy(b, menu_names[arg]); break;
+    case ASK_DELETE_PROJECT: strcpy(a, "DELETE PROJECT 00?"); two_digits(a + 15, arg + 1U); strcpy(b, menu_names[arg]); break;
+    case ASK_INIT_PROJECT: strcpy(a, "INIT PROJECT?"); strcpy(b, "NOTHING IS STORED"); break;
+    case ASK_SONG_UNSAVED: strcpy(a, "SONG NOT SAVED"); break;
+    default: strcpy(a, "PROJECT NOT SAVED"); break;
+    }
+}
+/* the lines of a question's answers */
+static unsigned menu_unsaved_question(unsigned what) { return what == ASK_SONG_UNSAVED || what == ASK_PROJECT_UNSAVED; }
+static void menu_answer(unsigned yes, uint32_t now)
+{
+    struct menu_frame *f = &menu_stack[menu_depth - 1];
+    unsigned what = f->purpose, arg = f->arg;
+    --menu_depth;   /* the question goes in any case */
+    if (!yes) return;
+    if (yes == 2) {   /* FX: drop the changes */
+        if (what == ASK_SONG_UNSAVED) { song_drop_changes(); menu_open_song(arg); }
+        else if (what == ASK_PROJECT_UNSAVED) menu_open_projects();
+        return;
+    }
+    switch (what) {
+    case ASK_NEW_SONG: {
+        ct_screen_song_select(arg);
+        int e = song_new(arg);
+        announce(e == SONG_BUSY ? "STOP THE SONG FIRST" : e == SONG_NEW_EXISTS ? "SLOT HOLDS A SONG" : e ? "SONG STORAGE NOT READY" : "NEW SONG - EMPTY PAD, SEQ REC", now + 3000U);
+        if (!e) { memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; menu_leave(TRACK_LAUNCH); }
+        break; }
+    case ASK_DELETE_SONG: announce(do_delete_song(arg), now + 2500U); menu_load_names(0); break;
+    case ASK_DELETE_PROJECT: announce(do_delete_project(arg), now + 2500U); menu_load_names(1); break;
+    case ASK_INIT_PROJECT: announce(do_init_project(), now + 2500U); break;
+    case ASK_SONG_UNSAVED: { int r = song_edit_save(); if (r) announce(r == SONG_BUSY ? "STOP TO SAVE" : "SAVE FAILED", now + 2000U); else menu_open_song(arg); break; }
+    default: { int r = groove_project_save_slot(groove_project_slot() < GROOVE_PROJECT_SLOTS ? groove_project_slot() : 0U);
+               if (r) announce(r == GROOVE_PROJECT_PLAYING ? "STOP TO SAVE" : "SAVE FAILED", now + 2000U); else menu_open_projects(); break; }
+    }
+}
+static void menu_enter(uint32_t now)
+{
+    struct menu_frame *f = &menu_stack[menu_depth - 1];
+    unsigned i = f->sel;
+    switch (f->level) {
+    case M_MAIN:
+        switch (i) {
+        case 0: page = music_page = OVERVIEW; menu_leave(OVERVIEW); break;
+        case 1: menu_push(M_TRACK, 0, track); break;
+        case 2: menu_push(M_TRACK, 1, track); break;
+        case 3: if (song_loaded() == SONG_NONE) (void)song_load(song_select); menu_leave(SONG); break;
+        case 4: menu_push(M_SONGS, 0, song_select); break;
+        case 5: menu_leave(MIX); break;
+        case 6: menu_push(M_PROJECT, 0, 0); break;
+        case 7: menu_push(M_SONG, 0, 0); break;
+        case 8: menu_push(M_SOUND, 0, 0); break;
+        case 9: seq_page = SEQ_PADS; music_page = STEPS; menu_leave(STEPS); break;
+        case 10: menu_push(M_MIDI, 0, 0); break;
+        case 11: action = 0; action_confirm = 0; menu_leave(ACTIONS); break;
+        default: menu_push(M_SHORTCUTS, 0, 0); break;
+        }
+        break;
+    case M_TRACK:
+        if (i != track) { if (!release_keys()) return; select_track((int)i - (int)track); }
+        if (song_loaded() == SONG_NONE) (void)song_load(song_select);
+        if (f->purpose == 0) menu_leave(TRACK_LAUNCH);
+        else menu_push(M_CLIP, 0, clip_select[track] < SONG_CLIPS ? clip_select[track] : 0U);
+        break;
+    case M_CLIP: {
+        if (song_loaded() == SONG_NONE) { announce("NO SONG - MENU: SONGS", now + 2000U); break; }
+        int r = 0;
+        if (!mdl_holds(track, i)) r = song_clip_new(track, i);
+        if (!r) r = ct_screen_steps_open(track, i);
+        if (r) announce(r == SONG_BUSY ? "SAVE THE OPEN CLIP FIRST" : r == SONG_EDIT_SHARED ? "CLIP SHARED BY ANOTHER TRACK" : "CANNOT OPEN THE CLIP", now + 2000U);
+        else { menu_left_page = CLIP_STEPS; menu_left_depth = menu_depth; }
+        break; }
+    case M_SONGS:
+        if (!strcmp(menu_names[i], "EMPTY")) menu_ask(ASK_NEW_SONG, i);
+        else if (song_unsaved() && song_loaded() != i) menu_ask(ASK_SONG_UNSAVED, i);
+        else menu_open_song(i);
+        break;
+    case M_PROJECT:
+        if (i == 0) { if (groove_project_dirty()) menu_ask(ASK_PROJECT_UNSAVED, 0); else menu_open_projects(); }
+        else if (i == 1) { project_return = MENU; project_result = 0; project_reload = project_operation = 0;
+                           project_slot = groove_project_slot() < GROOVE_PROJECT_SLOTS ? groove_project_slot() : 0U; name_cursor = 0; project_refresh(); menu_leave(PROJECT); }
+        else if (i == 2) menu_ask(ASK_INIT_PROJECT, 0);
+        else menu_push(M_PROJECTS, 0, groove_project_slot() < GROOVE_PROJECT_SLOTS ? groove_project_slot() : 0U);
+        break;
+    case M_PROJECTS:
+        if (!strcmp(menu_names[i], "EMPTY")) { static char e[] = "SLOT 00 IS EMPTY"; two_digits(e + 5, i + 1U); announce(e, now + 1500U); }
+        else menu_ask(ASK_DELETE_PROJECT, i);
+        break;
+    case M_SONG:
+        if (i == 0) { unsigned had = song_unsaved(); int r = song_edit_save();
+                      announce(r == SONG_BUSY ? "STOP TO SAVE" : r == SONG_FULL ? "SONG STORAGE FULL" : r ? "SAVE FAILED" : had ? "SAVED" : "NOTHING TO SAVE", now + 2000U); }
+        else if (i <= 2) {
+            if (song_loaded() == SONG_NONE) (void)song_load(song_select);
+            if (song_loaded() == SONG_NONE) { announce("NO SONG - MENU: SONGS", now + 2000U); break; }
+            setup_row = i == 1 ? SET_NAME : SET_COUNT_IN; menu_leave(CLIP_SETUP);
+        }
+        else menu_push(M_SONG_SLOTS, i == 3 ? 0U : 1U, song_select);
+        break;
+    case M_SONG_SLOTS: {
+        unsigned empty = !strcmp(menu_names[i], "EMPTY");
+        if (f->purpose == 0 && !empty) announce("SLOT HOLDS A SONG", now + 1500U);
+        else if (f->purpose == 1 && empty) { static char e[] = "SLOT 00 IS EMPTY"; two_digits(e + 5, i + 1U); announce(e, now + 1500U); }
+        else menu_ask(f->purpose ? ASK_DELETE_SONG : ASK_NEW_SONG, i);
+        break; }
+    case M_SOUND:
+        if (i == 0) { source_preview = groove_source_type(track); source_result = 0; menu_leave(SOURCE); }
+        else if (i == 1) { if (groove_source_type(track) == GROOVE_DX7) menu_leave(FM_QUICK); else announce("NOT A DX7 TRACK - SOUND SOURCE", now + 2000U); }
+        else if (i == 2) menu_leave(ARP_EDIT);
+        else { effects_page = 0; subpage_return = OVERVIEW; menu_leave(EFFECTS); }
+        break;
+    case M_MIDI:
+        if (i <= 1) { seq_page = i ? SEQ_MIDI_TRACK : SEQ_SYNC; music_page = STEPS; menu_leave(STEPS); }
+        else if (i == 2) { int e = song_send_setup(); announce(e == SONG_BUSY ? "STOP THE SONG FIRST" : e ? "NO SONG LOADED" : "SETUP SENT - ROW 1 EVENTS", now + 2000U); }
+        else { page = OVERVIEW; smk37_screen_pad_mode(0, 1); menu_left_page = OVERVIEW; menu_left_depth = menu_depth; }
+        break;
+    case M_ASK: menu_answer(1, now); break;
+    default: break;
+    }
+}
+static void menu_controls(const struct fm1_controls *controls, uint32_t pressed, uint32_t now)
+{
+    struct menu_frame *f = &menu_stack[menu_depth - 1];
+    unsigned n = menu_count(f->level);
+    if (controls->encoders[0] && n) f->sel = (uint8_t)clamp((int)f->sel + controls->encoders[0], 0, (int)n - 1);
+    if (pressed & BUTTON(SAVE)) menu_enter(now);
+    else if (pressed & BUTTON(LEFT)) { if (f->level == M_ASK) menu_answer(0, now); else if (menu_depth > 1) --menu_depth; else page = menu_from; }
+    else if ((pressed & BUTTON(FX)) && f->level == M_ASK && menu_unsaved_question(f->purpose)) menu_answer(2, now);
+    cache->middle_cache = ~0U;
+}
+/* < on a page: up one level (docs/CONTROL-MAP.md 21.1). 1 when it did something. */
+static unsigned go_back(void)
+{
+    if (page == ACTIONS && action_confirm) { action_confirm = 0; return 1; }
+    if (page == menu_left_page) { page = MENU; menu_depth = menu_left_depth; menu_left_page = 255; return 1; }
+    if (page == OVERVIEW) return 1;
+    if (page == CLIP_STEPS || page == CLIP_SETUP) { page = TRACK_LAUNCH; return 1; }
+    page = music_page = OVERVIEW;
+    return 1;
+}
+static void menu_open(void)
+{
+    menu_from = (uint8_t)(page == MENU ? OVERVIEW : page);
+    menu_depth = 1; menu_stack[0].level = M_MAIN;
+    page = MENU; action_confirm = 0; boot_active = 0; cache->shown_page = ~0U;
+}
+static void menu_draw(void)
+{
+    char path[72] = "MENU", line[24];
+    for (unsigned d = 1; d < menu_depth; ++d) {
+        const struct menu_frame *p = &menu_stack[d - 1];
+        if (menu_stack[d].level == M_ASK) break;
+        menu_text(p->level, p->sel, line);
+        if (p->level == M_TRACK) line[2] = 0;                 /* T8 */
+        else if (p->level == M_SONGS || p->level == M_PROJECTS || p->level == M_SONG_SLOTS) line[2] = 0;   /* 06 */
+        else if (p->level == M_CLIP) { memmove(line, line + 5, 3); line[2] = 0; memmove(line + 1, line, 3); line[0] = 'C'; }   /* C05 */
+        strcat(path, ">"); strcat(path, line);
+    }
+    const char *shown = path; unsigned len = (unsigned)strlen(path);
+    if (len > 20) shown = path + len - 20;
+    accent_text(4, 38, shown);
+    const struct menu_frame *f = &menu_stack[menu_depth - 1];
+    if (f->level == M_ASK) {
+        char a[24], b[24]; menu_question(f->purpose, f->arg, a, b);
+        color_text(4, 70, a, AMBER);
+        if (b[0]) plain_text(4, 92, b);
+        if (menu_unsaved_question(f->purpose)) { plain_text(4, 124, "> SAVE FIRST"); plain_text(4, 146, "FX DROP CHANGES"); plain_text(4, 168, "< CANCEL"); }
+        else { plain_text(4, 124, "> YES"); plain_text(4, 146, "< NO"); }
+        return;
+    }
+    unsigned n = menu_count(f->level), first = f->sel >= 8 ? f->sel - 7U : 0U;
+    for (unsigned k = 0; k < 8 && first + k < n; ++k) {
+        unsigned i = first + k, y = 60 + k * 17;
+        uint16_t bg = i == f->sel ? PANEL : BACK;
+        paint_fill(0, y - 1, 240, 16, bg);
+        menu_text(f->level, i, line);
+        text(4, y, line, 2, i == f->sel ? ACCENT : TEXT, bg);
+    }
+    plain_text(4, 200, f->level == M_SHORTCUTS ? "K5 SCROLL" : "K5 SCROLL  > ENTER");
+    dim_text(4, 218, "< BACK  PATCH CLOSE");
+}
 static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                           const struct fm1_ble_status *ble)
 {
@@ -2087,6 +2410,13 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     previous_buttons = controls->buttons;
     previous_keys = controls->keys;
     blocked_keys &= controls->keys;
+    /* tabby-v1.8 (docs/CONTROL-MAP.md 21.1): PATCH is MENU when it is let go and nothing else was pressed or turned while it
+     * was down; held with another control it does only what that combination did before */
+    static uint8_t patch_down, patch_used;
+    unsigned patch_menu = 0;
+    if (pressed & BUTTON(HOME)) { patch_down = 1; patch_used = 0; }
+    if (patch_down && (controls->buttons & BUTTON(HOME)) && ((pressed & ~BUTTON(HOME)) || key_down || encoder_active(controls->encoders))) patch_used = 1;
+    if (patch_down && !(controls->buttons & BUTTON(HOME))) { patch_menu = !patch_used; patch_down = 0; }
     /* tabby-v1.2.1 (the user's answer of 2026-11-20): any press on the panel takes the message box away at once: a
      * button, a knob, and now a pad or a key too. What the press itself has to say comes after this line. */
     kb_mute_poll(now);   /* tabby-v1.5: a mute under KNOB BANK waits for its pad to be held */
@@ -2118,8 +2448,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     /* Task 12 A2: REC (step and live recording, the REC+K1 seek) left with the step editor;
      * REC only says so (handled below). */
     /* Emergency stop has the same meaning in every modal page. */
-    if ((controls->buttons & (BUTTON(HOME) | BUTTON(PLAY))) ==
-            (BUTTON(HOME) | BUTTON(PLAY)) && (pressed & (BUTTON(HOME) | BUTTON(PLAY)))) {
+    if ((controls->buttons & (BUTTON(HOME) | BUTTON(LEFT))) && (controls->buttons & BUTTON(PLAY)) && (pressed & (BUTTON(HOME) | BUTTON(LEFT) | BUTTON(PLAY)))) {   /* tabby-v1.8: < held too, as before */
         blocked_keys |= controls->keys;
         if (!post(0xff, 0, 0, 1)) return 0;
         memset(key_note, 0xff, sizeof key_note); project_keys = 0;
@@ -2130,8 +2459,8 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     }
     /* A project received over MIDI can replace the current instrument while
      * its editor is open. Leave editors that cannot apply to the new source. */
-    if ((controls->buttons & (BUTTON(HOME) | BUTTON(SAVE))) == (BUTTON(HOME) | BUTTON(SAVE)) &&
-        (pressed & (BUTTON(HOME) | BUTTON(SAVE)))) {
+    if ((controls->buttons & (BUTTON(HOME) | BUTTON(LEFT))) && (controls->buttons & BUTTON(SAVE)) &&
+        (pressed & (BUTTON(HOME) | BUTTON(LEFT) | BUTTON(SAVE)))) {
         int r = groove_edit_undo();
         announce(r ? "NOTHING TO UNDO" : "UNDO / REDO APPLIED", now + 2000U);   /* Task 12 A2: no REC to stop */
         page = music_page;
@@ -2139,15 +2468,15 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     }
     /* Task 12 A2: HOME+SEQ taps tempo on every page; SEQ alone always opens SYNC / MIDI (it
      * used to tap on EFFECTS 3/3 too). */
-    if ((pressed & BUTTON(SEQ)) && (controls->buttons & BUTTON(HOME))) {
+    if ((pressed & BUTTON(SEQ)) && (controls->buttons & (BUTTON(HOME) | BUTTON(LEFT)))) {
         groove_screen_tap(now);
         seq_down = 0;
-        if (controls->buttons & BUTTON(HOME)) page = music_page;
+        if (page == MENU) page = menu_from; else page = music_page;
         goto controls_done;
     }
     /* Keep the original HOME+PRESETS shortcut, including after HOME opens
      * the browser. A source replacement still requires an explicit SAVE. */
-    if ((controls->buttons & BUTTON(HOME)) && controls->encoders[6] &&
+    if ((controls->buttons & (BUTTON(HOME) | BUTTON(LEFT))) && controls->encoders[6] &&
         !(controls->buttons & BUTTON(PLAY))) {
         source_preview = (unsigned)((int)groove_source_type(track) +
             controls->encoders[6] % SOURCE_CHOICES + SOURCE_CHOICES) % SOURCE_CHOICES;
@@ -2158,11 +2487,11 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         (pressed & (BUTTON(SEQ) | BUTTON(EDIT)))) {
         if (!release_keys()) return 0;
         blocked_keys |= controls->keys;
-        page = ACTIONS; action_confirm = 0; seq_down = 0; delete_project_slot = groove_project_slot() < GROOVE_PROJECT_SLOTS ? groove_project_slot() : 0U;
+        page = ACTIONS; action_confirm = 0; seq_down = 0;
         goto controls_done;
     }
     if (seq_down && page == STEPS && now - seq_ms >= 600U) {
-        page = ACTIONS; action_confirm = 0; seq_down = 0; delete_project_slot = groove_project_slot() < GROOVE_PROJECT_SLOTS ? groove_project_slot() : 0U;
+        page = ACTIONS; action_confirm = 0; seq_down = 0;
         goto controls_done;
     }
     if (arp_down && !arp_long && now - arp_ms >= 600U) {
@@ -2243,10 +2572,13 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         setup_open(place);
         goto controls_done;
     }
+    /* tabby-v1.8: the menu (docs/CONTROL-MAP.md 21) */
+    if (patch_menu) { if (page == MENU) page = menu_from; else menu_open(); goto controls_done; }
+    if (page == MENU) { menu_controls(controls, pressed, now); goto controls_done; }
     if (page == CLIP_SETUP) {
         play_handled = 1;
         if (pressed & (BUTTON(FX) | BUTTON(EDIT))) { page = TRACK_LAUNCH; goto controls_done; }
-        if (pressed & BUTTON(HOME)) { page = music_page = OVERVIEW; goto controls_done; }
+        if (pressed & BUTTON(LEFT)) { (void)go_back(); goto controls_done; }   /* tabby-v1.8: < up a level (was PATCH: the overview) */
         int move = controls->encoders[0] + !!(pressed & BUTTON(OCT_UP)) - !!(pressed & BUTTON(OCT_DOWN));
         if (move) { setup_row = (uint8_t)clamp((int)setup_row + move, 0, SETUP_ROWS - 1); cache->middle_cache = ~0U; }
         int d = controls->encoders[2] + 16 * controls->encoders[3];
@@ -2266,7 +2598,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             if (st.playing) song_stop();
             else {
                 int r = song_play();
-                if (r) announce(r == SONG_EMPTY ? "NO SONG - NEW SONG ON ACTIONS" : "SONG CANNOT START", now + 2000U);
+                if (r) announce(r == SONG_EMPTY ? "NO SONG - MENU: SONG NEW" : "SONG CANNOT START", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
                        if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
             }
@@ -2278,17 +2610,23 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         struct song_edit_info ei; song_edit_info(&ei);
         if (!ei.active) { page = TRACK_LAUNCH; goto controls_done; }
         unsigned bars = (ei.steps + 15U) / 16U;
-        int paging = !!(pressed & BUTTON(OCT_UP)) - !!(pressed & BUTTON(OCT_DOWN)) + controls->encoders[1];
-        if (paging && smk37_shift() && !controls->encoders[1]) {   /* tabby-v04.21: KNOB BANK + OCTAVE-/+ shifts the clip by a step */
-            int r = song_edit_shift(paging);
-            announce(r == SONG_BUSY ? "NOT DURING A TAKE" : r ? "NO NOTES TO SHIFT" : paging > 0 ? "CLIP SHIFTED ONE STEP LATER" : "CLIP SHIFTED ONE STEP EARLIER", now + 1500U);
-            paging = 0; step_cursor = 0; cache->middle_cache = ~0U;
+        /* tabby-v1.8 (the owner's order of 2026-12-03): OCTAVE-/+ move the keys by an octave here too (a drum below C3 could
+         * not be reached); the bar is K6 only. KNOB BANK + OCTAVE-/+ still shifts the clip by a step (tabby-v04.21). */
+        int octs = !!(pressed & BUTTON(OCT_UP)) - !!(pressed & BUTTON(OCT_DOWN));
+        if (octs && smk37_shift()) {
+            int r = song_edit_shift(octs);
+            announce(r == SONG_BUSY ? "NOT DURING A TAKE" : r ? "NO NOTES TO SHIFT" : octs > 0 ? "CLIP SHIFTED ONE STEP LATER" : "CLIP SHIFTED ONE STEP EARLIER", now + 1500U);
+            step_cursor = 0; cache->middle_cache = ~0U;
+        } else if (octs) {
+            int next = clamp(octave + octs, -2, 2);
+            if (next != octave) { octave = next; groove_settings_panel_changed(); }
         }
+        int paging = controls->encoders[1];
         if (paging) { unsigned was = step_bar; step_bar = (uint8_t)clamp((int)step_bar + paging, 0, (int)bars - 1); if (was != step_bar) step_sel = 255; }
         if (pressed & BUTTON(EDIT)) { page = TRACK_LAUNCH; goto controls_done; }
         /* tabby-v04.9.1: HOME leaves to the overview, as the control map says; the clip stays open (v04.8 and v04.9 took no
          * notice of HOME here while a clip was open: found by the device tests) */
-        if (pressed & BUTTON(HOME)) { page = music_page = OVERVIEW; goto controls_done; }
+        if (pressed & BUTTON(LEFT)) { (void)go_back(); goto controls_done; }   /* tabby-v1.8: < up a level: CLIPS, or the menu's clip list */
         if (pressed & BUTTON(REC)) {   /* docs/CONTROL-MAP.md 13: a take into this clip; SHIFT + REC: input quantize */
             if (smk37_shift()) { song_record_quantize(!ei.quantize); announce(ei.quantize ? "INPUT QUANTIZE OFF" : "INPUT QUANTIZE ON", now + 1500U); }
             else if (ei.recording) { song_record_stop(); announce("REC STOPPED", now + 1500U); }
@@ -2354,7 +2692,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             if (st.playing) song_stop();
             else {
                 int r = song_play();
-                if (r) announce(r == SONG_EMPTY ? "NO SONG - NEW SONG ON ACTIONS" : "SONG CANNOT START", now + 2000U);
+                if (r) announce(r == SONG_EMPTY ? "NO SONG - MENU: SONG NEW" : "SONG CANNOT START", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
                        if (view.playing && !post(0xfc, 0, 0, 1)) return 0; }
             }
@@ -2369,14 +2707,11 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         else { announce(song_track_attach(track) ? "NOT PLAYING" : "TO SCENES AT CYCLE", now + 1500U); }
         goto controls_done;
     }
-    if (pressed & (BUTTON(HOME) | BUTTON(SEQ) | BUTTON(FX) | BUTTON(SCL) |
+    if (pressed & (BUTTON(LEFT) | BUTTON(SEQ) | BUTTON(FX) | BUTTON(SCL) |
                    BUTTON(EDIT) | BUTTON(ENV) | BUTTON(LFO))) {
         glo_down = glo_used = 0;
-        if (pressed & BUTTON(HOME)) {
-            if (page == ACTIONS && action_confirm) action_confirm = 0;
-            else if (page == OVERVIEW) {
-                preset_refresh(); project_result = 0; page = PRESET_BROWSER;
-            } else page = OVERVIEW;
+        if (pressed & BUTTON(LEFT)) {
+            (void)go_back();   /* tabby-v1.8: up a level (docs/CONTROL-MAP.md 21.1); PATCH is the menu */
         } else if (pressed & BUTTON(SEQ)) {
             page = STEPS; seq_page = SEQ_SYNC; cache->shown_page = ~0U;   /* Task 12 A2: SYNC / MIDI */
         } else if (pressed & BUTTON(FX)) {
@@ -2546,7 +2881,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else {
                 if (song_loaded() != song_select) (void)song_load(song_select);
                 int r = song_play();
-                if (r == SONG_EMPTY) announce("NO SONG - NEW SONG ON ACTIONS", now + 2000U);
+                if (r == SONG_EMPTY) announce("NO SONG - MENU: SONG NEW", now + 2000U);
                 else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
                 else if (r) announce("SONG STORAGE BUSY", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
@@ -2627,7 +2962,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else {
                 if (song_loaded() != song_select) (void)song_load(song_select);
                 int r = song_play();
-                if (r == SONG_EMPTY) announce("NO SONG - NEW SONG ON ACTIONS", now + 2000U);
+                if (r == SONG_EMPTY) announce("NO SONG - MENU: SONG NEW", now + 2000U);
                 else if (r == SONG_INVALID) announce("SONG CANNOT START", now + 2000U);
                 else if (r) announce("SONG STORAGE BUSY", now + 2000U);
                 else { struct groove_view view; groove_get_view(track, cursor, &view);
@@ -2665,16 +3000,10 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             action_confirm = 0;
             cache->middle_cache = ~0U;
         }
-        /* tabby-v1.8: K2 turns the slot of the entries that name one (it did nothing on this page before) */
-        if (controls->encoders[3] && (action == ACT_NEW_SONG || action == ACT_DELETE_SONG))
-            { ct_screen_song_select((unsigned)clamp((int)song_select + controls->encoders[3], 0, SONG_SONGS - 1)); action_confirm = 0; cache->middle_cache = ~0U; }
-        if (controls->encoders[3] && action == ACT_DELETE_PROJECT)
-            { delete_project_slot = (unsigned)clamp((int)delete_project_slot + controls->encoders[3], 0, GROOVE_PROJECT_SLOTS - 1); action_confirm = 0; cache->middle_cache = ~0U; }
         if (pressed & BUTTON(SAVE)) {
             int r = 0;
             /* Task 12 A1: ERASE OLD DATA asks first, as COMPACT does; PASTE TIMBRE too. */
-            unsigned destructive = action == ACT_PASTE_TIMBRE || action == ACT_ERASE_OLD || action == ACT_COMPACT || action == ACT_NEW_SONG
-                                   || action == ACT_INIT_PROJECT || action == ACT_DELETE_SONG || action == ACT_DELETE_PROJECT;
+            unsigned destructive = action == ACT_PASTE_TIMBRE || action == ACT_ERASE_OLD || action == ACT_COMPACT || action == ACT_NEW_SONG;
             if (destructive && !action_confirm) { action_confirm = 1; goto controls_done; }
             action_confirm = 0;
             /* Task 12 A3: no flash write while the transport runs. */
@@ -2700,34 +3029,6 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                 int e = song_new(song_select);
                 announce(e == SONG_BUSY ? "STOP THE SONG FIRST" : e == SONG_NEW_EXISTS ? "SLOT HOLDS A SONG - K5 ON SCENES" : e ? "SONG STORAGE NOT READY" : "NEW SONG - EMPTY PAD, SEQ REC", now + 3000U);
                 if (!e) { memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; page = TRACK_LAUNCH; }
-                cache->middle_cache = ~0U; cache->shown_page = ~0U;
-                goto controls_done;
-            } else if (action == ACT_PAD_SETTINGS) {
-                page = STEPS; music_page = STEPS; seq_page = SEQ_PADS; cache->shown_page = ~0U;   /* tabby-v1.8 */
-                goto controls_done;
-            } else if (action == ACT_INIT_PROJECT || action == ACT_DELETE_SONG || action == ACT_DELETE_PROJECT) {
-                /* tabby-v1.8 (docs/CONTROL-MAP.md 2.2): stopped only; each says what it did */
-                static char said[24];
-                const char *m = "STOP THE SONG FIRST";
-                if (!ct_transport_running() && !song_playing()) {
-                    if (action == ACT_INIT_PROJECT) {
-                        int e = groove_project_reset();
-                        if (!e) { e = song_init_loaded(); if (e == SONG_EMPTY) e = 0; }
-                        if (!e) { song_mute_bits = 0; memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; }
-                        m = e ? "INIT FAILED" : "PROJECT INITIALIZED - NOT SAVED";
-                    } else if (action == ACT_DELETE_SONG) {
-                        int e = song_delete(song_select);
-                        if (!e) { memset(clip_select, SONG_NONE, sizeof clip_select); clip_bank = 0; }
-                        strcpy(said, e == SONG_EMPTY ? "SLOT 00 IS EMPTY" : "SONG 00 DELETED"); two_digits(said + 5, song_select + 1U);
-                        m = e && e != SONG_EMPTY ? "SONG STORAGE NOT READY" : said;
-                    } else {
-                        int e = groove_project_delete_slot(delete_project_slot);
-                        strcpy(said, e == GROOVE_PROJECT_EMPTY ? "SLOT 00 IS EMPTY" : "PROJECT 00 DELETED"); two_digits(said + (e == GROOVE_PROJECT_EMPTY ? 5 : 8), delete_project_slot + 1U);
-                        m = e && e != GROOVE_PROJECT_EMPTY ? "DELETE FAILED" : said;
-                        project_refresh();
-                    }
-                }
-                announce(m, now + 2500U);
                 cache->middle_cache = ~0U; cache->shown_page = ~0U;
                 goto controls_done;
             } else if (action == ACT_SEND_SETUP) {
@@ -2909,6 +3210,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         }
     }
 controls_done:
+    if (page != MENU && page != menu_left_page) menu_left_page = 255;   /* tabby-v1.8 */
     if (page != old_page) {
         glo_down = glo_used = action_confirm = project_reload = 0;
         if (page != STEPS) seq_down = 0;
@@ -3449,7 +3751,8 @@ unsigned groove_screen_preset_position(void)
 /* Web shortcuts enter the same editor and use the same parameter handlers. */
 int groove_screen_open(unsigned target)
 {
-    if ((target > ARP_EDIT && target != SONG && target != TRACK_LAUNCH) || target == PROJECT) return -1;   /* the STEP page opens from CLIPS only */
+    if ((target > ARP_EDIT && target != SONG && target != TRACK_LAUNCH && target != MENU) || target == PROJECT) return -1;
+    if (target == MENU) { menu_open(); return 0; }   /* tabby-v1.8 */   /* the STEP page opens from CLIPS only */
     boot_active = 0;
     /* Task 03 b: the operator and tone editor pages are gone; the DX7 pages need a DX7. */
     if (target == FM_EDIT || target == FM_ENV || target == FM_LFO || target == TONE_EDIT) return -1;

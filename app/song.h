@@ -134,6 +134,7 @@ int song_step_loop(unsigned steps);                  /* tabby-v04.23: every play
 unsigned song_step_looping(void);
 int song_init_loaded(void);                      /* tabby-v1.8: INIT PROJECT: the loaded song becomes a new one in memory, held unsaved */
 int song_rename(unsigned character, char value); /* tabby-v1.8: the loaded song's name, one character */
+void song_drop_changes(void);                    /* tabby-v1.8: give up what is unsaved; the stored song again */
 int song_delete(unsigned song);                  /* tabby-v1.8: SONG_EMPTY: the slot held nothing */
 int song_new(unsigned song);                         /* tabby-v04.21: an empty song in an empty slot; SONG_NEW_EXISTS: the slot holds a song */
 unsigned song_record_erase(unsigned held);           /* tabby-v04.21: FX held in a take: played keys clear their notes; 1 while a take runs */

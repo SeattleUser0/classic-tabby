@@ -160,7 +160,7 @@ for (const s of tour.steps.concat([['simulator_only']], tour.simulator_only || [
   else if (op === 'pad_down') { c.sim_smk37(PAD, a, 100); step(8); }
   else if (op === 'pad_up') { c.sim_smk37(PAD, a, 0); step(8); }
   else if (op === 'knob') { c.sim_smk37(KNOB, a, b); step(8); }
-  else if (op === 'home') { let n = 0; while (status().info[0] !== 0) { if (n++ > 6) fail('PATCH did not lead to the overview'); press(B.PATCH); step(60); } }
+  else if (op === 'home') { let n = 0; while (status().info[0] !== 0) { if (n++ > 6) fail('< did not lead to the overview'); press(B.LEFT); step(60); } }
   /* While the song plays the simulator never waits on its own: the device's waits are longer in the song's time
    * (it also reads its pictures), and the next "at" or picture brings the simulator to the device's place. */
   else if (op === 'settle') { if (!playing() || !device || simOnly) step(pretend ? 830 : 900); }

@@ -143,10 +143,10 @@ check(e.notes[0].start === 240 && e.selected === 4, 'the start stops half a step
 knob(2, -21); e = sstate();
 check(e.notes[0].start === 30, 'and comes back');
 
-/* ---- HOME leaves, the clip stays open (tabby-v04.9.1) ---------------------------------------------- */
-press(2); check(sstate().page === 0 && sstate().dirty === 1, 'HOME goes to the overview; the unsaved clip stays open');
-press(BT); press(EDIT); e = sstate();
-check(e.page === 21 && e.events === 3 && e.dirty === 1 && e.selected === 255, 'BT and EDIT: back on the STEP page, the clip as it was left, no step selected');
+/* ---- < leaves, the clip stays open (tabby-v04.9.1; tabby-v1.8: < goes up a level, to CLIPS; PATCH is the menu) -- */
+press(2); check(sstate().page === 20 && sstate().dirty === 1, '< goes up a level to CLIPS; the unsaved clip stays open', 'page ' + sstate().page);
+press(EDIT); e = sstate();
+check(e.page === 21 && e.events === 3 && e.dirty === 1 && e.selected === 255, 'PARA: back on the STEP page, the clip as it was left, no step selected');
 pad(4);                                        /* select step 5 again for what follows */
 
 /* ---- toggle mode --------------------------------------------------------------------------------- */

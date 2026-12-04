@@ -29,7 +29,7 @@ static uint8_t wheel_last_channel[2];
 /* FM1 button IDs remain the common application's interface. Physical IDs
  * come exclusively from the Pro/Elite scanner and are never used as MIDI IDs. */
 static const uint8_t button_map[18] = {
-    255,255,8,9,0,1,10,255,3,4,7,255,8,6,2,11,12,13
+    255,255,14,9,0,1,10,255,3,4,7,255,8,6,2,11,12,13   /* tabby-v1.8: < is 14 (BACK); it was 8 like PATCH */
 };
 static const uint8_t encoder_map[7] = {2,3,4,5,0,1,6};
 
@@ -394,7 +394,7 @@ void smk37_control_event(unsigned kind,unsigned id,int value)
         /* Bind a shortcut when its physical button is pressed. Releasing
          * SHIFT first must not turn LFO into ENV or close the SOURCE page. */
         panel.buttons=0;
-        for(unsigned i=0;i<18;++i)if((physical_buttons&(1U<<i)) && button_map[i]<14) {
+        for(unsigned i=0;i<18;++i)if((physical_buttons&(1U<<i)) && button_map[i]<15) {
             if((i==12 || i==15) && (shifted_buttons&(1U<<i)))continue;
             unsigned button=button_map[i];
             if(i==9 && (shifted_buttons&(1U<<9)))button=5;

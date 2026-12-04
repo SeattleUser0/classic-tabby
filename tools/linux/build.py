@@ -921,7 +921,8 @@ def build_firmware(args, log):
                       # Classic Tabby Task 06 (b): the song sequencer and its storage. Its audio tick is a
                       # few hundred instructions per block; at -O2 the eight-track loops were unrolled
                       # into 4 KB more flash and SRAM than the same code at -Oz.
-                      "app/song.c", "app/song_storage.c", "app/timed_note.c"):
+                      "app/song.c", "app/song_storage.c", "app/timed_note.c",
+                      "app/pad_feel.c"):   # tabby-v1.8: control task only
             options.append("-Oz")
         arguments = options + ["-MMD", "-MF", output + ".d", "-c", input_file, "-o", output]
         if check:

@@ -111,7 +111,7 @@ GAP_PRESS_STEPS = {"repeat", "catchup", "launch", "launch-again", "guard"}   # v
                          # (73.10): 3.5 ms in every step with no engine-setting call (NOTE REPEAT, ARP, a mute); in the steps that make one a
                          # gap may show and must be caught up.
 GAP_PRESS_MS = 12.0      # v0.33: in those steps: at most three missed hooks (four blocks, 11.6 ms): what the catch-up runs
-SCREEN_PICTURES = 47     # the tour of screen-tour.json v0.5 (tabby-v1.6: step-input-stopped); fewer compared pictures fails
+SCREEN_PICTURES = 57     # the tour of screen-tour.json v0.6 (tabby-v1.8: the menu's levels and PADS); fewer compared pictures fails
 SCREEN_NOT_TAKEN = {"save-project", "clips-stop-to-save"}   # the two pictures the tour cannot take on the device (a save in progress)
 SOAK_DIN_SINGLE_MS = {0: 20.0, 2: 26.0}   # largest single DIN error: EVENT LEAD OFF: inside the band limit (20); 1/16: the first note at SEQ PLAY
                                           # behind Start and Song Position (1.3 ms), a scene's 17 event messages (16.3) and the 7 other lines' notes (6.7)

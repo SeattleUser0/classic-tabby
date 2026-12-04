@@ -464,6 +464,19 @@ int song_record_write_model(unsigned song, const struct song_record *r, const st
     put32(image + 12, crc(image + 20, SONG_RECORD_V2_END - 20));
     return transact(SONG_FIRST_SONG_SECTOR + song, SONG_RECORD_V2_END);
 }
+/* tabby-v1.8: a slot's song name (12 characters and a NUL) read from its record's head; 0, or SONG_EMPTY */
+int song_slot_name(unsigned song, char out[13])
+{
+    uint8_t head[36];
+    out[0] = 0;
+    if (song >= SONG_SONGS || state != SONG_STORAGE_READY) return SONG_INVALID;
+    int r = fm1_flash_read(sector_address(SONG_FIRST_SONG_SECTOR + song), head, sizeof head);
+    if (r) return r;
+    if (le32(head) != SONG_MAGIC_RECORD || le32(head + 16) != 0) return SONG_EMPTY;
+    for (unsigned i = 0; i < 12; ++i) out[i] = head[24 + i] >= 32 && head[24 + i] <= 126 ? (char)head[24 + i] : ' ';
+    out[12] = 0;
+    return 0;
+}
 /* tabby-v1.8: 1 when the slot's sector begins with a song record's magic (the loaded song is not read for this) */
 int song_record_present(unsigned song)
 {

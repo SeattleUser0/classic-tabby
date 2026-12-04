@@ -11,7 +11,7 @@
 //     PAD SENSITIVITY: 50 reaches 127 at 957, 100 at 450, 1 never; higher always gives as much or more
 //     every curve rises (never falls) with the force; at a light, a middle and a hard hit LOG >= LINEAR >= EXP; S-CURVE
 //       is under LINEAR below the middle and over it above; FIXED gives FIXED VELOCITY whatever the force
-//     the knobs stop at their ends; ACTIONS: PAD SETTINGS opens the PADS page; K1 to K4 there change the four values
+//     the knobs stop at their ends; MENU > PADS opens the PADS page; K1 to K4 there change the four values
 //     the values are device settings: written to the tuning sector of flash (not a project slot) by themselves, and
 //       a simulator booted on that flash has them
 //   The scan (app/board/scan.c, the pad sensors) runs only on the device; the device test is the nothing-injected
@@ -84,9 +84,9 @@ const knob = (id, d) => { c.sim_smk37(4, id, d); step(6); };
 c.sim_pad_feel(2, -10); c.sim_pad_feel(2, 2); c.sim_pad_feel(3, 36);   /* back to the defaults: EXP, 100 */
 check(JSON.stringify(feel()) === '[26,50,2,100]', 'back to the defaults');
 const flash0 = mem().slice(c.sim_flash(), c.sim_flash() + c.sim_flash_size());
-c.sim_open(12); step(6); knob(0, 30); knob(0, -3); press(3); step(6);
+c.sim_open(23); step(6); knob(4, -40); knob(4, 9); press(3); step(6);   /* tabby-v1.8: MENU > PADS */
 const page = () => { const p = c.sim_state(); return [mem()[p + 1]]; };
-check(page()[0] === 1, 'ACTIONS: PAD SETTINGS (the fourth entry from the end) and the > button open the PADS page (page 1, the SEQ pages)', JSON.stringify(page()));
+check(page()[0] === 1, 'MENU > PADS and the > button open the PADS page (page 1, the SEQ pages)', JSON.stringify(page()));
 knob(0, -3); knob(1, 10); knob(2, 1); knob(3, -20);   /* K1 -3, K2 +10, K3 one curve on, K4 -20 */
 check(JSON.stringify(feel()) === '[23,60,3,80]', 'on the PADS page K1 to K4 change THRESHOLD, SENSITIVITY, CURVE, FIXED VELOCITY', JSON.stringify(feel()));
 step(1200);   /* the device settings are written 1.5 s after the last change */

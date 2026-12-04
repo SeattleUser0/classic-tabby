@@ -1725,6 +1725,15 @@ int song_init_loaded(void)
 /* tabby-v1.8: DELETE SONG. Empties one song slot (its record; its clips become reclaimable space, as after a delete
  * from the workbench). The loaded song, when it is the one, is unloaded with everything unsaved. No other slot is
  * written. SONG_EMPTY: the slot held nothing. */
+/* tabby-v1.8: the menu's question "SONG NOT SAVED", answered DROP CHANGES: the open clip, the clips that wait and the
+ * song's own changes are given up; the stored song is as it was. */
+void song_drop_changes(void)
+{
+    song_edit_discard();
+    for (unsigned i = 0; i < PARK; ++i) park_drop(i);
+    edit.active = 0; edit.dirty = 0; edit.created = 0; song_dirty = 0; init_hold = 0;
+    if (loaded != SONG_NONE) { unsigned s = loaded; loaded = SONG_NONE; (void)song_load(s); }   /* the stored record again */
+}
 /* tabby-v1.8: one character of the loaded song's name (printable ASCII); saved with the song like its other settings */
 int song_rename(unsigned character, char value)
 {

@@ -74,7 +74,14 @@ const project = () => { c.sim_export(); return mem().slice(c.sim_file(), c.sim_f
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const projectName = () => { const p = c.sim_project_name(); return String.fromCharCode(...mem().subarray(p, p + 12)); };
 /* ACTIONS (page 12): the three new entries are the last three, whatever comes before them */
-const entry = fromEnd => { c.sim_open(12); step(6); knob(K1, 30); if (fromEnd) knob(K1, -fromEnd); };
+/* tabby-v1.8: through the menu (docs/CONTROL-MAP.md 21): K5 scrolls, > enters. INIT: MENU > PROJECT > INIT (the > asks);
+ * DELETE SONG: MENU > SONG > DELETE, then the slot with K5 (the > asks); DELETE PROJECT: MENU > PROJECT > DELETE, the slot */
+const MENU_PAGE = 23;
+const go = n => { knob(K5, -40); if (n) knob(K5, n); };
+const entry = which => { c.sim_open(MENU_PAGE); step(6);
+  if (which === INIT) { go(6); press(SAVE); go(2); }
+  else if (which === DEL_SONG) { go(7); press(SAVE); go(4); press(SAVE); }
+  else { go(6); press(SAVE); go(3); press(SAVE); } };
 const INIT = 2, DEL_SONG = 1, DEL_PROJECT = 0;
 const page = () => mem()[c.sim_state() + 1];
 const toClips = () => { for (let i = 0; i < 4 && page() !== 20; i++) { press(BT); step(6); } };
@@ -94,7 +101,7 @@ press(BT); step(10);
 check(pads().slice(0, 2).every(p => p !== 0) && setup().scenes === 2, 'song 1 on CLIPS: track 1 has two clips, the song two scenes');
 let f0 = flash(), rev0 = c.sim_flash_revision();
 entry(INIT); press(SAVE);
-check(!same(project(), clean) && setup().scenes === 2, 'INIT PROJECT, the > button once: it only asks; nothing has changed');
+check(!same(project(), clean) && setup().scenes === 2, 'MENU > PROJECT > INIT, the > button once: it only asks; nothing has changed');
 press(SAVE); step(10);
 check(same(project(), clean), 'the > button again: the project in memory is byte for byte the one of a new device');
 check(c.sim_project_dirty() === 1, 'the project counts as changed (it is not saved)');
@@ -124,18 +131,18 @@ stop();
 
 /* ---- DELETE SONG ------------------------------------------------------------------------------------------------ */
 f0 = flash();
-entry(DEL_SONG); knob(K2, 1); press(SAVE);
-check(changed(f0, flash()).length === 0 && stored(1) !== null, 'DELETE SONG, K2 to slot 2, the > button once: it only asks');
+entry(DEL_SONG); knob(K5, 1); press(SAVE);
+check(changed(f0, flash()).length === 0 && stored(1) !== null, 'MENU > SONG > DELETE, K5 to slot 2, the > button once: it only asks');
 press(SAVE); step(20);
 { const ch = changed(f0, flash());
   check(stored(1) === null && ch.length === 1, 'the > button again: slot 2 is empty and exactly one sector of flash changed', 'sectors ' + ch + ', slot 2 ' + (stored(1) === null ? 'empty' : 'holds a song'));
   check(nameOf(stored(0)) === 'FIRST SONG  ' && setup().scenes === 2, 'song 1, the loaded one, is untouched and still loaded'); }
-f0 = flash(); entry(DEL_SONG); knob(K2, 4); press(SAVE); press(SAVE); step(20);
+f0 = flash(); entry(DEL_SONG); knob(K5, 4); press(SAVE); press(SAVE); step(20);
 check(changed(f0, flash()).length === 0, 'DELETE SONG on an empty slot (6): nothing is written (SLOT 06 IS EMPTY)');
-c.sim_song_select(0); step(6); play(); check(playing(), 'song 1 chosen again (K2 had moved the choice to slot 6): it plays'); f0 = flash(); entry(DEL_SONG); knob(K2, -30); press(SAVE); press(SAVE); step(10);
+c.sim_song_select(0); step(6); play(); check(playing(), 'song 1 chosen again: it plays'); f0 = flash(); entry(DEL_SONG); knob(K5, -30); press(SAVE); press(SAVE); step(10);
 check(changed(f0, flash()).length === 0 && stored(0) !== null, 'while the song plays DELETE SONG does nothing');
 stop();
-f0 = flash(); entry(DEL_SONG); knob(K2, -30); press(SAVE); press(SAVE); step(20);
+f0 = flash(); entry(DEL_SONG); knob(K5, -30); press(SAVE); press(SAVE); step(20);
 { const ch = changed(f0, flash());
   check(stored(0) === null && ch.length === 1, 'DELETE SONG on the loaded song (slot 1): its sector alone changed and no song is loaded', 'sectors ' + ch + ', slot 1 ' + (stored(0) === null ? 'empty' : 'holds a song')); check(loadedSong() === 255, 'no song is loaded', 'loaded ' + loadedSong()); }
 
@@ -151,27 +158,27 @@ check(s3.length >= 1 && s4.length >= 1 && s16.length >= 1, 'three projects are s
  * sector too), 16 (staging) and the last one (the tuning tables) */
 const own = s => s.filter(x => !(s3.includes(x) && s4.includes(x)));
 const sec3 = own(s3), sec4 = own(s4), STAGING = 16, SETTINGS = 15;
-check(sec3.length === 1 && sec3[0] === 2 && sec4.length === 1 && sec4[0] === 3 && s16.includes(SETTINGS), 'slot 3 is sector 2, slot 4 sector 3, slot 16 sector 15', JSON.stringify({ s3, s4, s16 }));
+check(s3.includes(2) && !s3.includes(3) && s4.includes(3) && !s4.includes(2) && s16.includes(SETTINGS), 'slot 3 is sector 2, slot 4 sector 3, slot 16 sector 15 (a save also writes the shared sectors: the settings 15, staging 16, the tuning tables)', JSON.stringify({ s3, s4, s16 }));
 c.sim_song_select(5); step(6);
 const inMemory = project();
 f0 = flash();
-/* the page starts at the loaded project's slot (16, saved last): K2 down to slot 3 */
-entry(DEL_PROJECT); knob(K2, -30); knob(K2, 2); press(SAVE);
-check(changed(f0, flash()).length === 0, 'DELETE PROJECT, K2 to slot 3, the > button once: it only asks');
+/* the slot list starts at the loaded project's slot (16, saved last): K5 down to slot 3 */
+entry(DEL_PROJECT); knob(K5, -30); knob(K5, 2); press(SAVE);
+check(changed(f0, flash()).length === 0, 'MENU > PROJECT > DELETE, K5 to slot 3, the > button once: it only asks');
 press(SAVE); step(40);
 { const ch = changed(f0, flash()), now = flash();
   const blank = now.slice(sec3[0] * 4096, sec3[0] * 4096 + 4096).every(v => v === 0xff);
   check(ch.includes(sec3[0]) && ch.every(x => x === sec3[0] || x === STAGING) && blank, 'the > button again: slot 3\'s sector is empty; nothing else changed but (at most) the staging sector', 'sectors ' + ch);
   check(!ch.includes(sec4[0]), 'slot 4\'s sector is untouched');
   check(same(project(), inMemory), 'the project in memory is as it was'); }
-f0 = flash(); entry(DEL_PROJECT); knob(K2, -30); knob(K2, 2); press(SAVE); press(SAVE); step(40);
+f0 = flash(); entry(DEL_PROJECT); knob(K5, -30); knob(K5, 2); press(SAVE); press(SAVE); step(40);
 check(changed(f0, flash()).length === 0, 'DELETE PROJECT on the slot just emptied: nothing is written (SLOT 03 IS EMPTY)');
 /* slot 16 shares its sector with the device's settings */
-f0 = flash(); entry(DEL_PROJECT); knob(K2, 30); press(SAVE); press(SAVE); step(40);
+f0 = flash(); entry(DEL_PROJECT); knob(K5, 30); press(SAVE); press(SAVE); step(40);
 { const ch = changed(f0, flash()), now = flash();
   const at = SETTINGS * 4096, magic = (now[at] | now[at + 1] << 8 | now[at + 2] << 16 | now[at + 3] << 24) >>> 0;
   check(ch.includes(SETTINGS) && ch.every(x => x === SETTINGS || x === STAGING) && magic === 0x36534d46, 'DELETE PROJECT 16: its sector now holds the device\'s settings alone (a settings record), no other sector but staging changed', 'sectors ' + ch + ', magic ' + magic.toString(16)); }
-f0 = flash(); entry(DEL_PROJECT); knob(K2, 30); press(SAVE); press(SAVE); step(40);
+f0 = flash(); entry(DEL_PROJECT); knob(K5, 30); press(SAVE); press(SAVE); step(40);
 check(changed(f0, flash()).length === 0, 'DELETE PROJECT 16 again: nothing is written (the slot holds no project)');
 /* slot 4 still loads */
 c.sim_open(8); step(6);

@@ -137,9 +137,9 @@ def main():
                 for n in range(8):
                     if s.status()["info"][0] == 0:
                         break
-                    press("PATCH"); time.sleep(0.4)
+                    press("LEFT"); time.sleep(0.4)   # tabby-v1.8: < goes back; PATCH is the menu
                 else:
-                    print("FAIL PATCH did not lead to the overview"); return 1
+                    print("FAIL < did not lead to the overview"); return 1
             elif op == "at":
                 end = time.time() + 40
                 while True:

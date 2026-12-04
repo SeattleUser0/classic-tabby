@@ -33,7 +33,7 @@ Start clean, delete, name a song, and set how the pads respond, all on the panel
   readings gives the velocity it gave); the per-pad rules of tabby-v1.4 against presses nobody made hold at every value.
 - **What follows the last scene**, one statement in every document: What follows the last scene. If its THEN is STAY, it repeats until you recall another scene; every scene you store on the panel starts as STAY. If its THEN is NEXT, the song's loop decides. A song made with NEW SONG loops: scene 1 follows the last scene (the screen shows THEN LOOP). A song imported from a MIDI file without Loop the song ends: after the last scene it stops by itself, releases every note and sends MIDI Stop (THEN END). Loop the song and its Loop start row are set in the workbench. If a clip is launched by hand when such a song ends, the launched clips keep looping and the screen says SONG OVER until you press SEQ PLAY or recall a scene.
 - **The documents:** songs are made on the panel too (the guide's and the Help's intros say so, and an empty slot says
-  NO SONG - NEW SONG ON ACTIONS); every mention of storing a scene says SEQ REC + an empty pad; a list of what the panel
+  NO SONG - MENU: SONG NEW); every mention of storing a scene says SEQ REC + an empty pad; a list of what the panel
   does alone and what still needs the workbench; the drum track's note map (pads and keys); the pad curves as a table
   and a small picture. A check in the test suite now fails on known stale statements (tests/workbench/stale-phrases.mjs).
 

@@ -401,7 +401,7 @@ You need a song on the device first (section 5.3).
 
 1. Press SEQ and PARA together to open ACTIONS.
 2. Turn K5 until SONG MODE is lit. Press the > button. The SONG page opens.
-3. Turn K5 or K7 to choose song 1 to 16. An empty slot says NO SONG HERE, and under it UPLOAD: WORKBENCH / OR ACTIONS: NEW SONG: a song comes from the workbench (5.2) or is made on the panel (4.11).
+3. Turn K5 or K7 to choose song 1 to 16. An empty slot says NO SONG HERE, and under it UPLOAD: WORKBENCH / OR MENU: SONG NEW: a song comes from the workbench (5.2) or is made on the panel (4.11).
 4. Make sure the project you want is loaded. The song uses whatever project is loaded. It does not load one for you.
 5. Press SEQ PLAY. The page says PLAYING. SCENE, X (the pass of the repeat) and BAR show where it is. NEXT shows what follows. Press SEQ PLAY again to stop. A scene is one row of the song: one clip for each track.
 6. To recall a scene: press a pad. The pad number is the scene on the pad page. The page shows TO SCENE n in amber and the pad blinks green. The scene starts on the next bar. Then the page shows the new SCENE and its pad is green.
@@ -939,7 +939,7 @@ Set up: T28 done. Device on the overview. CLOCK on INT.
 1. Press SEQ and PARA together. Turn K5 to SONG MODE. Press the > button.
 2. Turn K5 right to song 2, then left to song 1.
 3. Press SEQ PLAY.
-You should see: SONG 01 and the name. Song 2 empty says NO SONG HERE, with UPLOAD: WORKBENCH and OR ACTIONS: NEW SONG under it. After SEQ PLAY: PLAYING, SCENE, X, BAR and NEXT change as it goes.
+You should see: SONG 01 and the name. Song 2 empty says NO SONG HERE, with UPLOAD: WORKBENCH and OR MENU: SONG NEW under it. After SEQ PLAY: PLAYING, SCENE, X, BAR and NEXT change as it goes.
 Result: PASS / FAIL   Notes: ________________________________
 
 T30. Recall a scene
