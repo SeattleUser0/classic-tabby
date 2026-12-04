@@ -658,17 +658,23 @@ static int scan_live(uint16_t live[SONG_BLOCK_SECTORS], uint32_t *bits, unsigned
         if (le32(head) != SONG_MAGIC_RECORD || le32(head + 16) != 0) continue; /* deleted: garbage */
         r = song_directory_build(song);
         if (r < 0 && r != SONG_FULL) return r;
-        /* Mark the directory entries a row references: the rows (offset 64, 20 bytes each)
-         * are read into image, which the directory build has finished with. */
+        /* Mark the directory entries the record references, read into image (the directory build has finished
+         * with it). Version 1 and 2: the rows (offset 64, 20 bytes each, the first 16 are the 8 tracks' block ids).
+         * Version 3 (tabby-v04.10, songs stored as scenes): offset 64 is the clip table, 8 tracks x 64 places of block
+         * ids, and every clip in it is live whether a scene plays it or not. 2026-12-03: this read the clip table as
+         * rows, so only track 1's first clips were live and compaction erased every other clip (song 1 on the device
+         * after the tabby-v1.8 candidate 1 run; tests/workbench/compact-v3-sim.mjs). */
+        unsigned v3 = le32(head + 20) == 3U;
         unsigned rows = head[40] > SONG_ROWS ? SONG_ROWS : head[40];
-        r = fm1_flash_read(a + 64, image, rows * 20U);
+        unsigned ids = v3 ? SONG_TRACKS * SONG_CLIPS : rows * 10U;   /* 16-bit words from offset 64 */
+        r = fm1_flash_read(a + 64, image, ids * 2U);
         if (r) return r;
         memset(referenced, 0, sizeof referenced);
-        for (unsigned row = 0; row < rows; ++row)
-            for (unsigned t = 0; t < SONG_TRACKS; ++t) {
-                unsigned id = le16(image + row * 20U + 2U * t), i;
-                if (id && dir_find(id, &i)) referenced[i >> 5] |= 1U << (i & 31U);
-            }
+        for (unsigned k = 0; k < ids; ++k) {
+            if (!v3 && k % 10U >= SONG_TRACKS) continue;   /* a row's repeat, flags and steps */
+            unsigned id = le16(image + 2U * k), i;
+            if (id && dir_find(id, &i)) referenced[i >> 5] |= 1U << (i & 31U);
+        }
         for (unsigned i = 0; i < dir_count; ++i) {
             if (!((referenced[i >> 5] >> (i & 31U)) & 1U)) continue;   /* unreferenced: garbage */
             uint8_t h[SONG_BLOCK_HEADER];

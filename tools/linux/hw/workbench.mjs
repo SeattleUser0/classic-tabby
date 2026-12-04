@@ -230,7 +230,7 @@ async function run() {
       /* v0.x (2026-11-16): the page's status line is watched too: a song the page cannot read ("Scene 5 is invalid") left this
        * waiting 15 minutes for a download that never came, twice. */
       let waiting = true;
-      const refused = (async () => { while (waiting) { await new Promise(r => setTimeout(r, 1000)); const t = await text(page, 'library-status').catch(() => ''); if (/invalid|failed|error|refus|not respond/i.test(t)) throw new Error('the page stopped the backup: ' + t); } return new Promise(() => {}); })();
+      const refused = (async () => { while (waiting) { await new Promise(r => setTimeout(r, 1000)); const t = await text(page, 'library-status').catch(() => ''); if (/invalid|failed|error|refus|not respond/i.test(t)) throw new Error('the page stopped the backup: ' + t); const m = await text(page, 'backup-message').catch(() => ''); if (/STOPPED|停止/.test(m)) throw new Error('the page stopped the backup: ' + m); }   /* 2026-12-03: "Full backup STOPPED: This project slot is empty" waited 15 minutes */ return new Promise(() => {}); })();
       refused.catch(() => {});
       const [download] = await Promise.all([Promise.race([page.waitForEvent('download', { timeout: 15 * 60000 }), refused]), page.click('#backup-make')]).finally(() => { waiting = false; });
       await download.saveAs(opt('file'));

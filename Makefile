@@ -316,6 +316,7 @@ web-normal:
 
 backup-test: web-normal web-diag web-old536
 	$(T) $(NODE) tests/workbench/backup.mjs build/web-normal/simulator.wasm build/web-old536/simulator.wasm build/web-diag/simulator.wasm
+	$(T) $(NODE) tests/workbench/compact-v3-sim.mjs build/web-diag/simulator.wasm   # 2026-12-03: compaction keeps every clip of a song stored as scenes
 
 # Task 08: web-smoke and midi-import-sim depend on `web` (phony) instead of the wasm file, so a
 # source or display-version change rebuilds the simulator before the tests read it; build-web.py's

@@ -986,7 +986,12 @@
       check(this.songStorage,'Update the firmware to use song mode');
       let record;try{record=await this.download(5,song);}catch(error){if(error.deviceCode===1)return null;throw error;}
       const parsed=songRecordParse(record),ids=[...songBlockIds(parsed)],blocks=new Map();
-      for(let i=0;i<ids.length;i++){blocks.set(ids[i],await this.downloadBlock(song,ids[i]));progress((i+1)/ids.length);}
+      for(let i=0;i<ids.length;i++){
+        // 2026-12-03: a block the record names but the device does not have answers code 1, which query() words as an
+        // empty project slot; say what it is (song storage before the compaction fix lost clips of songs stored as scenes)
+        try{blocks.set(ids[i],await this.downloadBlock(song,ids[i]));}
+        catch(error){if(error.deviceCode===1)throw Object.assign(Error('Song '+(song+1)+' names clip block '+ids[i]+' but the device does not have it (the clip was lost from song storage). Delete song '+(song+1)+' on the device or restore it from an older backup, then make the backup again.'),{deviceCode:1,missingBlock:ids[i]});throw error;}
+        progress((i+1)/ids.length);}
       return {record,blocks};
     }
     async songWrite(song,record,blocks,progress=()=>{}){
@@ -1334,7 +1339,7 @@
       // tabby-v04.14: a song this page cannot read stops the backup with its number and the reason (before, the reader's
       // own words went to another line and the progress stood still). A lost link or a device error passes as it is.
       let song;try{song=await this.songRead(slot);}
-      catch(error){if(error.deviceCode||error.code||(this.link&&this.link.lost))throw error;
+      catch(error){if(error.missingBlock)throw Object.assign(Error('STOPPED at song '+(slot+1)+': '+error.message+' No backup file was made and nothing on the device was changed.'),{deviceCode:1});if(error.deviceCode||error.code||(this.link&&this.link.lost))throw error;
         throw Object.assign(Error('STOPPED at song '+(slot+1)+': this page cannot read it ('+error.message+'). No backup file was made and nothing on the device was changed. The song was probably saved by newer firmware than this page knows: open the page of the firmware that is on the device (see the list of builds), or delete song '+(slot+1)+' on the device, then make the backup again.'),{unreadableSong:slot+1});}
       songs.push(song?{slot,record:song.record,blocks:song.blocks}:{slot,empty:true});
       progress(0.45+0.55*(slot+1)/16);
