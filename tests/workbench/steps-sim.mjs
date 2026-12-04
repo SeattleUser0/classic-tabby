@@ -16,9 +16,10 @@
 //
 //   Run:  /usr/bin/node tests/workbench/steps-sim.mjs build/web/simulator.wasm   (make midi-import-sim)
 //
-// Version: 0.2
+// Version: 0.3
 //
 // Revision log
+//   v0.3  2026-12-04  tabby-v2.0: SEQ PLAY on the STEP page launches the clip (CONTROL-MAP 22.4); no pad launch after it.
 //   v0.2  2026-11-16  HOME on the STEP page (tabby-v04.9.1).
 //   v0.1  2026-11-16  Initial version.
 
@@ -165,9 +166,9 @@ origin = -1;                                   /* the keys played so far are in 
 press(PLAY);
 while (origin < 0 && block < 400000) step();
 toBar(2, 0);
-check(pitches(1, 9) === '44 60 62 44', 'the song plays the unsaved edit when the track reaches the clip (scene 2: ' + pitches(1, 9) + ')');
-press(EDIT); pad(1); toBar(3, 30);
-check((trackStatus(0) & 3) === 1, 'the clip is launched on its track and loops');
+check(pitches(1, 9) === '44 60 62 44', 'the song plays the unsaved edit (' + pitches(1, 9) + ')');
+press(EDIT); toBar(3, 30);   /* tabby-v2.0 (CONTROL-MAP 22.4): SEQ PLAY on the STEP page launched the clip; no pad press */
+check((trackStatus(0) & 3) === 1, 'SEQ PLAY on the STEP page launched the clip on its track: it loops');
 press(EDIT); e = sstate();
 check(e.page === 21 && e.playStep < 16 && e.pads.filter(p => p & 8).length === 1, 'back on the STEP page: one pad shows the step that plays (' + e.playStep + ')');
 toBar(3, 250); pad(12); key(19); e = sstate();                       /* G4 on step 13, in the first half of the bar */
