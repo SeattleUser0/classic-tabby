@@ -8255,3 +8255,12 @@ the device, not through the page) read the same 0x40. Proof: the 2026-12-04 back
 clock bytes in 3 s (amidi --clock; amidi drops clock bytes without that switch), and 302 messages in 6 s of the loaded
 song. The H4MIDI did not re-enumerate during the night (kernel log: once, 08:38, by hand). Candidate 3 (the same code)
 runs with flags 0x37.
+
+Candidate 3 (tag tabby-v1.7.2-rc3 on 0a7636e, the suite passed; 2026-12-04 08:51 to 09:06): page live, then the
+backup before the install was refused ("Insufficient memory", device code 72) and the run stopped; nothing installed.
+My error: at 08:53, while the flow ran its suite, I started a second restore (the 12-02 track modes and roles as well);
+it stalled at 3 % and its page and the flow's page met on the device. Since then every transfer of 4096 bytes or more
+(workspace, song records) answers code 72; small ones (settings, timbres) work; cancel (command 6) and draining the USB
+port did not free it; the device plays and answers. The MIDI settings it holds are the 12-02 ones (modes 55 55, flags
+0x37, roles PROJECT). The owner's data: overnight/din/B0-before-din-test.json (08:48, complete). Next: a power cycle,
+then a backup, the B2 restore, verify, candidate 4 with no other device work during the run.

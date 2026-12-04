@@ -1,6 +1,10 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7.2-rc3": {
+      "text": "Not installed: the backup before the install was refused because the device was out of transfer memory after a restore by the test computer was cut off. The same firmware as tabby-v1.7.2-rc2.",
+      "link": ""
+    },
     "tabby-v1.7": {
       "text": "Don't use ACTIONS > COMPACT on tabby-v1.7; it can erase clips. tabby-v1.7.2 fixes it.",
       "link": ""
