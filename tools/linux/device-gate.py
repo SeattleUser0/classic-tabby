@@ -23,10 +23,14 @@ Purpose
 
     Exit 0 = allowed, 1 = refused (the reason is printed).
 
-Version: 0.1
+Version: 0.2
 
 Revision log
     v0.1  2026-11-17  First version (the user's release-flow rule; SPEC 17.13, docs/DEV_CHECKS.md).
+    v0.2  2026-12-06  check: HEAD may follow the tested commit by commits that change only the release notes, the
+                      owner's acceptances (tools/linux/compare-accept.json) and docs/BUILD.md; nothing that is built.
+                      (tabby-v1.7.2 candidate 5: the owner's acceptance of the skipped screen step and soaks had to
+                      go into the notes after the device run.) The suite gate still needs a suite on HEAD itself.
 """
 import os as _oc_os, sys as _oc_sys; _oc_sys.path.insert(0, _oc_os.path.join(_oc_os.path.dirname(_oc_os.path.abspath(__file__)), "../../scripts")); import oc_guard; oc_guard.check()   # OC-GUARD: the Orange Cat soak rule, before anything else (scripts/oc_guard.py)
 import argparse, hashlib, json, subprocess, sys, time
@@ -50,6 +54,18 @@ def firmware(model="pro"):
     return ident.get("build_id") or ident.get("build"), hashlib.sha256(pkg.read_bytes()).hexdigest()
 
 
+# v0.2: the only paths a commit after the tested one may change; none of them goes into the firmware or the page's code
+DOCS_ONLY = ("docs/releases/", "docs/BUILD.md", "tools/linux/compare-accept.json", "tools/linux/device-gate.py")
+
+
+def docs_only(tested, head):
+    """True when HEAD descends from the tested commit and every file changed since is one of DOCS_ONLY."""
+    if subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", tested, head]).returncode != 0:
+        return False
+    changed = [f for f in git("diff", "--name-only", tested, head).splitlines() if f]
+    return bool(changed) and all(f.startswith(DOCS_ONLY) for f in changed)
+
+
 def check(tag, build=None):
     """None when the build marked for `tag` is HEAD (and has build id `build`), else the reason."""
     if not MARK.exists():
@@ -58,7 +74,7 @@ def check(tag, build=None):
     head, dirty = git("rev-parse", "HEAD"), git("status", "--porcelain")
     if dirty:
         return "the tree is not clean:\n" + dirty
-    if m["commit"] != head:
+    if m["commit"] != head and not docs_only(m["commit"], head):
         return "the device tests passed on %s (%s-rc%s), HEAD is %s: publish and test a new release candidate" % (m["commit"][:12], m["tag"], m["rc"], head[:12])
     if m["tag"] != tag:
         return "the device tests passed for %s, this is %s" % (m["tag"], tag)

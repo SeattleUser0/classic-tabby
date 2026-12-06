@@ -22,6 +22,14 @@
         "date": "2026-11-30",
         "reason": "the EVENT LEAD soak's USB band of the worst segment (2.16 against 1.55 ms, limit 3.5); the device's own figure for that segment is normal (1.45 ms)"
       }
+    ],
+    "tabby-v1.7.2": [
+      {
+        "rows": "^(WORSE )?(screen |soak|-meridian-)|^(step screen failed|step soak(-lead|-song)?: in the old run|table -(meridian|wrongroom)-)",
+        "by": "the owner",
+        "date": "2026-12-06",
+        "reason": "candidate 5 promoted without the screen step (the device held the owner's project with tracks 4 to 7 off) and without the three soaks: it fixes clip loss in the live release; the soaks follow in tabby-v1.7.3"
+      }
     ]
   }
 }

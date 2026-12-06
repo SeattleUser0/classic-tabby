@@ -8264,3 +8264,13 @@ it stalled at 3 % and its page and the flow's page met on the device. Since then
 port did not free it; the device plays and answers. The MIDI settings it holds are the 12-02 ones (modes 55 55, flags
 0x37, roles PROJECT). The owner's data: overnight/din/B0-before-din-test.json (08:48, complete). Next: a power cycle,
 then a backup, the B2 restore, verify, candidate 4 with no other device work during the run.
+
+### 75.3a tabby-v1.7.2 promoted from candidate 5 (2026-12-06)
+
+The owner, 2026-12-06: promote candidate 5 now, without the soaks; the release notes record that the owner accepted
+skipping the screen step and the soaks, because it fixes clip loss in the live release. Standing rule from then on: a
+fix for a data-loss fault in the release on the main page is promoted as soon as its device tests pass; the soaks follow
+in the next release. The acceptance is in tools/linux/compare-accept.json (rows screen, soak, soak-lead, soak-song and
+their tables). The notes were written after the device run, so device-gate.py v0.2 lets HEAD follow the tested commit by
+commits that change only release notes, BUILD.md, the acceptances and the gate itself; the firmware build id is the
+tested one (736e6545704c5087) and the suite ran again on the promoted commit.
