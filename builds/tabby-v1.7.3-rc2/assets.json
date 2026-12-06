@@ -1,0 +1,55 @@
+{
+  "build": "d27a6631accf6ee535e77226ccce27ee15c7f44c9bc2d59b21897d2a817bc146",
+  "release": "V01",
+  "version": "tabby-v1.7.3",
+  "entryBytes": 395579,
+  "initialBytes": 1477151,
+  "standaloneBytes": 3264387,
+  "assets": [
+    {
+      "name": "assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin",
+      "bytes": 705252,
+      "sha256": "2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0"
+    },
+    {
+      "name": "assets/smk37/9902c2eb75c93e0c50de87373d41529877bd0d304e5c069dc7051a755c0f3542.bin",
+      "bytes": 537140,
+      "sha256": "9902c2eb75c93e0c50de87373d41529877bd0d304e5c069dc7051a755c0f3542"
+    },
+    {
+      "name": "assets/smk37/248098dd7b711e75f36c40cff84ca5fbde3902bb38fd7fbd3ee4b27a72df19cf.wasm",
+      "bytes": 395306,
+      "sha256": "248098dd7b711e75f36c40cff84ca5fbde3902bb38fd7fbd3ee4b27a72df19cf"
+    },
+    {
+      "name": "assets/smk37/860b13ce15f34dc523437aa56bfcb86b42dddd8c56c128a1ada684f17d46aa74.js",
+      "bytes": 613847,
+      "sha256": "860b13ce15f34dc523437aa56bfcb86b42dddd8c56c128a1ada684f17d46aa74"
+    },
+    {
+      "name": "assets/smk37/4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b.js",
+      "bytes": 71912,
+      "sha256": "4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b"
+    },
+    {
+      "name": "assets/smk37/1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232.js",
+      "bytes": 507,
+      "sha256": "1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232"
+    },
+    {
+      "name": "index.html",
+      "bytes": 395800,
+      "sha256": "9831f4e29e02e3b99b8a318359289dd819f6f6a91290e9b7f83221f091750b1f"
+    },
+    {
+      "name": "smk37-workbench.html",
+      "bytes": 395800,
+      "sha256": "9831f4e29e02e3b99b8a318359289dd819f6f6a91290e9b7f83221f091750b1f"
+    },
+    {
+      "name": "SMK37-Open-Source.html",
+      "bytes": 3264387,
+      "sha256": "5ff680751e8db5e3ec7cf69b73295a8d1ac9a009a06cb0dcffa9c3acf16c0cf5"
+    }
+  ]
+}
