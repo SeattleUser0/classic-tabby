@@ -128,7 +128,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/builds-index.py` | tools/linux/builds-index.py:56 |  |
 | `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:78 |  |
 | `tools/linux/crosscheck-compare.sh` | tools/linux/crosscheck-compare.sh:19 |  |
-| `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 |  |
+| `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 | 35 |
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
 | `tools/linux/display_version.py` | tools/linux/display_version.py:38 |  |
 | `tools/linux/flash-budget.py` | tools/linux/flash-budget.py:45 |  |
@@ -158,7 +158,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-sceneedit.py` | tools/linux/hw/run-sceneedit.py:26 |  |
 | `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:42 |  |
 | `tools/linux/hw/run-scenes.py` | tools/linux/hw/run-scenes.py:25 |  |
-| `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:28 |  |
+| `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:30 |  |
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:60 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:43 | 85, 86 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:26 | 57 |
@@ -185,7 +185,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:72 | 277 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
 | `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:31 | 54, 58, 63, 73, 82, 86 |
-| `tools/linux/screens.mjs` | tools/linux/screens.mjs:41 |  |
+| `tools/linux/screens.mjs` | tools/linux/screens.mjs:43 |  |
 | `tools/linux/stickers.py` | tools/linux/stickers.py:44 | 467 |
 | `tools/linux/suite-gate.py` | tools/linux/suite-gate.py:26 |  |
 | `tools/linux/timed.sh` | tools/linux/timed.sh:28 |  |

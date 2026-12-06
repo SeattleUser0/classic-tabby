@@ -8315,3 +8315,30 @@ docs/CONTROL-MAP.md 23. Branch classic-tabby/sound-source, from tabby-v1.7.2 (1b
 - Flash: app image 498180 bytes, margin 21277 (+1696 against tabby-v1.7.2), 5917 above the reserve.
 - docs/manual/screens: the simulator's pictures (the SOURCE page changed); the candidate's device run makes the
   device's pictures, adopted when they match.
+
+### 75.3a tabby-v1.7.2 promoted from candidate 5 (2026-12-06)
+
+The owner, 2026-12-06: promote candidate 5 now, without the soaks; the release notes record that the owner accepted
+skipping the screen step and the soaks, because it fixes clip loss in the live release. Standing rule from then on: a
+fix for a data-loss fault in the release on the main page is promoted as soon as its device tests pass; the soaks follow
+in the next release. The acceptance is in tools/linux/compare-accept.json (rows screen, soak, soak-lead, soak-song and
+their tables). The notes were written after the device run, so device-gate.py v0.2 lets HEAD follow the tested commit by
+commits that change only release notes, BUILD.md, the acceptances and the gate itself; the firmware build id is the
+tested one (736e6545704c5087) and the suite ran again on the promoted commit.
+
+### 76.1 tabby-v1.7.3 candidates 1 and 2 (2026-12-06)
+
+- Candidate 1 (14:00): tag only, no page, no device contact: make rc could not move gh-pages, because the promotion of
+  tabby-v1.7.2 had left the worktree build/gh-pages in firmware-clipv3 (clean, equal to origin/gh-pages; removed).
+- Candidate 2 (205c3f7, 14:08): backup, install by the normal update path, every step passed but two:
+  - source (the owner's order, point 4) PASS 10 of 10 on the device.
+  - screen 44 of 47: SOURCE and SOURCE playing (the simulator showed its own 3072K free: the screen step did not give
+    it the device's free memory) and PARA playing (the meters, which follow the audio, were not masked there; with the
+    owner's song playing they move). Tools fixed: run-screen.py v0.3 reads {19, 10}, screens.mjs v0.5 sets the
+    simulator's engine limit, tour 0.6 masks the meters on para-playing. Checked offline on candidate 2's pictures with
+    the 20K the device showed: 47 of 47.
+  - barline: one scene press sent 0.6 ms after the line (its send began 0.45 ms before it) waited a cycle; 58 of 59
+    inside the 3 ms window landed. No earlier release run had a miss inside the window. Not yet a fault (one sample, no
+    second tool): candidate 3 runs it again; a second miss is traced.
+- The manual keeps the simulator's pictures (a blank project): the device now holds the owner's project, which is not
+  put in a published manual. The screen step proves the device draws what the simulator draws in the device's state.

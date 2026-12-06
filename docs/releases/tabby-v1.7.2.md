@@ -30,4 +30,10 @@ Fixes a fault that erased clips: COMPACT (ACTIONS, or the one the device runs by
 
 ## Validation
 
-See docs/BUILD.md section 75.2.
+See docs/BUILD.md section 75.2. Released from candidate 5, which passed every device test except two that the owner
+accepted skipping on 2026-12-06, because this release fixes clip loss in the live release:
+
+- **The screen pictures** were not compared: the device held the owner's own project with tracks 4 to 7 off, and the
+  test of this release compared against a blank project. The screen test of tabby-v1.7.3 reads the device's own state.
+- **The three soaks** (40 minutes, 40 minutes with EVENT LEAD, 30 minutes of song) were not run. They run for
+  tabby-v1.7.3.
