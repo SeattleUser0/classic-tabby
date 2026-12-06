@@ -28,9 +28,11 @@
 //                                               lets the song run on while a picture is "read"), for testing --match
 //                                               without a device (tests/workbench: make workbench-test).
 //
-// Version: 0.3
+// Version: 0.4
 //
 // Revision log
+//   v0.4  2026-12-06  The device's own settings and project (kinds 8 and 3, read only) and each track's source (EXT,
+//                     EMPTY) are given to the simulator before comparing (the owner's rule of 2026-12-06).
 //   v0.3  2026-11-19  tabby-v1.2: the tour is a file both the simulator and the device run; pictures come through
 //                     the screen copy; --match compares the device's pixels with the simulator's.
 //   v0.2  2026-11-19  --check and screens.json; the question on ACTIONS, SAVE PROJECT, the fourth SETTING page, a
@@ -59,6 +61,7 @@ if (mode === 'adopt') {
     pages[n] = { from: r.simulator_only ? 'the simulator (the > button cannot be pressed by remote command)' : 'the device', png_sha256: createHash('sha256').update(bytes).digest('hex'), sim_sha256: r.sim_sha256, playing: r.playing, compared: r.compared, left_out: r.masked, why: [...new Set(r.masks)] }; sim[n] = r.sim_sha256; }
   writeFileSync(join(dir, 'device.json'), JSON.stringify({ what: 'These pictures are the device\'s: the pixels the firmware handed to its LCD, read back over USB (remote command 29 {19}) and compared with the simulator\'s, pixel for pixel.', tool: 'tools/linux/screens.mjs v0.3', build: cmp.build, tour: cmp.tour, levels: cmp.levels, tracks_shown_as_edited: cmp.tracks_shown_as_edited, pages }, null, 1) + '\n');
   writeFileSync(join(dir, 'device-shots.json'), readFileSync(join(out, 'device-shots.json')));   /* where in the song each picture was taken: --check follows it */
+  for (const f of ['device-workspace.bin', 'device-settings.bin']) if (existsSync(join(out, f))) writeFileSync(join(dir, f), readFileSync(join(out, f)));   /* v0.4: the device's state the pictures were taken in */
   writeFileSync(join(dir, 'screens.json'), JSON.stringify({ tool: 'tools/linux/screens.mjs v0.3', size: '240 x 240 shown twice the size', pages: sim }, null, 1) + '\n');
   console.log('ok   ' + Object.values(pages).filter(p => p.from === 'the device').length + ' device pictures and ' + Object.values(pages).filter(p => p.from !== 'the device').length + ' of the simulator (build ' + String(cmp.build).slice(0, 16) + ') are in ' + dir); process.exit(0);
 }
@@ -76,6 +79,24 @@ const mem = () => new Uint8Array(c.memory.buffer);
 const step = n => { for (let i = 0; i < n; i++) c.sim_render(); };
 const W = 240, H = 240, Z = 2, SLOT = 5;
 const fail = why => { console.log('FAIL ' + why); process.exit(1); };
+/* v0.4 (tabby-v1.7.3, the owner's rule of 2026-12-06): the simulator is given the device's own state before anything is
+ * compared: its settings (kind 8: the track roles with EXT and EMPTY, the MIDI page) and then its project as it plays
+ * (the workspace), both read from the device without changing it (tools/linux/hw/run-screen.py v0.2). Nothing is
+ * assumed: a device with the owner's project and tracks without an engine is compared as it is. */
+const deviceState = device && device.state ? device.state : null;
+if (deviceState) {
+  const load = (name, apply) => { const f = join(out, deviceState[name]); if (!deviceState[name] || !existsSync(f)) return null; const b = readFileSync(f); mem().set(b, c.sim_file()); return apply(b.length); };
+  const rs = load('settings', () => c.sim_settings_import());
+  if (rs !== null && rs !== 0) fail('the simulator refused the device\'s settings (code ' + rs + ')');
+  step(10);
+  const rw = load('workspace', n => c.sim_import(n));
+  if (rw !== null && rw !== 0) fail('the simulator refused the device\'s project (code ' + rw + ')');
+  step(10);
+  if (deviceState.sources) for (let t = 0; t < 8; t++) if (c.sim_track_source(t) !== deviceState.sources[t]) {
+    const r = c.sim_track_source_set(t, deviceState.sources[t]);
+    if (r || c.sim_track_source(t) !== deviceState.sources[t]) fail('the simulator could not give track ' + (t + 1) + ' the device\'s source ' + deviceState.sources[t]);
+  }
+}
 
 function png(file, frame) {
   const raw = Buffer.alloc((W * Z * 3 + 1) * H * Z);

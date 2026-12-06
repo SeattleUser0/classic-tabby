@@ -111,5 +111,22 @@ c.sim_engine_limit_set(0);
 openSource(3); choose(2); press(SAVE);
 check(c.sim_track_source(3) === 2, 'EXT back to an engine (808 on T4)', named(sources()));
 
+/* ---- the screen test's way: another simulator given this one's settings (kind 8) and project draws the same HOME ---------- */
+{
+  openSource(4); step(10); c.sim_open(0); step(400);
+  const ns = c.sim_settings_export(); const settings = mem().slice(c.sim_file(), c.sim_file() + ns);
+  const er = c.sim_export(); const work = mem().slice(c.sim_file(), c.sim_file() + 4064 + 200);
+  const b = new WebAssembly.Instance(new WebAssembly.Module(readFileSync(wasmPath)), {}).exports; b._initialize(); b.sim_boot(1);
+  for (let i = 0; i < 300; i++) b.sim_render();
+  new Uint8Array(b.memory.buffer).set(settings, b.sim_file()); const rs = b.sim_settings_import();
+  new Uint8Array(b.memory.buffer).set(work, b.sim_file()); const rw = er ? er : b.sim_import(4064 + 200);
+  b.sim_open(0); for (let i = 0; i < 400; i++) b.sim_render();
+  const pa = new Uint16Array(c.memory.buffer, c.sim_pixels(), 57600), pb = new Uint16Array(b.memory.buffer, b.sim_pixels(), 57600);
+  let d = 0; for (let i = 0; i < 57600; i++) if (pa[i] !== pb[i]) d++;
+  const sb = [...Array(8)].map((_, t) => b.sim_track_source(t));
+  check(rs === 0 && rw === 0 && sb.join() === sources().join() && d === 0, 'a simulator given these settings and this project shows the same sources and the same HOME (the screen test, tools/linux/screens.mjs v0.4)',
+    'imports ' + rs + '/' + rw + ', sources ' + named(sb) + ', HOME pixels differing ' + d);
+}
+
 console.log(failed ? failed + ' check(s) FAILED' : 'all ' + passed + ' checks passed');
 process.exit(failed ? 1 : 0);

@@ -428,8 +428,10 @@ void song_test_launch_grace(unsigned blocks);
 EXPORT("sim_launch_grace") void sim_launch_grace(unsigned blocks) { song_test_launch_grace(blocks); }
 EXPORT("sim_track_edited") unsigned sim_track_edited(unsigned t)
 {
-    struct groove_view v;
-    groove_control_edit(t, 0, 0, 1); groove_control_edit(t, 0, 0, -1);
+    /* tabby-v1.7.3: set the flag itself; nudging a control up and back returned 0 where the control stood at its end
+     * (tabby-v1.7.2-rc5: "the simulator could not mark track 1 as edited") */
+    struct groove_view v; void sim_track_modified_set(unsigned t);
+    sim_track_modified_set(t);
     groove_get_view(t, 0, &v); return v.modified;
 }
 EXPORT("sim_song_status") uint32_t sim_song_status(unsigned word)

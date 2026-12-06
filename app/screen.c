@@ -1779,8 +1779,9 @@ int ct_screen_shot(unsigned what, unsigned offset, uint8_t *out)
         for (unsigned i = 0; i < st->colors; ++i) { out[2 * i] = (uint8_t)st->color[i]; out[2 * i + 1] = (uint8_t)(st->color[i] >> 8); }
         return 2 * st->colors;
     } else if (what == 9) {                            /* the eight tracks' levels: the device's own project; the simulator is given the same before its pictures are compared */
-        for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; }
-        return 8;
+        /* tabby-v1.7.3: then which tracks' sounds are edited (EDIT on HOME), and each track's source (0..4 an engine, 6 EXT, 7 EMPTY) */
+        for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; out[8 + t] = v.modified; out[16 + t] = (uint8_t)ct_track_source(t); }
+        return 24;
     } else if (what == 10) {                           /* tabby-v1.7.3: the heap's free bytes now (ct_heap_free), 4 bytes low first */
         uint32_t f = ct_heap_free();
         for (unsigned i = 0; i < 4; ++i) out[i] = (uint8_t)(f >> (8U * i));

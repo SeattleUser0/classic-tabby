@@ -17,9 +17,12 @@ Purpose
 
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-screen.py --out OUT --song wrong-room-song.json [--build ID]
 
-Version: 0.1
+Version: 0.2
 
 Revision log
+    v0.2  2026-12-06  The device's own project and settings (kinds 3 and 8, read only) and each track's source and EDIT
+                      mark are saved with the pictures; screens.mjs gives the simulator the same state (the owner's
+                      rule of 2026-12-06; tabby-v1.7.2-rc5 failed on the owner's project and tracks 4 to 7 OFF).
     v0.1  2026-11-19  First version (tabby-v1.2: the user's order: compare the device's actual pixels).
 """
 import os as _oc_os, sys as _oc_sys; _oc_sys.path.insert(0, _oc_os.path.join(_oc_os.path.dirname(_oc_os.path.abspath(__file__)), "../../../scripts")); import oc_guard; oc_guard.check()   # OC-GUARD: the Orange Cat soak rule, before anything else (scripts/oc_guard.py)
@@ -33,6 +36,24 @@ import tabby_link as T
 B = {"KB": 0, "FADER": 1, "LEFT": 2, "SAVE": 3, "OCTM": 4, "OCTP": 5, "ARP": 6, "NR": 7, "SCALE": 8, "CHORD": 9, "GLOBE": 10,
      "BT": 11, "PATCH": 12, "PARA": 13, "FX": 14, "SEQ": 15, "PLAY": 16, "REC": 17}
 PIXELS = 240 * 240
+
+
+def download(l, kind, target=0):
+    """v0.2 (tabby-v1.7.3, the owner's rule of 2026-12-06): a read-only transfer (commands 1, 2, 6), as usb-readback.py
+    reads a backup: nothing on the device changes."""
+    head = l.query(1, bytes([kind, target]))
+    size, data = head[0] | head[1] << 8, bytearray()
+    try:
+        for at in range(0, size, 64):
+            n = min(64, size - at)
+            part = l.query(2, bytes([at & 255, at >> 8, n]))
+            if len(part) != n:
+                raise RuntimeError("kind %d: short part at %d" % (kind, at))
+            data += part
+    finally:
+        try: l.query(6)
+        except Exception: pass
+    return bytes(data)
 
 
 class Shot:
@@ -97,6 +118,18 @@ def main():
                 time.sleep(0.3)
         l.stop_song(); time.sleep(0.4)
         l.select_song(5)
+        # v0.2 (the owner's rule of 2026-12-06: "read the device's actual state ... and set the simulator to the same state
+        # before comparing, instead of assuming defaults"): the device's own project as it plays now (the workspace,
+        # kind 3) and its settings (kind 8: track roles with EXT / EMPTY, the MIDI page), read before the screen copy
+        # takes its memory. tools/linux/screens.mjs loads both into the simulator. Read only: the owner's project is
+        # never changed to make a picture match.
+        state = {}
+        caps = l.capabilities()
+        for name, kind in (("workspace", 3 if caps.get("tuning") else 0), ("settings", 8)):
+            try:
+                (out / ("device-%s.bin" % name)).write_bytes(download(l, kind)); state[name] = "device-%s.bin" % name
+            except Exception as e:
+                state[name + "_error"] = str(e)
         try:
             s.status(1)
         except T.DeviceError as e:
@@ -107,7 +140,8 @@ def main():
             print("FAIL the device did not switch the screen copy on (%s): fifteen blocks of 1952 bytes were not free; %s" % (e, most)); return 1
         heap = s.largest_block()
         own = s.ask(9)                    # the device's own project: the simulator is given the same levels
-        levels, edited = list(own[:8]), (list(own[8:16]) if len(own) >= 16 else None)   # (a later firmware may also say which tracks' sounds were edited)
+        levels, edited = list(own[:8]), (list(own[8:16]) if len(own) >= 16 else None)   # (tabby-v1.7.3 says which tracks' sounds were edited)
+        state["sources"] = list(own[16:24]) if len(own) >= 24 else None                    # tabby-v1.7.3: 0..4 an engine, 6 EXT, 7 EMPTY
         time.sleep(0.6)
         for st in tour["steps"]:
             op, x, y = st[0], (st[1] if len(st) > 1 else None), (st[2] if len(st) > 2 else None)
@@ -181,7 +215,7 @@ def main():
             pass
         l.close()
     (out / "device-shots.json").write_text(json.dumps({"tool": "tools/linux/hw/run-screen.py v0.1", "tour": tour["version"], "build": a.build, "song": a.song,
-                                                       "seconds": round(time.time() - started, 1), "largest_heap_block_with_the_copy_on": heap, "levels": levels, "edited": edited, "log": log}, indent=1) + "\n")
+                                                       "seconds": round(time.time() - started, 1), "largest_heap_block_with_the_copy_on": heap, "levels": levels, "edited": edited, "state": state, "log": log}, indent=1) + "\n")
     shots = [e for e in log if e["op"] == "shot"]
     print("the largest single block the heap gave with the copy on: %d bytes" % heap)
     print("PASS %d pictures read from the device in %.0f s (%d while playing)" % (len(shots), time.time() - started, sum(1 for e in shots if e["info"][1])))

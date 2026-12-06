@@ -950,6 +950,7 @@ __attribute__((cold, minsize)) static void source_reset(struct source *s, unsign
 /* tabby-v1.7.3 (simulator only): a memory limit for the engines, so that the simulator runs out of engine memory
  * as the device does (the wasm heap grows instead); 0: no limit. Every engine of a PROJECT or LIVE track counts. */
 size_t sim_engine_limit;
+void sim_track_modified_set(unsigned t) { if (t < GROOVE_TRACKS) tracks[t].modified = 1; }   /* tabby-v1.7.3: the screen test marks the device's edited tracks */
 size_t sim_engine_bytes(unsigned type);
 size_t sim_engines_used(void)
 {
