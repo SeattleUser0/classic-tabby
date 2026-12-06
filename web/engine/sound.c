@@ -947,8 +947,19 @@ __attribute__((cold, minsize)) static void source_reset(struct source *s, unsign
     else
         drum808_kit_init(s->drums);
 }
+/* tabby-v1.7.3 (simulator only): a memory limit for the engines, so that the simulator runs out of engine memory
+ * as the device does (the wasm heap grows instead); 0: no limit. Every engine of a PROJECT or LIVE track counts. */
+size_t sim_engine_limit;
+size_t sim_engine_bytes(unsigned type);
+size_t sim_engines_used(void)
+{
+    size_t used = 0;
+    for (unsigned t = 0; t < GROOVE_TRACKS; ++t) if (track_roles[t] != GROOVE_TRACK_OFF && sources[t].ptr) used += sim_engine_bytes(tracks[t].type);
+    return used;
+}
 __attribute__((cold, minsize)) static int source_create(struct source *s, unsigned type, unsigned program)
 {
+    if (sim_engine_limit && sim_engines_used() + sim_engine_bytes(type) > sim_engine_limit) return -1;
     memset(s, 0, sizeof *s);
     if (type == GROOVE_DX7) {
         groove_fm_program(s->patch, program);
@@ -973,6 +984,16 @@ __attribute__((cold, minsize)) static int source_create(struct source *s, unsign
         source_reset(s, type);
     }
     return s->ptr ? 0 : -1;
+}
+/* tabby-v1.7.3 (simulator only): the heap bytes one track's engine of `type` takes, as source_load asks for them. */
+size_t synth_dx7_bytes(uint8_t maxnote);
+size_t sim_engine_bytes(unsigned type)
+{
+    const size_t mask = FM1_SYNTH_ALIGNMENT - 1U;
+    if (type == GROOVE_DX7) return synth_dx7_bytes(GROOVE_VOICES);
+    size_t size = type == GROOVE_303 ? bass303_bank_size() : type == GROOVE_808 ? drum808_kit_size() : type == GROOVE_PSG ? psg_size()
+                : type == GROOVE_SAMPLE ? sampledrum_size() : pluck_size();
+    return ((size + mask) & ~mask) + mask;
 }
 __attribute__((cold, minsize)) static void source_dispose(void *ptr, void *allocation, unsigned type)
 {

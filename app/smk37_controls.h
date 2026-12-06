@@ -40,6 +40,8 @@ void smk37_screen_page(unsigned page);
 void smk37_screen_shortcut(unsigned pad);
 /* Task 16 (remote control, app/transfer.c command 29): the screen state the status reply reports. */
 unsigned ct_screen_page(void);
+uint32_t ct_screen_source_state(void);   /* tabby-v1.7.3: the SOURCE page's state (tests) */
+uint32_t ct_heap_free(void);   /* tabby-v1.7.3: the heap's free bytes in blocks of 256 bytes and more (app/screen.c) */
 unsigned ct_screen_track_muted(unsigned track);   /* Task 17 Goal 4: the song's mute of a track (mixer mute, or the MIDI-only mute of an OFF track) */
 unsigned ct_screen_mute_kind(unsigned track);     /* 0 none, 1 internal sound only (mixer), 2 sound and song notes (SHIFT + pad) */
 unsigned ct_screen_clips_read(uint8_t *out);

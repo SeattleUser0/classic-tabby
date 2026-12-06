@@ -206,6 +206,17 @@ enum { SOURCE_CHOICES = GROOVE_SAMPLE };
 /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): the picker's entries: the five engines, then EXT and EMPTY. */
 enum { SOURCE_PICKS = SOURCE_CHOICES + 2 };
 static const char *const pick_names[SOURCE_PICKS] = {"DX7 FM", "BASS 303", "DRUM 808", "PSG", "PLUCK", "EXT", "EMPTY"};
+static const char *const pick_short[SOURCE_PICKS] = {"DX7", "303", "808", "PSG", "PLUCK", "EXT", "EMPTY"};
+/* The heap bytes one track's engine takes (the engine's own allocation as the SDK's source_load asks for it),
+ * measured in the simulator from the same engine code (web/engine/sound.c sim_engine_bytes, 2026-12-06); the device
+ * test checks them against the device's free memory before and after a load (docs/CONTROL-MAP.md 23). */
+static const uint16_t engine_bytes[SOURCE_CHOICES] = {5055, 2271, 7775, 607, 33471};
+static uint32_t source_free;      /* ct_heap_free() when the SOURCE page opened or after the last apply */
+static uint8_t source_offer;      /* the track K1 offers to switch to EXT when the chosen engine does not fit (8: none) */
+static unsigned kib(uint32_t bytes) { return (unsigned)((bytes + 1023U) / 1024U); }
+static char *put(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+static void decimal(char out[12], int value, unsigned digits);
+static char *put_k(char *p, uint32_t bytes) { char n[12]; decimal(n, (int)kib(bytes), 1); p = put(p, n); return put(p, "K"); }
 static unsigned pick_source(unsigned pick) { return pick < SOURCE_CHOICES ? pick : pick == SOURCE_CHOICES ? CT_SOURCE_EXT : CT_SOURCE_EMPTY; }
 static unsigned source_pick(unsigned track)
 { unsigned s = ct_track_source(track); return s == CT_SOURCE_EXT ? SOURCE_CHOICES : s == CT_SOURCE_EMPTY ? SOURCE_CHOICES + 1U : s; }
@@ -1120,7 +1131,13 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
     if (visible == SOURCE) {
         /* tabby-v1.1 (docs/CONTROL-MAP.md 20.11) */
         big_text(4, 35, pick_names[source_preview], ACCENT);
-        dim_text(4, 60, "SOUND SOURCE");
+        {   /* tabby-v1.7.3: the engines' memory on all tracks, and the heap's free bytes (CONTROL-MAP 23.2) */
+            uint32_t used = 0; char line[24];
+            for (unsigned t = 0; t < 8U; ++t)
+                if (groove_track_role(t) != GROOVE_TRACK_OFF && groove_source_type(t) < SOURCE_CHOICES) used += engine_bytes[groove_source_type(t)];
+            char *q = put(line, "USED "); q = put_k(q, used); q = put(q, " FREE "); put_k(q, source_free);
+            dim_text(4, 60, line);
+        }
         for (unsigned i = 0; i < SOURCE_PICKS; ++i) {
             unsigned x = 1 + (i & 1U) * 120, y = 78 + (i / 2U) * 18;
             uint16_t bg = i == source_preview ? PANEL : BACK;
@@ -1129,7 +1146,13 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             text(x + 20, y + 1, pick_names[i], 2, i == source_preview ? TEXT : DIM, bg);
         }
         unsigned current = source_preview == source_pick(track), role = groove_track_role(track);
-        accent_text(4, 154, current ? "CURRENT SOUND" : source_preview >= SOURCE_CHOICES ? "FREES THE ENGINE" : "NEW: RESETS TIMBRE");
+        if (source_result && source_offer < 8U) {   /* the engine does not fit: which track > would switch to EXT */
+            char o[20]; char *q = put(o, "K1 OTHER: T"); char d[2] = {(char)('1' + source_offer), 0}; q = put(q, d);
+            unsigned ot = groove_source_type(source_offer); if (ot < SOURCE_CHOICES) { q = put(q, " "); put(q, pick_short[ot]); }
+            accent_text(4, 154, o);
+        } else
+        if (current || source_preview >= SOURCE_CHOICES) accent_text(4, 154, current ? "CURRENT SOUND" : "FREES THE ENGINE");
+        else { char o[24]; char *q = put(o, "TAKES "); q = put_k(q, engine_bytes[source_preview]); put(q, ": NEW SOUND"); accent_text(4, 154, o); }
         if (role != GROOVE_TRACK_OFF) { plain_text(4, 172, "K2 TRACK:"); accent_text(124, 172, track_modes[role]); }
         else dim_text(4, 172, ct_track_empty(track) ? "NO SOUND, NO MIDI" : "NOTES GO TO MIDI OUT");
         plain_text(4, 200, "K1 / PADS CHOOSE");
@@ -1567,6 +1590,30 @@ static unsigned banner_wrap(const char *s, char out[4][14])
     return lines;
 #undef BANNER_ROOM
 }
+/* tabby-v1.7.3: the SOURCE page's state for the tests: bit 0 the last apply failed, bits 1..3 the picker's entry,
+ * bits 4..7 the offered track (8: none), bits 8..31 the free bytes it shows. */
+uint32_t ct_screen_source_state(void)
+{ return (source_result ? 1U : 0U) | (source_preview & 7U) << 1 | (uint32_t)(source_offer & 15U) << 4 | (source_free & 0xffffffU) << 8; }
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): how many bytes the heap can still give, in blocks it really hands out: take
+ * the largest block it gives (64 KB down to 256 bytes), keep it, again, until nothing more comes or 48 are held; then
+ * give every one back. Control task only; nothing is kept. A lower bound of the free memory (blocks under 256 bytes and
+ * the allocator's own headers are not counted), and what an engine of that size can expect to get. */
+#ifdef __wasm__
+extern size_t sim_engine_limit; size_t sim_engines_used(void);   /* web/engine/sound.c: the simulator's engine memory limit */
+#endif
+uint32_t ct_heap_free(void)
+{
+#ifdef __wasm__
+    if (sim_engine_limit) { size_t u = sim_engines_used(); return u >= sim_engine_limit ? 0U : (uint32_t)(sim_engine_limit - u); }
+#endif
+    void *held[48]; unsigned n = 0; uint32_t total = 0;
+    for (unsigned size = 65536U; size >= 256U && n < 48U; ) {
+        void *p = malloc(size);
+        if (p) { held[n++] = p; total += size; } else size >>= 1;
+    }
+    while (n) free(held[--n]);
+    return total;
+}
 /* What the box says: a message while it lasts; else a question that waits for its answer. */
 static const char *banner_text(void)
 {
@@ -1574,7 +1621,16 @@ static const char *banner_text(void)
     if (notice) return notice;
     if (glo_down && glo_used) return NULL;
     if (page == ACTIONS && action_confirm) return confirm_prompt();
-    if (page == SOURCE && source_result) return "NOT ENOUGH MEMORY - RETRY";
+    if (page == SOURCE && source_result) {
+        /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): what the engine needs, what is free, and the track > would switch to EXT */
+        static char box[64];
+        unsigned want = pick_source(source_preview);
+        if (want >= GROOVE_SOURCES) return "NOT ENOUGH MEMORY - RETRY";
+        /* three lines at most (the box): NEEDS 33K / FREE 9K / > T5 TO EXT; the page says K1: OTHER TRACK */
+        char *p = put(box, "NEEDS "); p = put_k(p, engine_bytes[want]); p = put(p, " - FREE "); p = put_k(p, source_free);
+        if (source_offer < 8U) { char t[3] = {'T', (char)('1' + source_offer), 0}; p = put(p, " - > "); p = put(p, t); put(p, " TO EXT"); }
+        return box;
+    }
     return NULL;
 }
 static unsigned banner_lines;
@@ -1609,7 +1665,8 @@ static void draw_page(const struct fm1_ble_status *ble)
             /* its height ends where a row of the page ends (the top line, the title row, the row under it), so no
              * half letters stand under it */
             static const uint8_t height[] = {33, 58, 82};
-            unsigned h = height[n - 1U < 3U ? n - 1U : 2U], first = (h - n * 23U) / 2U + 1U;
+            if (n > 3U) n = 3U;   /* tabby-v1.7.3: the box holds three lines; a fourth made `first` wrap and erased the page */
+            unsigned h = height[n - 1U], first = (h - n * 23U) / 2U + 1U;
             paint_fill(0, 0, 240, h, AMBER);
             paint_fill(0, 0, 76, first + 23U, BACK);
             state_word(2, first, state, count, BACK);
@@ -1724,6 +1781,10 @@ int ct_screen_shot(unsigned what, unsigned offset, uint8_t *out)
     } else if (what == 9) {                            /* the eight tracks' levels: the device's own project; the simulator is given the same before its pictures are compared */
         for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; }
         return 8;
+    } else if (what == 10) {                           /* tabby-v1.7.3: the heap's free bytes now (ct_heap_free), 4 bytes low first */
+        uint32_t f = ct_heap_free();
+        for (unsigned i = 0; i < 4; ++i) out[i] = (uint8_t)(f >> (8U * i));
+        return 4;
     } else if (what == 8) {                            /* how large a single block the heap gives now, in units of 256 bytes (tried from 64 KB down; nothing is kept) */
         unsigned got = 0;
         for (unsigned size = 65536U; size >= 1024U && !got; size -= size > 8192U ? 4096U : 1024U) { void *p = malloc(size); if (p) { free(p); got = size; } }
@@ -2113,7 +2174,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         !(controls->buttons & BUTTON(PLAY))) {
         source_preview = (unsigned)((int)source_pick(track) +
             controls->encoders[6] % SOURCE_PICKS + SOURCE_PICKS) % SOURCE_PICKS;
-        page = SOURCE; source_result = 0;
+        page = SOURCE; source_result = 0; source_free = ct_heap_free(); source_offer = 8;
         goto controls_done;
     }
     if ((controls->buttons & (BUTTON(SEQ) | BUTTON(EDIT))) == (BUTTON(SEQ) | BUTTON(EDIT)) &&
@@ -2592,6 +2653,14 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     if (page == SOURCE) {
         unsigned before_preview = source_preview;
         int delta = controls->encoders[0] + controls->encoders[1] + controls->encoders[2] + controls->encoders[6];
+        if (source_result && source_offer < 8U && controls->encoders[0]) {
+            /* tabby-v1.7.3: the chosen engine does not fit: K1 goes round the other tracks that hold an engine */
+            for (unsigned i = 1; i <= 8U; ++i) {
+                unsigned t = (source_offer + (controls->encoders[0] > 0 ? i : 8U - i)) & 7U;
+                if (t != track && groove_track_role(t) != GROOVE_TRACK_OFF) { source_offer = (uint8_t)t; break; }
+            }
+            delta -= controls->encoders[0];
+        }
         source_preview = (unsigned)((int)source_preview + delta % SOURCE_PICKS + SOURCE_PICKS) % SOURCE_PICKS;
         for (unsigned i = 0; i < SOURCE_PICKS; ++i)
             if ((key_down & ~blocked_keys) & (1U << white_keys[i])) source_preview = i;
@@ -2601,9 +2670,20 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             source_result = groove_settings_track(track,0,controls->encoders[3]);
         }
         if (pressed & BUTTON(SAVE)) {
-            /* tabby-v1.7.3: an engine, EXT or EMPTY, on any track (docs/CONTROL-MAP.md 23) */
+            /* tabby-v1.7.3: an engine, EXT or EMPTY, on any track (docs/CONTROL-MAP.md 23). After a NEEDS / FREE box,
+             * > first switches the offered track to EXT (its engine freed at once), then tries the chosen engine. */
             unsigned want = pick_source(source_preview);
+            if (source_result && source_offer < 8U && want < GROOVE_SOURCES) (void)ct_track_source_set(source_offer, CT_SOURCE_EXT);
             source_result = ct_track_source_set(track, want);
+            source_free = ct_heap_free();
+            source_offer = 8;
+            if (source_result && want < GROOVE_SOURCES) {
+                /* offer the other track whose engine is largest */
+                unsigned best = 0;
+                for (unsigned t = 0; t < 8U; ++t)
+                    if (t != track && groove_track_role(t) != GROOVE_TRACK_OFF && groove_source_type(t) < SOURCE_CHOICES &&
+                        engine_bytes[groove_source_type(t)] >= best) { best = engine_bytes[groove_source_type(t)]; source_offer = (uint8_t)t; }
+            }
             if (!source_result) {
                 drum_parts[track] = drum = 0;
                 selected_note = want < GROOVE_SOURCES && groove_pad_count(track) ? groove_pad_note(track, 0) : 60;
@@ -3299,7 +3379,7 @@ void smk37_screen_page(unsigned target)
     if(target==SMK37_PAGE_BLUETOOTH) {clips_toggle();boot_active=0;cache->shown_page=~0U;return;}   /* Task 17 Goal 4: BT is the CLIPS button */
     page=target==SMK37_PAGE_MIDI?STEPS:SOURCE;
     if(page==STEPS) {music_page=STEPS;seq_page=SEQ_MIDI_TRACK;}   /* Task 12 A2: SHIFT+SEQ = MIDI TRACK */
-    else {source_preview=source_pick(track);source_result=0;}
+    else {source_preview=source_pick(track);source_result=0;source_free=ct_heap_free();source_offer=8;}
     boot_active=0;cache->shown_page=~0U;
 }
 /* tabby-v1.5 (the user's order of 2026-11-24): KNOB BANK + pad 1 to 8 selects a track and KNOB BANK + pad 9 to 16 mutes
@@ -3382,7 +3462,7 @@ int groove_screen_open(unsigned target)
     if (page == ARP_EDIT) arp_page = 0;
     action_confirm = name_cursor = 0;
     if (page == OVERVIEW || page == STEPS) music_page = page;
-    if (page == SOURCE) { source_preview = source_pick(track); source_result = 0; }
+    if (page == SOURCE) { source_preview = source_pick(track); source_result = 0; source_free = ct_heap_free(); source_offer = 8; }
     if (page == PRESET_BROWSER) { project_result = 0; preset_refresh(); }
     if ((page == SONG || page == TRACK_LAUNCH) && song_loaded() == SONG_NONE) (void)song_load(song_select);
     cache->shown_page = ~0U;

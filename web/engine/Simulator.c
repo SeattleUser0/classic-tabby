@@ -403,6 +403,17 @@ EXPORT("sim_song_track_status") uint32_t sim_song_track_status(unsigned track)
 extern int ct_screen_shot(unsigned what, unsigned offset, uint8_t *out);
 static uint8_t shot_reply[64];
 EXPORT("sim_shot") int sim_shot(unsigned what, unsigned offset) { return ct_screen_shot(what, offset, shot_reply); }
+EXPORT("sim_heap_free") uint32_t sim_heap_free(void) { return ct_heap_free(); }   /* tabby-v1.7.3 */
+int groove_settings_export(uint8_t *out); int groove_settings_import(const uint8_t *in, unsigned bytes);
+EXPORT("sim_settings_export") int sim_settings_export(void) { return groove_settings_export(file_buffer) ? -1 : 40; }   /* kind 8, 40 bytes */
+EXPORT("sim_settings_import") int sim_settings_import(void) { return groove_settings_import(file_buffer, 40); }
+EXPORT("sim_source_state") uint32_t sim_source_state(void) { return ct_screen_source_state(); }
+size_t sim_engine_bytes(unsigned type);
+EXPORT("sim_engine_size") uint32_t sim_engine_size(unsigned type) { return (uint32_t)sim_engine_bytes(type); }
+extern size_t sim_engine_limit;
+EXPORT("sim_engine_limit_set") void sim_engine_limit_set(uint32_t bytes) { sim_engine_limit = bytes; }   /* tabby-v1.7.3: 0 = none */
+EXPORT("sim_track_source") unsigned sim_track_source(unsigned t) { return ct_track_source(t); }
+EXPORT("sim_track_source_set") int sim_track_source_set(unsigned t, unsigned source) { return ct_track_source_set(t, source); }
 EXPORT("sim_shot_buffer") const uint8_t *sim_shot_buffer(void) { return shot_reply; }
 /* the device's own track levels, given to the simulator before its pictures are compared (tools/linux/screens.mjs --match) */
 EXPORT("sim_track_level") unsigned sim_track_level(unsigned t, unsigned level)

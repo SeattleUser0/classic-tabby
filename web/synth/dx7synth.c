@@ -179,6 +179,14 @@ static void init_instance(t_dx7synth *this, void *allocation,
     this->last_midi = -1;   // 滑音起点：开机无上一个音
 }
 
+/* tabby-v1.7.3 (simulator only): the bytes synth_dx7_create asks the heap for, to measure the engines' sizes
+ * (docs/CONTROL-MAP.md 23; the device's SDK keeps the same code private). */
+size_t synth_dx7_bytes(uint8_t maxnote)
+{
+    t_dx7synth *this = NULL;
+    size_t n = sizeof(*this) + (size_t)maxnote * sizeof(*this->note) + (size_t)SYNTH_DX7_BLOCK_SAMPLES * 4U * sizeof(*this->out);
+    return ((n + 31U) & ~(size_t)31U) + 31U;
+}
 synth_dx7_t *synth_dx7_create(uint8_t maxnote, uint32_t fs,
                               uint16_t samples)
 {
