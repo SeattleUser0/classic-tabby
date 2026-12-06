@@ -8264,3 +8264,54 @@ it stalled at 3 % and its page and the flow's page met on the device. Since then
 port did not free it; the device plays and answers. The MIDI settings it holds are the 12-02 ones (modes 55 55, flags
 0x37, roles PROJECT). The owner's data: overnight/din/B0-before-din-test.json (08:48, complete). Next: a power cycle,
 then a backup, the B2 restore, verify, candidate 4 with no other device work during the run.
+
+### 75.3 tabby-v1.7.2 candidates 4 and 5 (2026-12-05)
+
+- Candidate 4 (13:15 to 14:46; nothing installed: the build was on the device): DIN 960 of 960 notes, backup,
+  restore and verify passed; failed catchup, stop and screen, as candidate 2 had. Cause: the runs began with track 8
+  selected (tabby-v1.7's runs: track 1). The home picture's info byte 14 is the selected track (7 against 0); with
+  track 8 the NOTE REPEAT presses left 0 and 1 hook gaps of 80 (tabby-v1.7: 24 and 13), so the catch-up had nothing to
+  test. Track 1 selected again by remote (KNOB BANK + pad 1) at 14:47.
+- Candidate 5 (14:48 to 16:16): every step passed but the screen. The device held the owner's project (DUB120) with
+  tracks 4 to 7 OFF, and HOME showed them as ERROR; the simulator compared against defaults (UNTITLED, eight engines)
+  and could not mark track 1 as edited (sim_track_edited nudged a control up and back: 0 where it stood at its end).
+  The owner accepted the screen step skipped on 2026-12-06 and ordered the test fixed (section 76). The flow's
+  comparison with tabby-v1.7 also lists the three soaks missing: my runs of candidates 4 and 5 left out
+  TABBY_RC_ARGS="--soak-minutes 40 --soak-lead-minutes 40 --soak-song-minutes 30". Asked before promoting.
+- Finding 4.4, a cause to test (not proven): the owner took the engines off tracks 4 to 7 because the engine they
+  wanted on track 3 did not fit (2026-12-06). A restore of a settings block with tracks 4 to 7 PROJECT (B2) makes
+  groove_settings_import load four engines (groove_track_role_set, in track order) while the restore's transfer holds
+  its own buffers: the sound memory then runs out, and every later transfer of 4 KB or more fails with code 72 until a
+  restart. The heap probe that said "a 64 KB block" (command 29 {19, 8}) tries from 64 KB down: it shows at least
+  64 KB, not that the heap is fine, and the engines' sizes say little about fragmentation. The simulator did not
+  stall because its heap grows. tabby-v1.7.3's device test never writes the settings block.
+
+## 76. tabby-v1.7.3: a track's sound source, an engine, EXT or EMPTY (2026-12-06)
+
+The owner's order of 2026-12-06: tracks 4 to 7 were taken off on purpose (the engine wanted on track 3 did not fit);
+ERROR on HOME for that is a bug. Every track gets a sound source (an engine, EXT, EMPTY); removing an engine is one
+action and frees its memory at once; an engine that does not fit says what it needs, what is free and which tracks
+hold memory, and offers to switch one to EXT; device tests; the screen test handles EXT / EMPTY. Design and rules:
+docs/CONTROL-MAP.md 23. Branch classic-tabby/sound-source, from tabby-v1.7.2 (1b00f7a).
+
+- app/project.c: ct_track_source / ct_track_source_set / ct_track_empty; EMPTY is role 3 in the session settings
+  and in kind 8 (an older firmware refuses it and changes nothing); K2 on SOURCE is PROJECT / LIVE only.
+- app/midi_router.c: EXT tracks' song notes go out whatever the track's SEQ mode; their keys go out whatever KEY
+  OUT says, with no internal copy unless an engine track shares the channel; EMPTY tracks send nothing.
+- app/smk37_controls.c: the keys of an EXT track are played (to MIDI); EMPTY: nothing.
+- app/screen.c: HOME EXT / EMPTY; the SOURCE page with EXT and EMPTY, USED / FREE, TAKES; NEEDS / FREE / > Tn TO
+  EXT with K1 for another track; the message box takes three lines at most (a fourth made its top offset wrap and
+  erased the left of the page); ct_heap_free (the heap's free bytes in blocks of 256 bytes and more); command 29
+  {19, 9} 24 bytes (levels, EDIT marks, sources), {19, 10} the free bytes; {16, 6, track, source}.
+- Engine sizes (heap bytes per track, measured in the simulator from the same engine code, web/engine/sound.c
+  sim_engine_bytes): DX7 5055, 303 2271, 808 7775, PSG 607, PLUCK 33471. The device test checks them.
+- Simulator: an engine memory limit (sim_engine_limit_set), sim_track_source(_set), sim_heap_free,
+  sim_settings_export / import, sim_track_edited sets the flag itself.
+- Tests: tests/workbench/source-sim.mjs (12 checks: the picker, HOME, EXT notes out, EMPTY none, kind 8 values 2 and
+  3, NEEDS / FREE and the offer, a second simulator given these settings and project draws the same HOME);
+  tools/linux/hw/run-source.py + source-pages.mjs (device; rc-validate v0.39 step `source`, required by the gate);
+  run-screen.py v0.2 and screens.mjs v0.4 give the simulator the device's settings (kind 8) and project (kind 3),
+  read only, before any picture is compared.
+- Flash: app image 498180 bytes, margin 21277 (+1696 against tabby-v1.7.2), 5917 above the reserve.
+- docs/manual/screens: the simulator's pictures (the SOURCE page changed); the candidate's device run makes the
+  device's pictures, adopted when they match.
