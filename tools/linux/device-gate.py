@@ -36,7 +36,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 MARK = ROOT / "build/device-gate.json"
 # The steps rc-validate.py must report as passed. Names are fixed here so a shortened batch cannot mark a build.
 REQUIRED = ["page", "backup-before", "install", "identity", "song", "program", "chain", "scenechain", "setup", "record",
-            "steps", "launch", "launch-again", "clips", "timing", "backup", "restore", "verify"]
+            "steps", "launch", "launch-again", "clips", "timing", "backup", "restore", "verify",
+            "source"]   # tabby-v1.7.3: the owner's order of 2026-12-06 (a track's sound source on the device)
 
 
 def git(*a):

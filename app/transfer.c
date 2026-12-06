@@ -280,6 +280,9 @@ static int remote(const uint8_t *data, unsigned n, uint8_t *out, unsigned *count
     /* tabby-v04.21: {16, 5} does what the > button does on the ACTIONS page while NEW SONG is selected. */
     else if (op == 16 && n == 2 && data[1] == 5) { if (ct_screen_action_do()) return GROOVE_PROJECT_INVALID; }
     else if (op == 17 && n == 1) { out[0] = 4; *count = 1 + ct_screen_setup_read(out + 1); return 0; }
+    /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): {16, 6, track, source} gives a track an engine (0..4), EXT (6) or EMPTY (7),
+     * as > on the SOURCE page does (the device test run-source.py); the reply's code is the SDK's (-8: no memory). */
+    else if (op == 16 && n == 4 && data[1] == 6) { r = ct_track_source_set(data[2], data[3]); if (r) return r < 0 ? r : GROOVE_PROJECT_EMPTY; }
     /* tabby-v04.22: {18} reads the playing state of the panel: the focus (0 keys, 1 pads), the tracks NOTE REPEAT holds
      * repeating (bit t), the ARP switch of every track (bit t), the key track and the pad track. */
     else if (op == 18 && n == 1) {
