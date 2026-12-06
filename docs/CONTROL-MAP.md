@@ -1002,9 +1002,9 @@ LIVE and PROJECT stay as they are (K2 on the SOURCE page) for a track with an en
 ```
 303 SAW                     scale 3: the chosen source
 SOUND SOURCE  USED 112K FREE 9K    scale 2 (the free memory now)
-1 DX7    18K  2 303    12K   scale 2, two columns: the engines with their sizes,
-3 808    20K  4 PSG     6K     then EXT and EMPTY (no size: they free the track's engine)
-5 PLUCK   8K  6 SAMPLER 24K
+1 DX7    nnK  2 303    nnK   scale 2, two columns: the engines with their measured sizes,
+3 808    nnK  4 PSG    nnK     then EXT and EMPTY (no size: they free the track's engine)
+5 PLUCK  nnK  6 SAMPLER nnK
 7 EXT         8 EMPTY
 CURRENT SOUND / NEW: RESETS TIMBRE
 K2 TRACK: PROJECT           (engines only)
