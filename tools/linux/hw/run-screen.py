@@ -17,9 +17,11 @@ Purpose
 
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-screen.py --out OUT --song wrong-room-song.json [--build ID]
 
-Version: 0.2
+Version: 0.3
 
 Revision log
+    v0.3  2026-12-06  The heap's free bytes with the copy on ({19, 10}): the SOURCE page shows them (tabby-v1.7.3-rc2
+                      failed SOURCE: the simulator showed its own 3072K).
     v0.2  2026-12-06  The device's own project and settings (kinds 3 and 8, read only) and each track's source and EDIT
                       mark are saved with the pictures; screens.mjs gives the simulator the same state (the owner's
                       rule of 2026-12-06; tabby-v1.7.2-rc5 failed on the owner's project and tracks 4 to 7 OFF).
@@ -142,6 +144,8 @@ def main():
         own = s.ask(9)                    # the device's own project: the simulator is given the same levels
         levels, edited = list(own[:8]), (list(own[8:16]) if len(own) >= 16 else None)   # (tabby-v1.7.3 says which tracks' sounds were edited)
         state["sources"] = list(own[16:24]) if len(own) >= 24 else None                    # tabby-v1.7.3: 0..4 an engine, 6 EXT, 7 EMPTY
+        fr = s.ask(10)                    # v0.3: the free bytes the SOURCE page shows (read with the copy on, as when the page opens)
+        state["free"] = int.from_bytes(bytes(fr[:4]), "little") if len(fr) >= 4 else None
         time.sleep(0.6)
         for st in tour["steps"]:
             op, x, y = st[0], (st[1] if len(st) > 1 else None), (st[2] if len(st) > 2 else None)

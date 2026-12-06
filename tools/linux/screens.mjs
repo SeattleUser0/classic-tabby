@@ -28,9 +28,11 @@
 //                                               lets the song run on while a picture is "read"), for testing --match
 //                                               without a device (tests/workbench: make workbench-test).
 //
-// Version: 0.4
+// Version: 0.5
 //
 // Revision log
+//   v0.5  2026-12-06  The device's free memory (run-screen.py v0.3, state.free): the simulator's engine limit is what
+//                     its engines use plus that, so the SOURCE page shows the device's USED and FREE.
 //   v0.4  2026-12-06  The device's own settings and project (kinds 8 and 3, read only) and each track's source (EXT,
 //                     EMPTY) are given to the simulator before comparing (the owner's rule of 2026-12-06).
 //   v0.3  2026-11-19  tabby-v1.2: the tour is a file both the simulator and the device run; pictures come through
@@ -95,6 +97,13 @@ if (deviceState) {
   if (deviceState.sources) for (let t = 0; t < 8; t++) if (c.sim_track_source(t) !== deviceState.sources[t]) {
     const r = c.sim_track_source_set(t, deviceState.sources[t]);
     if (r || c.sim_track_source(t) !== deviceState.sources[t]) fail('the simulator could not give track ' + (t + 1) + ' the device\'s source ' + deviceState.sources[t]);
+  }
+  /* v0.5: the same free memory: the simulator's engine limit is what its engines use plus what the device has free */
+  if (typeof deviceState.free === 'number') {
+    c.sim_engine_limit_set(0);
+    const size = [0, 1, 2, 3, 4].map(k => c.sim_engine_size(k) >>> 0);
+    let used = 0; for (let t = 0; t < 8; t++) { const k = c.sim_track_source(t); if (k < 5) used += size[k]; }
+    c.sim_engine_limit_set(used + deviceState.free);
   }
 }
 
