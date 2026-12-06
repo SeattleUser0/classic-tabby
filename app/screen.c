@@ -203,6 +203,12 @@ static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19,
  * The sixth name stays so a GROOVE_SAMPLE view (never produced by the app) still prints. */
 static const char *const source_names[] = {"DX7 FM", "BASS 303", "DRUM 808", "PSG", "PLUCK", "SAMPLER"};
 enum { SOURCE_CHOICES = GROOVE_SAMPLE };
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): the picker's entries: the five engines, then EXT and EMPTY. */
+enum { SOURCE_PICKS = SOURCE_CHOICES + 2 };
+static const char *const pick_names[SOURCE_PICKS] = {"DX7 FM", "BASS 303", "DRUM 808", "PSG", "PLUCK", "EXT", "EMPTY"};
+static unsigned pick_source(unsigned pick) { return pick < SOURCE_CHOICES ? pick : pick == SOURCE_CHOICES ? CT_SOURCE_EXT : CT_SOURCE_EMPTY; }
+static unsigned source_pick(unsigned track)
+{ unsigned s = ct_track_source(track); return s == CT_SOURCE_EXT ? SOURCE_CHOICES : s == CT_SOURCE_EMPTY ? SOURCE_CHOICES + 1U : s; }
 /* Task 12 A2: the step-editing entries (STEP DETAILS, RHYTHM / RECORD, COPY / PASTE / CLEAR
  * STEP / PAGE / TRACK, REPEAT TO 32 / 48 / 64, UNDO / REDO) left with the step editor. The
  * entries keep their order; ACT_* names them. (Task 06 (a): "DX7 PATCH NAME" and "BLUETOOTH /
@@ -782,7 +788,7 @@ static __attribute__((noinline)) void overview(const struct groove_view v[8])
                         ((uint32_t)v[t].modified << 15) | ((uint32_t)v[t].muted << 16) |
                         ((uint32_t)v[t].solo << 17) | ((uint32_t)v[t].ready << 18) |
                         ((uint32_t)v[t].type << 19) | ((uint32_t)midi_active[t] << 22) |
-                        ((uint32_t)groove_track_role(t) << 23) | ((uint32_t)track_muted(t) << 27) | (mark << 28);
+                        ((uint32_t)ct_track_role_stored(t) << 23) | ((uint32_t)track_muted(t) << 27) | (mark << 28);
         if (v[t].type == GROOVE_DX7)
             meta = signature(meta, frame_fm_names[t], 7);
         if (meta != cache->row_cache[t]) {
@@ -794,21 +800,24 @@ static __attribute__((noinline)) void overview(const struct groove_view v[8])
             number(2, y + 1, (int)t + 1, 1, 3, t == track ? BACK : colors[t], bg);
             if (midi_active[t]) paint_fill(0, y + 18, 4, 4, GREEN);
             if (mark) color_text(26, y + 1, mark & 1U ? "K" : "P", mark < 3 ? TEXT : DIM);
-            color_text(40, y + 1, !v[t].ready                  ? "ERROR"
+            unsigned role = groove_track_role(t);
+            /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): a track without an engine by the owner's choice is EXT or EMPTY,
+             * never ERROR; ERROR is left for an engine that should be there and is not. */
+            color_text(40, y + 1, role == GROOVE_TRACK_OFF ? (ct_track_empty(t) ? "EMPTY" : "EXT")
+                 : !v[t].ready                ? "ERROR"
                  : v[t].type == GROOVE_DX7    ? frame_fm_names[t]
                  : v[t].type == GROOVE_303    ? (v[t].program ? "303 SQR" : "303 SAW")
                  : v[t].type == GROOVE_PSG    ? chip_names[v[t].program & 3U]
                  : v[t].type == GROOVE_PLUCK  ? "PLUCK"
                  : v[t].type == GROOVE_SAMPLE ? "SAMPLER"
                                               : "808 KIT", colors[t]);
-            unsigned role = groove_track_role(t);
-            color_text(142, y + 1, role == GROOVE_TRACK_OFF ? "OFF"
-                 : track_muted(t)  ? "MUTE"
+            color_text(142, y + 1, track_muted(t)  ? "MUTE"
+                 : role == GROOVE_TRACK_OFF ? ""
                  : v[t].muted      ? "INT"
                  : v[t].solo       ? "SOLO"
                  : role == GROOVE_TRACK_PLAY ? "LIVE"
                  : v[t].modified   ? "EDIT"
-                                   : "", role == GROOVE_TRACK_OFF ? DIM : track_muted(t) ? AMBER : v[t].muted ? BLUE : DIM);
+                                   : "", track_muted(t) ? AMBER : v[t].muted ? BLUE : DIM);
             small_number(198, y + 1, v[t].volume, 3, t == track ? TEXT : DIM);
         }
         unsigned meter = v[t].audible ? (v[t].level * 96U + 63U) / 127U : 0;
@@ -1110,22 +1119,21 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
     memset(cache->foot_cache, 0xff, sizeof cache->foot_cache);
     if (visible == SOURCE) {
         /* tabby-v1.1 (docs/CONTROL-MAP.md 20.11) */
-        big_text(4, 35, source_names[source_preview], ACCENT);
+        big_text(4, 35, pick_names[source_preview], ACCENT);
         dim_text(4, 60, "SOUND SOURCE");
-        for (unsigned i = 0; i < SOURCE_CHOICES; ++i) {
+        for (unsigned i = 0; i < SOURCE_PICKS; ++i) {
             unsigned x = 1 + (i & 1U) * 120, y = 78 + (i / 2U) * 18;
             uint16_t bg = i == source_preview ? PANEL : BACK;
             paint_fill(x, y, 118, 17, bg);
             number(x + 2, y + 1, (int)i + 1, 1, 2, i == source_preview ? ACCENT : DIM, bg);
-            text(x + 20, y + 1, source_names[i], 2, i == source_preview ? TEXT : DIM, bg);
+            text(x + 20, y + 1, pick_names[i], 2, i == source_preview ? TEXT : DIM, bg);
         }
-        accent_text(4, 136, source_preview == groove_source_type(track) ? "CURRENT SOUND" : "NEW: RESETS TIMBRE");
-        unsigned role = groove_track_role(track);
-        plain_text(4, 154, "K2 TRACK:"); accent_text(124, 154, track_modes[role]);
-        static const char *const hints[] = {"FOLLOWS THE PROJECT", "KEEPS SOUND ON LOAD", "K2 LEFT: ENABLE"};
-        dim_text(4, 172, source_preview == groove_source_type(track) ? hints[role] : "CHANGE CLEARS STEPS");
+        unsigned current = source_preview == source_pick(track), role = groove_track_role(track);
+        accent_text(4, 154, current ? "CURRENT SOUND" : source_preview >= SOURCE_CHOICES ? "FREES THE ENGINE" : "NEW: RESETS TIMBRE");
+        if (role != GROOVE_TRACK_OFF) { plain_text(4, 172, "K2 TRACK:"); accent_text(124, 172, track_modes[role]); }
+        else dim_text(4, 172, ct_track_empty(track) ? "NO SOUND, NO MIDI" : "NOTES GO TO MIDI OUT");
         plain_text(4, 200, "K1 / PADS CHOOSE");
-        dim_text(0, 218, role == GROOVE_TRACK_OFF ? "K2 ENABLES  PATCH BK" : "> APPLY  PATCH BACK");
+        dim_text(0, 218, "> APPLY  PATCH BACK");
     } else if (visible == ACTIONS) {
         /* Task 11: the USER size the SDK validated, the song storage state and the free / reclaimable storage, so
          * the probe's result can be read on the device without a monitor. tabby-v1.1: the entries at scale 2, a
@@ -2103,8 +2111,8 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
      * the browser. A source replacement still requires an explicit SAVE. */
     if ((controls->buttons & BUTTON(HOME)) && controls->encoders[6] &&
         !(controls->buttons & BUTTON(PLAY))) {
-        source_preview = (unsigned)((int)groove_source_type(track) +
-            controls->encoders[6] % SOURCE_CHOICES + SOURCE_CHOICES) % SOURCE_CHOICES;
+        source_preview = (unsigned)((int)source_pick(track) +
+            controls->encoders[6] % SOURCE_PICKS + SOURCE_PICKS) % SOURCE_PICKS;
         page = SOURCE; source_result = 0;
         goto controls_done;
     }
@@ -2584,21 +2592,23 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     if (page == SOURCE) {
         unsigned before_preview = source_preview;
         int delta = controls->encoders[0] + controls->encoders[1] + controls->encoders[2] + controls->encoders[6];
-        source_preview = (unsigned)((int)source_preview + delta % SOURCE_CHOICES + SOURCE_CHOICES) % SOURCE_CHOICES;
-        for (unsigned i = 0; i < GROOVE_SOURCES; ++i)
+        source_preview = (unsigned)((int)source_preview + delta % SOURCE_PICKS + SOURCE_PICKS) % SOURCE_PICKS;
+        for (unsigned i = 0; i < SOURCE_PICKS; ++i)
             if ((key_down & ~blocked_keys) & (1U << white_keys[i])) source_preview = i;
         if (source_preview != before_preview) source_result = 0;
         if (controls->encoders[3]) {
             blocked_keys |= controls->keys; if (!release_keys()) return 0;
             source_result = groove_settings_track(track,0,controls->encoders[3]);
         }
-        if ((pressed & BUTTON(SAVE)) && groove_track_role(track) != GROOVE_TRACK_OFF) {
-            source_result = groove_source_set(track, source_preview);
+        if (pressed & BUTTON(SAVE)) {
+            /* tabby-v1.7.3: an engine, EXT or EMPTY, on any track (docs/CONTROL-MAP.md 23) */
+            unsigned want = pick_source(source_preview);
+            source_result = ct_track_source_set(track, want);
             if (!source_result) {
                 drum_parts[track] = drum = 0;
-                selected_note = groove_pad_count(track) ? groove_pad_note(track, 0) : 60;
+                selected_note = want < GROOVE_SOURCES && groove_pad_count(track) ? groove_pad_note(track, 0) : 60;
                 page = music_page;
-                announce("SOUND SOURCE APPLIED", now + 1500U);
+                announce(want == CT_SOURCE_EXT ? "TRACK IS EXT: MIDI OUT" : want == CT_SOURCE_EMPTY ? "TRACK IS EMPTY" : "SOUND SOURCE APPLIED", now + 1500U);
             }
         }
         goto controls_done;
@@ -3289,7 +3299,7 @@ void smk37_screen_page(unsigned target)
     if(target==SMK37_PAGE_BLUETOOTH) {clips_toggle();boot_active=0;cache->shown_page=~0U;return;}   /* Task 17 Goal 4: BT is the CLIPS button */
     page=target==SMK37_PAGE_MIDI?STEPS:SOURCE;
     if(page==STEPS) {music_page=STEPS;seq_page=SEQ_MIDI_TRACK;}   /* Task 12 A2: SHIFT+SEQ = MIDI TRACK */
-    else {source_preview=groove_source_type(track);source_result=0;}
+    else {source_preview=source_pick(track);source_result=0;}
     boot_active=0;cache->shown_page=~0U;
 }
 /* tabby-v1.5 (the user's order of 2026-11-24): KNOB BANK + pad 1 to 8 selects a track and KNOB BANK + pad 9 to 16 mutes
@@ -3372,7 +3382,7 @@ int groove_screen_open(unsigned target)
     if (page == ARP_EDIT) arp_page = 0;
     action_confirm = name_cursor = 0;
     if (page == OVERVIEW || page == STEPS) music_page = page;
-    if (page == SOURCE) { source_preview = groove_source_type(track); source_result = 0; }
+    if (page == SOURCE) { source_preview = source_pick(track); source_result = 0; }
     if (page == PRESET_BROWSER) { project_result = 0; preset_refresh(); }
     if ((page == SONG || page == TRACK_LAUNCH) && song_loaded() == SONG_NONE) (void)song_load(song_select);
     cache->shown_page = ~0U;

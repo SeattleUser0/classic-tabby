@@ -374,6 +374,14 @@ unsigned groove_midi_setting(unsigned track, unsigned parameter);
 void groove_settings_midi(unsigned track, unsigned parameter, int delta);
 /* parameter 0 role, 1 input channel. Changes retain all eight project rows. */
 int groove_settings_track(unsigned track, unsigned parameter, int delta);
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): a track's sound source: an engine (GROOVE_DX7..GROOVE_SAMPLE), EXT (no engine,
+ * its notes go out on MIDI) or EMPTY (no engine, nothing sent). The stored role 3 is EMPTY (session settings, kind 8). */
+enum { CT_TRACK_EMPTY = 3 };
+enum { CT_SOURCE_EXT = GROOVE_SOURCES, CT_SOURCE_EMPTY, CT_SOURCE_CHOICES };
+unsigned ct_track_empty(unsigned track);
+unsigned ct_track_role_stored(unsigned track);
+unsigned ct_track_source(unsigned track);
+int ct_track_source_set(unsigned track, unsigned source);
 int groove_midi_clock_accept(unsigned source, uint8_t status);
 uint32_t groove_midi_dropped(void);
 FM1_DSP_CODE unsigned groove_midi_mode(unsigned track);

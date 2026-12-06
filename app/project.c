@@ -759,10 +759,11 @@ void groove_settings_midi(unsigned track, unsigned parameter, int delta)
     if (parameter == 6) groove_settings_clock(GROOVE_CLOCK_MIDI);
     settings_mark(0);
 }
+static void track_empty_set(unsigned track, unsigned on);   /* docs/CONTROL-MAP.md 23 */
 static int session_settings_valid(const struct session_settings *c)
 {
     if (c->magic != SESSION_MAGIC || c->crc != ~groove_crc32(~0U,c,offsetof(struct session_settings,crc))) return 0;
-    for (unsigned t=0;t<8;++t) if (c->role[t] > GROOVE_TRACK_OFF || c->channel[t] > 15) return 0;
+    for (unsigned t=0;t<8;++t) if (c->role[t] > CT_TRACK_EMPTY || c->channel[t] > 15) return 0;
     return 1;
 }
 static int session_settings_load(unsigned before_project)
@@ -775,8 +776,10 @@ static int session_settings_load(unsigned before_project)
     for (unsigned t=0;t<8;++t) {
         /* Off must release resources before loading the project. Play is
          * initialized afterwards so its starting timbre comes from that slot. */
-        if (before_project && c.role[t] != GROOVE_TRACK_OFF) continue;
-        r = groove_track_role_set(t,c.role[t]); if (r) return r;
+        unsigned role = c.role[t] == CT_TRACK_EMPTY ? GROOVE_TRACK_OFF : c.role[t];
+        if (before_project && role != GROOVE_TRACK_OFF) continue;
+        r = groove_track_role_set(t,role); if (r) return r;
+        track_empty_set(t, c.role[t] == CT_TRACK_EMPTY);
         if (!before_project) { r = groove_midi_input_set(t,c.channel[t]); if (r) return r; }
     }
     if(!before_project && smk37_panel_preferences_apply) {
@@ -801,7 +804,7 @@ static int session_settings_save(void)
             memset(s,0xff,sizeof *s); s->magic=TUNING_MAGIC; s->version=TUNING_VERSION;
         }
         struct session_settings c = {.magic=SESSION_MAGIC};
-        for (unsigned t=0;t<8;++t) { c.role[t]=(uint8_t)groove_track_role(t); c.channel[t]=(uint8_t)groove_midi_input_channel(t); }
+        for (unsigned t=0;t<8;++t) { c.role[t]=(uint8_t)ct_track_role_stored(t); c.channel[t]=(uint8_t)groove_midi_input_channel(t); }
         c.crc = ~groove_crc32(~0U,&c,offsetof(struct session_settings,crc));
         unsigned changed=memcmp(&s->session,&c,sizeof c)!=0;
         s->session=c;
@@ -818,10 +821,36 @@ static int session_settings_save(void)
 }
 void groove_settings_panel_changed(void)
 { settings_mark(1); }
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23, the owner's order of 2026-12-06): a track's sound source. An engine is the
+ * SDK's source on a PROJECT or LIVE track; EXT and EMPTY are the SDK's role OFF (its engine freed), EMPTY also sends
+ * nothing. The SDK knows OFF only; EMPTY is this bit, stored as role 3 in the session settings and kind 8. */
+static uint8_t track_empty_bits;
+static void track_empty_set(unsigned track, unsigned on)
+{ track_empty_bits = (uint8_t)((track_empty_bits & ~(1U << track)) | (on ? 1U << track : 0U)); }
+unsigned ct_track_empty(unsigned track) { return track < 8 && groove_track_role(track) == GROOVE_TRACK_OFF && (track_empty_bits >> track & 1U); }
+unsigned ct_track_role_stored(unsigned track)
+{ return groove_track_role(track) == GROOVE_TRACK_OFF && (track_empty_bits >> track & 1U) ? CT_TRACK_EMPTY : groove_track_role(track); }
+unsigned ct_track_source(unsigned track)
+{ return groove_track_role(track) != GROOVE_TRACK_OFF ? groove_source_type(track) : ct_track_empty(track) ? CT_SOURCE_EMPTY : CT_SOURCE_EXT; }
+int ct_track_source_set(unsigned track, unsigned source)
+{
+    if (track >= 8 || source > CT_SOURCE_EMPTY) return GROOVE_PROJECT_INVALID;
+    if (source >= CT_SOURCE_EXT) {
+        int r = groove_track_role(track) != GROOVE_TRACK_OFF ? groove_track_role_set(track, GROOVE_TRACK_OFF) : 0;
+        if (r) return r;
+        track_empty_set(track, source == CT_SOURCE_EMPTY); settings_mark(1); return 0;
+    }
+    if (groove_track_role(track) == GROOVE_TRACK_OFF) {
+        int r = groove_track_role_set(track, GROOVE_TRACK_NORMAL); if (r) return r;
+        track_empty_set(track, 0); settings_mark(1);
+    }
+    return groove_source_type(track) == source ? 0 : groove_source_set(track, source);
+}
 int groove_settings_track(unsigned track, unsigned parameter, int delta)
 {
     if (track >= 8 || parameter > 1) return GROOVE_PROJECT_INVALID;
-    unsigned old=parameter ? groove_midi_input_channel(track) : groove_track_role(track), max=parameter ? 15 : GROOVE_TRACK_OFF;
+    if (!parameter && groove_track_role(track) == GROOVE_TRACK_OFF) return 0;   /* EXT / EMPTY: no engine, no role (CONTROL-MAP 23) */
+    unsigned old=parameter ? groove_midi_input_channel(track) : groove_track_role(track), max=parameter ? 15 : GROOVE_TRACK_PLAY;
     unsigned next=delta < -(int)old ? 0 : delta > (int)max-(int)old ? max : (unsigned)((int)old+delta);
     if (next == old) return 0;
     int r=parameter ? groove_midi_input_set(track,next) : groove_track_role_set(track,next);
@@ -940,7 +969,7 @@ static void project_poll_body(void)
  *    0  magic "TBS1"           4  version 1          5  BLE role (0 DEVICE, 1 HOST)
  *    6  clock mode (0 INT, 1 MIDI)                   7  radio_off bits (GROOVE_RADIO_*)
  *    8  struct groove_midi_config (channel[4], mode[2], flags, thru)
- *   16  track roles[8] (0 PROJECT, 1 LIVE, 2 OFF)   24  input channels[8] (0..15)
+ *   16  track roles[8] (0 PROJECT, 1 LIVE, 2 EXT (was OFF), 3 EMPTY: docs/CONTROL-MAP.md 23)   24  input channels[8] (0..15)
  *   32  panel preferences[4] (as app/board/smk37_controls.c stores them; 0xFF x 4 = none)
  *   36  ~CRC-32 of bytes 0..35
  * Export reads the settings in RAM (what the device runs with). Import validates every field
@@ -955,7 +984,7 @@ int groove_settings_export(uint8_t out[CT_SETTINGS_BYTES])
     put32le(out, CT_SETTINGS_MAGIC); out[4] = CT_SETTINGS_VERSION;
     out[5] = settings.role; out[6] = settings.clock; out[7] = settings.radio_off;
     memcpy(out + 8, &settings.midi, sizeof settings.midi);
-    for (unsigned t = 0; t < 8; ++t) { out[16 + t] = (uint8_t)groove_track_role(t); out[24 + t] = (uint8_t)groove_midi_input_channel(t); }
+    for (unsigned t = 0; t < 8; ++t) { out[16 + t] = (uint8_t)ct_track_role_stored(t); out[24 + t] = (uint8_t)groove_midi_input_channel(t); }
     memset(out + 32, 0xff, 4);
     if (smk37_panel_preferences_read) smk37_panel_preferences_read(out + 32);
     put32le(out + 36, ~groove_crc32(~0U, out, 36));
@@ -972,7 +1001,7 @@ int groove_settings_import(const uint8_t *in, unsigned bytes)
     memcpy(&midi, in + 8, sizeof midi);
     if (!groove_midi_config_valid(&midi)) return GROOVE_PROJECT_INVALID;
     for (unsigned t = 0; t < 8; ++t)
-        if (in[16 + t] > GROOVE_TRACK_OFF || in[24 + t] > 15) return GROOVE_PROJECT_INVALID;
+        if (in[16 + t] > CT_TRACK_EMPTY || in[24 + t] > 15) return GROOVE_PROJECT_INVALID;
     unsigned panel = !(in[32] == 0xff && in[33] == 0xff && in[34] == 0xff && in[35] == 0xff);
     if (panel && (in[32] >= 8 || in[33] >= 8 || in[34] > 4 || in[35] > 4)) return GROOVE_PROJECT_INVALID;
     /* Everything is valid: apply. */
@@ -982,7 +1011,9 @@ int groove_settings_import(const uint8_t *in, unsigned bytes)
     if (memcmp(&settings.midi, &midi, sizeof midi)) { groove_midi_config_apply(&midi); settings.midi = midi; settings_mark(0); }
     for (unsigned t = 0; t < 8; ++t) {
         /* Off first releases its engine; the order is the one session_settings_load uses. */
-        if (groove_track_role(t) != in[16 + t]) { r = groove_track_role_set(t, in[16 + t]); if (r) return r; settings_mark(1); }
+        unsigned role = in[16 + t] == CT_TRACK_EMPTY ? GROOVE_TRACK_OFF : in[16 + t];
+        if (ct_track_role_stored(t) != in[16 + t]) { track_empty_set(t, in[16 + t] == CT_TRACK_EMPTY); settings_mark(1); }
+        if (groove_track_role(t) != role) { r = groove_track_role_set(t, role); if (r) return r; settings_mark(1); }
         if (groove_midi_input_channel(t) != in[24 + t]) { r = groove_midi_input_set(t, in[24 + t]); if (r) return r; settings_mark(1); }
     }
     if (panel && smk37_panel_preferences_apply) {

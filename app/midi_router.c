@@ -192,9 +192,18 @@ FM1_AUDIO_CODE void groove_midi_note(unsigned track, unsigned note, unsigned vel
  * lane is drained (song_local), so the event is queued even without ports. Task 05: every
  * song note goes into lane 0 (with the row events), so the drain keeps the tick's
  * time order across tracks; the stock sequencer's lane split is unchanged. */
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): the tracks whose source is EXT (no engine; their notes always go out on
+ * MIDI, whatever the track's output mode) and EMPTY (nothing is sent). Set once a control pass (midi_poll_body). */
+static volatile uint8_t ext_tracks, empty_tracks;
+static FM1_AUDIO_CODE unsigned song_ports(unsigned track)
+{
+    if (empty_tracks >> track & 1U) return 0;
+    return ((config.flags & SEQ_OFF) || (!groove_midi_mode(track) && !(ext_tracks >> track & 1U))) ? 0 : config.flags & 7U;
+}
 FM1_AUDIO_CODE void groove_midi_song_note(unsigned track, unsigned note, unsigned velocity)
 {
-    unsigned ports = ((config.flags & SEQ_OFF) || !groove_midi_mode(track)) ? 0 : config.flags & 7U;
+    if (empty_tracks >> track & 1U) return;
+    unsigned ports = song_ports(track);
     enqueue(0, SONG_OWNER + track, ports, (velocity ? 0x90U : 0x80U) | channel(track), note, velocity);
 }
 /* The scheduler cursor (branch clipv3-cursor): a v3 clip's controller, program, bend or pressure event, on the
@@ -202,7 +211,7 @@ FM1_AUDIO_CODE void groove_midi_song_note(unsigned track, unsigned note, unsigne
  * copy to the internal engine (song_local is for notes). */
 FM1_AUDIO_CODE void groove_midi_song_track_event(unsigned track, unsigned status, unsigned a, unsigned b)
 {
-    unsigned ports = ((config.flags & SEQ_OFF) || !groove_midi_mode(track)) ? 0 : config.flags & 7U;
+    unsigned ports = song_ports(track);
     if (ports) enqueue(0, SONG_OWNER + track, ports, status | channel(track), a, b);
 }
 /* Row events (Task 04, 9.11): a channel message for a MIDI channel, not a track. The
@@ -808,6 +817,12 @@ void ct_midi_flush(void)
 static void midi_poll_body(void)
 {
     CT_DIAG_LOOP();   /* Task 11 (L.1): this call sends MIDI out; its period is the control loop's */
+    {   /* tabby-v1.7.3: the EXT and EMPTY tracks, for the song's notes on the audio side (docs/CONTROL-MAP.md 23) */
+        unsigned ext = 0, empty = 0;
+        for (unsigned t = 0; t < GROOVE_TRACKS; ++t)
+            if (groove_track_role(t) == GROOVE_TRACK_OFF) { if (ct_track_empty(t)) empty |= 1U << t; else ext |= 1U << t; }
+        ext_tracks = (uint8_t)ext; empty_tracks = (uint8_t)empty;
+    }
     unsigned ready = fm1_midi_ready_ports();
     for (unsigned p = 0; p < 3; ++p) {
         if ((ready_seen & ~ready) & (1U << p)) recover(p);
@@ -910,13 +925,17 @@ int groove_midi_local(const uint8_t *m, size_t n)
     unsigned ch = m[0] & 15U, targets = 0;
     if (n != size(m[0])) return -1;
     for (unsigned t=0;t<GROOVE_TRACKS;++t)
-        if (groove_track_role(t) != GROOVE_TRACK_OFF && groove_midi_input_channel(t)==ch) targets |= 1U<<t;
-    /* An Off/unmapped channel is intentionally silent, not a queue failure.
+        if ((groove_track_role(t) != GROOVE_TRACK_OFF || (ext_tracks >> t & 1U)) && groove_midi_input_channel(t)==ch) targets |= 1U<<t;
+    /* An EMPTY/unmapped channel is intentionally silent, not a queue failure.
      * The panel interprets failure as a lost key and performs a global reset. */
     if (!targets) return 0;
-    int result = (config.flags & LOCAL_OFF) ? 0 : fm1_midi_post(m, n);
+    /* tabby-v1.7.3: an EXT track has no engine: the internal copy only when an engine track takes the channel, and an
+     * EXT track's notes go out whatever LIVE OUT says (that is all an EXT track does: docs/CONTROL-MAP.md 23). */
+    unsigned engines = targets & ~(unsigned)ext_tracks;
+    int result = ((config.flags & LOCAL_OFF) || !engines) ? 0 : fm1_midi_post(m, n);
     if (result) { groove_midi_panic(); return result; }
-    if (!(config.flags & LIVE_OUT)) return 0;
+    if (!(config.flags & LIVE_OUT)) targets &= ext_tracks;
+    if (!targets) return 0;
     unsigned note = (m[0] & 0xe0U) == 0x80U, sent_channels = 0;
     for (unsigned track=0;track<GROOVE_TRACKS;++track) if (targets & (1U<<track)) {
         /* Suppress raw keys only while this ARP actually owns note output. */
