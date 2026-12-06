@@ -977,3 +977,53 @@ no command can return what the glass shows. The nearest proof, built in tabby-v1
 - The manual's pictures are these device pictures (docs/manual/screens/device.json says which build, and against
   which simulator frame each was proven). make workbench-test follows the device's tour (device-shots.json: where
   in the song each picture was taken) and fails when the simulator no longer draws that frame.
+
+## 23. A track's sound source: an engine, EXT or EMPTY (the owner's order of 2026-12-06; before the redesign)
+
+The owner's words: "Every track has a plain sound source setting: an internal engine, EXTERNAL MIDI ONLY (no engine
+loaded, no internal memory used, notes go out on the track's channel), or NONE. Show it on the main screen as the
+engine name, EXT, or EMPTY. Never ERROR for a choice I made." Why: the owner took the instruments off tracks 4 to 7
+because the engine they wanted on track 3 would not load (NOT ENOUGH MEMORY); HOME then called those four tracks ERROR.
+
+### 23.1 What there is today (tabby-v1.7.2), and what changes
+
+| | Today | New |
+|---|---|---|
+| Track without an engine | role OFF (SOURCE page, K2): the SDK frees the engine; the song's notes still go out on MIDI; the keys play nothing at all | two sources: EXT (the song's notes and the keys go out on the track's MIDI channel) and EMPTY (nothing: no sound, no MIDI) |
+| HOME, such a track | `ERROR` (any track whose engine is not ready) and `OFF` | `EXT` or `EMPTY`; ERROR only for an engine that should be there and is not |
+| Taking an engine off | SOURCE page, K2 to OFF (a role, not a source) | SOURCE page: pick EXT or EMPTY like any engine, > applies; the memory is free at once |
+| An engine that does not fit | `NOT ENOUGH MEMORY - RETRY` | `NEEDS 24K  FREE 9K` and which tracks hold engines, with the offer: `> T5 TO EXT` (K1 chooses the track) |
+| The picker | five engines | the engines, EXT and EMPTY; each engine's size; `USED 112K  FREE 9K` |
+
+LIVE and PROJECT stay as they are (K2 on the SOURCE page) for a track with an engine.
+
+### 23.2 The SOURCE page (layout; screen rule: nothing under scale 2)
+
+```
+303 SAW                     scale 3: the chosen source
+SOUND SOURCE  USED 112K FREE 9K    scale 2 (the free memory now)
+1 DX7    18K  2 303    12K   scale 2, two columns: the engines with their sizes,
+3 808    20K  4 PSG     6K     then EXT and EMPTY (no size: they free the track's engine)
+5 PLUCK   8K  6 SAMPLER 24K
+7 EXT         8 EMPTY
+CURRENT SOUND / NEW: RESETS TIMBRE
+K2 TRACK: PROJECT           (engines only)
+K1 / PADS CHOOSE
+> APPLY  PATCH BACK
+```
+The sizes are measured, not guessed (BUILD); the free figure is read from the heap when the page opens and after
+every apply. When the chosen engine does not fit, > does not fail silently: the box says `NEEDS 24K FREE 9K`, then
+the tracks that hold engines with their sizes (`T4 808 20K`), K1 picks one, > switches it to EXT and loads the
+chosen engine if it now fits (PATCH backs out, nothing changed).
+
+### 23.3 Rules
+
+- EXT: no engine, no internal memory. The song's notes of the track go out on its MIDI output channel as today;
+  the keys and pads played on the track go out on that channel too (today they are dropped). Mutes work as for an
+  OFF track today (the song-mute bit).
+- EMPTY: no engine; the track sends nothing (its song notes are not sent, the keys are silent). Its clips stay.
+- Clips, scenes, mutes, the MIDI page and every page keep working on an EXT or EMPTY track. The STEP page edits
+  its clips; its pads play its notes out (EXT) or show the steps without sound (EMPTY).
+- Storage: the session settings keep one byte per track, 0 PROJECT, 1 LIVE, 2 EXT (the old OFF, same value), 3 EMPTY.
+  The backup's kind 8 bytes 16 to 23 carry the same values; an older firmware refuses a file with a 3 there and
+  changes nothing (code 71).
