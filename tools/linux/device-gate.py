@@ -28,7 +28,7 @@ Version: 0.2
 Revision log
     v0.1  2026-11-17  First version (the user's release-flow rule; SPEC 17.13, docs/DEV_CHECKS.md).
     v0.2  2026-12-06  check: HEAD may follow the tested commit by commits that change only the release notes, the
-                      owner's acceptances (tools/linux/compare-accept.json) and docs/BUILD.md; nothing that is built.
+                      owner's acceptances (tools/linux/compare-accept.json), docs/BUILD.md and the OC-GUARD table; nothing built.
                       (tabby-v1.7.2 candidate 5: the owner's acceptance of the skipped screen step and soaks had to
                       go into the notes after the device run.) The suite gate still needs a suite on HEAD itself.
 """
@@ -55,7 +55,7 @@ def firmware(model="pro"):
 
 
 # v0.2: the only paths a commit after the tested one may change; none of them goes into the firmware or the page's code
-DOCS_ONLY = ("docs/releases/", "docs/BUILD.md", "tools/linux/compare-accept.json", "tools/linux/device-gate.py")
+DOCS_ONLY = ("docs/releases/", "docs/BUILD.md", "docs/OC-GUARD-TABLE.md", "tools/linux/compare-accept.json", "tools/linux/device-gate.py")
 
 
 def docs_only(tested, head):

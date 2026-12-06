@@ -127,7 +127,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/builds-index.py` | tools/linux/builds-index.py:56 |  |
 | `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:78 |  |
 | `tools/linux/crosscheck-compare.sh` | tools/linux/crosscheck-compare.sh:19 |  |
-| `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 |  |
+| `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 | 35 |
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
 | `tools/linux/display_version.py` | tools/linux/display_version.py:38 |  |
 | `tools/linux/flash-budget.py` | tools/linux/flash-budget.py:45 |  |
