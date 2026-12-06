@@ -33,7 +33,7 @@
   };
 })();
 
-const FM1_PACKAGE = {"schema":1,"product":"SMK-37 Pro_8000001","profile":"pro","family":8,"release_version":"V01","display_version":"tabby-v1.7","build_id":"3856d211350f02ce1dff7ac248aef968b178d65d68d32dbb6b5cabd43b3a906e","sha256":"9180fcd29846e6c47811f8ae4db3b4fbe9ea1f574fc53ec1b603f8378ab68857","bytes":537140,"loader_sha256":"ef1f2db89b011fa53e71df363f0122de0ea896618c53fb53e8da676322004541","hardware_validated":false,"model":"pro","stock":{"schema":1,"kind":"stock","product":"SMK-37 Pro_016","model":"pro","profile":"SMK37 Pro Original V16","family":8,"release_version":"V16","build_id":"2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0","sha256":"2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0","bytes":705252,"loader_sha256":"ef1f2db89b011fa53e71df363f0122de0ea896618c53fb53e8da676322004541","url":"./assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin"},"user_bytes":471040,"diag":false,"a2":true,"url":"./assets/smk37/9180fcd29846e6c47811f8ae4db3b4fbe9ea1f574fc53ec1b603f8378ab68857.bin"};
+const FM1_PACKAGE = {"schema":1,"product":"SMK-37 Pro_8000001","profile":"pro","family":8,"release_version":"V01","display_version":"tabby-v1.7.2","build_id":"736e6545704c5087e5044f124640b8eecede7be671e95df1b6346cbc150463df","sha256":"0eb1249355d1b98d5170553871ed773072a01d67a7145b0cac1fd69a167af709","bytes":537140,"loader_sha256":"ef1f2db89b011fa53e71df363f0122de0ea896618c53fb53e8da676322004541","hardware_validated":false,"model":"pro","stock":{"schema":1,"kind":"stock","product":"SMK-37 Pro_016","model":"pro","profile":"SMK37 Pro Original V16","family":8,"release_version":"V16","build_id":"2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0","sha256":"2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0","bytes":705252,"loader_sha256":"ef1f2db89b011fa53e71df363f0122de0ea896618c53fb53e8da676322004541","url":"./assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin"},"user_bytes":471040,"diag":false,"a2":true,"url":"./assets/smk37/0eb1249355d1b98d5170553871ed773072a01d67a7145b0cac1fd69a167af709.bin"};
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception */
 /* Classic Tabby Task 14 (2026-11-10): Help audit against tabby-v04.1: strings that named removed pages, modes or actions (step editing, REC, SEQ pages, the sampler, "Enable force flash and reconnect") rewritten or deleted, in both languages; new chapter 00 "What changed in tabby-v04"; tests/workbench/help-banned.mjs guards it. Second pass: factory-restore sectors (70-79 of 80), the TRS jack is output only (CLK IN DIN), demo-sample line. English only (SPEC 17.7): the Chinese text is replaced by English at the source, the translation table and the language selector are gone. */
 /* SMK37 OPEN browser updater.
@@ -1022,7 +1022,12 @@ const FM1_PACKAGE = {"schema":1,"product":"SMK-37 Pro_8000001","profile":"pro","
       check(this.songStorage,'Update the firmware to use song mode');
       let record;try{record=await this.download(5,song);}catch(error){if(error.deviceCode===1)return null;throw error;}
       const parsed=songRecordParse(record),ids=[...songBlockIds(parsed)],blocks=new Map();
-      for(let i=0;i<ids.length;i++){blocks.set(ids[i],await this.downloadBlock(song,ids[i]));progress((i+1)/ids.length);}
+      for(let i=0;i<ids.length;i++){
+        // 2026-12-03: a block the record names but the device does not have answers code 1, which query() words as an
+        // empty project slot; say what it is (song storage before the compaction fix lost clips of songs stored as scenes)
+        try{blocks.set(ids[i],await this.downloadBlock(song,ids[i]));}
+        catch(error){if(error.deviceCode===1)throw Object.assign(Error('Song '+(song+1)+' names clip block '+ids[i]+' but the device does not have it (the clip was lost from song storage). Delete song '+(song+1)+' on the device or restore it from an older backup, then make the backup again.'),{deviceCode:1,missingBlock:ids[i]});throw error;}
+        progress((i+1)/ids.length);}
       return {record,blocks};
     }
     async songWrite(song,record,blocks,progress=()=>{}){
@@ -1370,7 +1375,7 @@ const FM1_PACKAGE = {"schema":1,"product":"SMK-37 Pro_8000001","profile":"pro","
       // tabby-v04.14: a song this page cannot read stops the backup with its number and the reason (before, the reader's
       // own words went to another line and the progress stood still). A lost link or a device error passes as it is.
       let song;try{song=await this.songRead(slot);}
-      catch(error){if(error.deviceCode||error.code||(this.link&&this.link.lost))throw error;
+      catch(error){if(error.missingBlock)throw Object.assign(Error('STOPPED at song '+(slot+1)+': '+error.message+' No backup file was made and nothing on the device was changed.'),{deviceCode:1});if(error.deviceCode||error.code||(this.link&&this.link.lost))throw error;
         throw Object.assign(Error('STOPPED at song '+(slot+1)+': this page cannot read it ('+error.message+'). No backup file was made and nothing on the device was changed. The song was probably saved by newer firmware than this page knows: open the page of the firmware that is on the device (see the list of builds), or delete song '+(slot+1)+' on the device, then make the backup again.'),{unreadableSong:slot+1});}
       songs.push(song?{slot,record:song.record,blocks:song.blocks}:{slot,empty:true});
       progress(0.45+0.55*(slot+1)/16);
@@ -4622,7 +4627,7 @@ globalThis.FM1_GUIDE_TEMPLATE = "# Writing MIDI files for Classic Tabby\n\n<!-- 
   if (typeof module !== 'undefined' && module.exports) module.exports = TabbyImportUI;
 })();
 
-const FM1_SIMULATOR = {"schema":1,"release_version":"V01","display_version":"tabby-v1.7","sha256":"6fbff55a297eefa2708fc0878d4fe91b7209518a690e73ab3ca37970add57e6e","source_sha256":"c9c90dd5a363d5cdc59696d4a3fda7436ff11a4deaa2585a7e00afd2046daa21","sample_bank":"synthesized-demo","user_bytes":471040,"diag":false,"bytes":390009,"url":"./assets/smk37/6fbff55a297eefa2708fc0878d4fe91b7209518a690e73ab3ca37970add57e6e.wasm"};
+const FM1_SIMULATOR = {"schema":1,"release_version":"V01","display_version":"tabby-v1.7.2","sha256":"a2bb162ec5296fc01577374b2065621939500b0803ba04eeece0ec9950190455","source_sha256":"8b49445094a6e118b789a47bd3c952367f89dd96ed3e2dbaafcc2893770e88d7","sample_bank":"synthesized-demo","user_bytes":471040,"diag":false,"bytes":390021,"url":"./assets/smk37/a2bb162ec5296fc01577374b2065621939500b0803ba04eeece0ec9950190455.wasm"};
 (() => {
   const $=id=>document.getElementById(id);
   // Task 08: the badge shows the Classic Tabby display version (the git tag); the Open label is the fallback.
