@@ -1,6 +1,22 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7.3-rc2": {
+      "text": "Not promoted: two device tests failed. The screen test compared the SOURCE page against a simulator that wasn't given the device's free memory, and one playing picture didn't leave out the level meters (both test-tool errors, fixed). In the bar-line test one scene press sent 0.6 ms after the line waited a cycle (58 of 59 landed); the next candidate runs it again. The sound-source test and all three soaks passed.",
+      "link": "tabby-v1.7.3-rc3"
+    },
+    "tabby-v1.7.3-rc1": {
+      "text": "A tag without a tested build: the candidate page couldn't be written (a leftover worktree on the build computer), and nothing reached the device. The same firmware is tabby-v1.7.3-rc2.",
+      "link": "tabby-v1.7.3-rc2"
+    },
+    "tabby-v1.7.2-rc5": {
+      "text": "Promoted as tabby-v1.7.2. The owner accepted skipping the screen pictures (the device held the owner's project) and the soaks, because this release fixes clip loss in the live release.",
+      "link": "tabby-v1.7.2"
+    },
+    "tabby-v1.7.2-rc4": {
+      "text": "Not promoted: three device tests failed because the runs began with track 8 selected on the device (a test setup error). The same firmware passed those tests as tabby-v1.7.2-rc5.",
+      "link": "tabby-v1.7.2"
+    },
     "tabby-v1.7.2-rc3": {
       "text": "Not installed: the backup before the install was refused because the device was out of transfer memory after a restore by the test computer was cut off. The same firmware as tabby-v1.7.2-rc2.",
       "link": ""
