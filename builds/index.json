@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-06T22:01:57Z",
+  "updated": "2026-12-07T01:32:24Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1260,7 +1260,7 @@
       "page": "builds/tabby-v1.7.2-rc4/",
       "published": "2026-12-05",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.2-rc4.zip",
-      "note": "Release candidate; it passed the device tests and was released as tabby-v1.7.2."
+      "note": "Not promoted: three device tests failed because the runs began with track 8 selected on the device (a test setup error). The same firmware passed those tests as tabby-v1.7.2-rc5."
     },
     {
       "tag": "tabby-v1.7.2-rc5",
@@ -1270,7 +1270,7 @@
       "page": "builds/tabby-v1.7.2-rc5/",
       "published": "2026-12-05",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.2-rc5.zip",
-      "note": "Release candidate; it passed the device tests and was released as tabby-v1.7.2."
+      "note": "Promoted as tabby-v1.7.2. The owner accepted skipping the screen pictures (the device held the owner's project) and the soaks, because this release fixes clip loss in the live release."
     },
     {
       "tag": "tabby-v1.7.2",
@@ -1290,6 +1290,16 @@
       "page": "builds/tabby-v1.7.3-rc2/",
       "published": "2026-12-06",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.3-rc2.zip",
+      "note": "Not promoted: two device tests failed. The screen test compared the SOURCE page against a simulator that wasn't given the device's free memory, and one playing picture didn't leave out the level meters (both test-tool errors, fixed). In the bar-line test one scene press sent 0.6 ms after the line waited a cycle (58 of 59 landed); the next candidate runs it again. The sound-source test and all three soaks passed."
+    },
+    {
+      "tag": "tabby-v1.7.3-rc3",
+      "build": "d27a6631accf6ee535e77226ccce27ee15c7f44c9bc2d59b21897d2a817bc146",
+      "loader": "ota-SMK37d27a6631accf6ee5",
+      "version": "tabby-v1.7.3",
+      "page": "builds/tabby-v1.7.3-rc3/",
+      "published": "2026-12-07",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.3-rc3.zip",
       "note": "Release candidate of tabby-v1.7.3: not a release. Use the main page unless you were asked to test this build."
     }
   ]
