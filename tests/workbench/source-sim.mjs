@@ -99,8 +99,11 @@ const limit = engines - sizes[2] + sizes[4]; c.sim_engine_limit_set(limit); c.si
 choose(4); press(SAVE);
 let s = state();
 check(s.failed === 1 && c.sim_track_source(1) === 1, 'PLUCK on T2 does not fit: nothing changed, the page says so', JSON.stringify(s));
-const biggest = sources().map((x, t) => [x < 6 && t !== 1 ? sizes[x] : -1, t]).sort((a, b) => b[0] - a[0])[0][1];
-check(s.offer === biggest, 'the offer is the other track with the largest engine (T' + (biggest + 1) + ')', 'offer T' + (s.offer + 1));
+/* tabby-v1.7.4: the offer is the other track with the smallest engine that frees enough (else the largest) */
+const shortBy = sizes[4] - (limit - engines);
+const fits = sources().map((x, t) => [x < 6 && t !== 1 && sizes[x] >= shortBy ? sizes[x] : Infinity, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+const biggest = fits[0][1];
+check(s.offer === biggest, 'the offer is the other track with the smallest engine that frees enough (T' + (biggest + 1) + ', ' + NAMES[sources()[biggest]] + ')', 'offer T' + (s.offer + 1));
 check(s.free === limit - engines, 'the free memory shown is what the engines leave', s.free + ' bytes');
 press(SAVE);
 s = state();
@@ -110,6 +113,23 @@ c.sim_engine_limit_set(0);
 /* ---- back to an engine: EXT to 808 -------------------------------------------------------------------------------------- */
 openSource(3); choose(2); press(SAVE);
 check(c.sim_track_source(3) === 2, 'EXT back to an engine (808 on T4)', named(sources()));
+
+/* ---- tabby-v1.7.4 (CONTROL-MAP 23.4): an EXT track's last engine returns first: it counts, and a refusal changes nothing ---- */
+c.sim_engine_limit_set(0);
+openSource(2); choose(4); press(SAVE); openSource(2); choose(5); press(SAVE);   /* T3: PLUCK, then EXT: its project row keeps PLUCK */
+check(c.sim_track_source(2) === EXT, 'T3 had PLUCK and is now EXT', named(sources()));
+{
+  const usedNow = sources().reduce((a, x) => a + (x < 6 ? sizes[x] : 0), 0);
+  const lim = usedNow + sizes[3] + 512; c.sim_engine_limit_set(lim);   /* room for PSG alone, not for PLUCK and PSG */
+  openSource(2); choose(3); press(SAVE);
+  const st = state();
+  check(st.failed === 1 && c.sim_track_source(2) === EXT, 'PSG on T3 is refused (PLUCK returns first) and T3 stays EXT', JSON.stringify(st) + ' ' + named(sources()));
+  const need = sizes[4] + sizes[3], short = need - st.free;
+  check(st.offer < 8 && sizes[sources()[st.offer]] >= short, 'the offer frees what PLUCK and PSG need together (T' + (st.offer + 1) + ' ' + NAMES[sources()[st.offer]] + ')', 'needs ' + need + ', free ' + st.free);
+  const offered = st.offer; press(SAVE);
+  check(c.sim_track_source(offered) === EXT && c.sim_track_source(2) === 3, '> again: T' + (offered + 1) + ' is EXT and T3 has PSG', named(sources()));
+}
+c.sim_engine_limit_set(0);
 
 /* ---- the screen test's way: another simulator given this one's settings (kind 8) and project draws the same HOME ---------- */
 {

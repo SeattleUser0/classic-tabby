@@ -214,6 +214,34 @@ static const uint16_t engine_bytes[SOURCE_CHOICES] = {5055, 2271, 7775, 607, 334
 static uint32_t source_free;      /* ct_heap_free() when the SOURCE page opened or after the last apply */
 static uint8_t source_offer;      /* the track K1 offers to switch to EXT when the chosen engine does not fit (8: none) */
 static unsigned kib(uint32_t bytes) { return (unsigned)((bytes + 1023U) / 1024U); }
+/* tabby-v1.7.4 (docs/CONTROL-MAP.md 23.4, docs/BUILD.md 76.4): what turning a track on costs. An EXT or EMPTY track keeps
+ * its last engine in its project row (app/instrument.h: "Off releases its engine; its project row remains available for
+ * later restoration"); turning it on brings that engine back first (app/track_session.inc), and only then is it changed
+ * to the chosen one, so for a moment both are in memory. Measured on the device: with 34 KB free, PSG (0.6 KB) was
+ * refused on a track whose last engine was PLUCK (33 KB) and loaded on one whose last engine was a DX7. */
+static unsigned source_returns(unsigned track, unsigned want)
+{
+    unsigned r = groove_source_type(track);
+    return groove_track_role(track) == GROOVE_TRACK_OFF && want < SOURCE_CHOICES && r < SOURCE_CHOICES && r != want ? r : SOURCE_CHOICES;
+}
+static uint32_t source_need(unsigned track, unsigned want)
+{
+    if (want >= SOURCE_CHOICES) return 0;
+    unsigned r = source_returns(track, want);
+    return engine_bytes[want] + (r < SOURCE_CHOICES ? engine_bytes[r] : 0U);
+}
+/* the other track whose engine, switched to EXT, frees enough: the smallest that does, else the largest (8: none) */
+static uint8_t source_offer_for(unsigned track, uint32_t need, uint32_t free_now)
+{
+    uint32_t short_by = need > free_now ? need - free_now : 0U, best_fit = ~0U, largest = 0; unsigned fit = 8, big = 8;
+    for (unsigned t = 0; t < 8U; ++t) {
+        if (t == track || groove_track_role(t) == GROOVE_TRACK_OFF || groove_source_type(t) >= SOURCE_CHOICES) continue;
+        uint32_t b = engine_bytes[groove_source_type(t)];
+        if (b >= short_by && b < best_fit) { best_fit = b; fit = t; }
+        if (b >= largest) { largest = b; big = t; }
+    }
+    return (uint8_t)(fit < 8U ? fit : big);
+}
 static char *put(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
 static void decimal(char out[12], int value, unsigned digits);
 static char *put_k(char *p, uint32_t bytes) { char n[12]; decimal(n, (int)kib(bytes), 1); p = put(p, n); return put(p, "K"); }
@@ -1152,9 +1180,12 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
             accent_text(4, 154, o);
         } else
         if (current || source_preview >= SOURCE_CHOICES) accent_text(4, 154, current ? "CURRENT SOUND" : "FREES THE ENGINE");
-        else { char o[24]; char *q = put(o, "TAKES "); q = put_k(q, engine_bytes[source_preview]); put(q, ": NEW SOUND"); accent_text(4, 154, o); }
-        if (role != GROOVE_TRACK_OFF) { plain_text(4, 172, "K2 TRACK:"); accent_text(124, 172, track_modes[role]); }
-        else dim_text(4, 172, ct_track_empty(track) ? "NO SOUND, NO MIDI" : "NOTES GO TO MIDI OUT");
+        else { char o[24]; char *q = put(o, "TAKES "); q = put_k(q, source_need(track, source_preview));
+            put(q, role == GROOVE_TRACK_OFF && groove_source_type(track) == source_preview ? " ITS SOUND" : " NEW SOUND"); accent_text(4, 154, o); }
+        unsigned back = source_returns(track, source_preview);
+        if (back < SOURCE_CHOICES) { char o[24]; put(put(o, pick_short[back]), " RETURNS FIRST"); dim_text(4, 172, o); }   /* 23.4 */
+        else if (role != GROOVE_TRACK_OFF) { plain_text(4, 172, "K2 TRACK:"); accent_text(124, 172, track_modes[role]); }
+        else dim_text(4, 172, ct_track_empty(track) ? "NO SOUND, NO MIDI" : "NOTES: MIDI OUT");
         plain_text(4, 200, "K1 / PADS CHOOSE");
         dim_text(0, 218, "> APPLY  PATCH BACK");
     } else if (visible == ACTIONS) {
@@ -1627,7 +1658,11 @@ static const char *banner_text(void)
         unsigned want = pick_source(source_preview);
         if (want >= GROOVE_SOURCES) return "NOT ENOUGH MEMORY - RETRY";
         /* three lines at most (the box): NEEDS 33K / FREE 9K / > T5 TO EXT; the page says K1: OTHER TRACK */
-        char *p = put(box, "NEEDS "); p = put_k(p, engine_bytes[want]); p = put(p, " - FREE "); p = put_k(p, source_free);
+        uint32_t need = source_need(track, want);
+        /* tabby-v1.7.4: the need counts the engine that returns first (23.4); refused with room enough: not in one piece */
+        char *p;
+        if (need > source_free) { p = put(box, "NEEDS "); p = put_k(p, need); p = put(p, " - FREE "); p = put_k(p, source_free); }
+        else p = put(box, "NO ROOM IN ONE PIECE");
         if (source_offer < 8U) { char t[3] = {'T', (char)('1' + source_offer), 0}; p = put(p, " - > "); p = put(p, t); put(p, " TO EXT"); }
         return box;
     }
@@ -1780,8 +1815,10 @@ int ct_screen_shot(unsigned what, unsigned offset, uint8_t *out)
         return 2 * st->colors;
     } else if (what == 9) {                            /* the eight tracks' levels: the device's own project; the simulator is given the same before its pictures are compared */
         /* tabby-v1.7.3: then which tracks' sounds are edited (EDIT on HOME), and each track's source (0..4 an engine, 6 EXT, 7 EMPTY) */
-        for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; out[8 + t] = v.modified; out[16 + t] = (uint8_t)ct_track_source(t); }
-        return 24;
+        /* tabby-v1.7.4: then each track's engine type as its project row holds it (for EXT / EMPTY: the engine that returns
+         * first when the track is turned on, CONTROL-MAP 23.4) */
+        for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; out[8 + t] = v.modified; out[16 + t] = (uint8_t)ct_track_source(t); out[24 + t] = (uint8_t)groove_source_type(t); }
+        return 32;
     } else if (what == 10) {                           /* tabby-v1.7.3: the heap's free bytes now (ct_heap_free), 4 bytes low first */
         uint32_t f = ct_heap_free();
         for (unsigned i = 0; i < 4; ++i) out[i] = (uint8_t)(f >> (8U * i));
@@ -2678,13 +2715,8 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             source_result = ct_track_source_set(track, want);
             source_free = ct_heap_free();
             source_offer = 8;
-            if (source_result && want < GROOVE_SOURCES) {
-                /* offer the other track whose engine is largest */
-                unsigned best = 0;
-                for (unsigned t = 0; t < 8U; ++t)
-                    if (t != track && groove_track_role(t) != GROOVE_TRACK_OFF && groove_source_type(t) < SOURCE_CHOICES &&
-                        engine_bytes[groove_source_type(t)] >= best) { best = engine_bytes[groove_source_type(t)]; source_offer = (uint8_t)t; }
-            }
+            if (source_result && want < GROOVE_SOURCES)   /* tabby-v1.7.4: the smallest engine that frees enough, else the largest */
+                source_offer = source_offer_for(track, source_need(track, want), source_free);
             if (!source_result) {
                 drum_parts[track] = drum = 0;
                 selected_note = want < GROOVE_SOURCES && groove_pad_count(track) ? groove_pad_note(track, 0) : 60;

@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 122 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 123 scripts.
 
 ## Makefile targets
 
@@ -147,6 +147,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-clips.py` | tools/linux/hw/run-clips.py:37 |  |
 | `tools/linux/hw/run-cpu-ab.py` | tools/linux/hw/run-cpu-ab.py:32 |  |
 | `tools/linux/hw/run-follow.py` | tools/linux/hw/run-follow.py:44 |  |
+| `tools/linux/hw/run-guard-audio.py` | tools/linux/hw/run-guard-audio.py:29 |  |
 | `tools/linux/hw/run-guard.py` | tools/linux/hw/run-guard.py:23 |  |
 | `tools/linux/hw/run-launch.py` | tools/linux/hw/run-launch.py:42 |  |
 | `tools/linux/hw/run-phantom.py` | tools/linux/hw/run-phantom.py:27 |  |
@@ -163,7 +164,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:60 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:43 | 85, 86 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:26 | 57 |
-| `tools/linux/hw/run-source.py` | tools/linux/hw/run-source.py:30 |  |
+| `tools/linux/hw/run-source.py` | tools/linux/hw/run-source.py:33 |  |
 | `tools/linux/hw/run-stepall.py` | tools/linux/hw/run-stepall.py:32 |  |
 | `tools/linux/hw/run-stepinput.py` | tools/linux/hw/run-stepinput.py:33 |  |
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |

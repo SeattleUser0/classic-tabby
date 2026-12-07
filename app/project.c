@@ -841,8 +841,14 @@ int ct_track_source_set(unsigned track, unsigned source)
         track_empty_set(track, source == CT_SOURCE_EMPTY); settings_mark(1); return 0;
     }
     if (groove_track_role(track) == GROOVE_TRACK_OFF) {
+        /* tabby-v1.7.4 (docs/CONTROL-MAP.md 23.4): turning the track on brings its last engine back first; when the chosen
+         * one then does not fit, the track goes back to EXT or EMPTY as it was (it does not keep the returned engine). */
+        unsigned was_empty = ct_track_empty(track);
         int r = groove_track_role_set(track, GROOVE_TRACK_NORMAL); if (r) return r;
-        track_empty_set(track, 0); settings_mark(1);
+        r = groove_source_type(track) == source ? 0 : groove_source_set(track, source);
+        if (r) { (void)groove_track_role_set(track, GROOVE_TRACK_OFF); return r; }
+        if (was_empty) track_empty_set(track, 0);
+        settings_mark(1); return 0;
     }
     return groove_source_type(track) == source ? 0 : groove_source_set(track, source);
 }

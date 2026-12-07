@@ -1357,6 +1357,15 @@ Set up: a song with clips on two tracks, one synth on DIN listening on the first
 You should hear and see: step 1: USED and FREE with the sound memory. Step 2: TRACK IS EXT: MIDI OUT; HOME shows EXT for that track, never ERROR. Step 3: the synth plays the track's clip and your keys; the SMK-37 itself makes no sound for that track. Step 4: HOME shows EMPTY; nothing of that track is heard or sent. Step 5: when PLUCK does not fit, the box says NEEDS 33K, FREE and > Tn TO EXT, and the page says K1 OTHER and a track; K1 changes that track; > switches it to EXT and loads PLUCK, or the box comes again with the next track. PATCH leaves everything as it was. [checked in simulator]
 Result: PASS / FAIL   Notes: ________________________________
 
+T99. Turning an EXT track on brings its last engine back first (tabby-v1.7.4)
+Set up: as T98, after it: one track EXT whose last engine was PLUCK. Other tracks with engines, so FREE shows less than 34K.
+1. Select the EXT track. KNOB BANK + PATCH. Turn K1 to PSG. Read the two lines under the list.
+2. Press >. Read the box. Look at HOME after PATCH.
+3. KNOB BANK + PATCH again on that track, PSG, press >, then > again when the box offers a track.
+4. On another EXT track, choose the engine it had before. Read the line under the list. Press >.
+You should see: step 1: TAKES 34K NEW SOUND and PLUCK RETURNS FIRST. Step 2: when FREE is less than 34K, the box says NEEDS 34K, FREE and > Tn TO EXT, where Tn's engine frees enough; the track stays EXT on HOME. Step 3: Tn becomes EXT and the track gets PSG. Step 4: TAKES nK ITS SOUND; after > the track has its old engine and its sound back. [checked in simulator]
+Result: PASS / FAIL   Notes: ________________________________
+
 
 7. KNOWN LIMITS AND WHAT IS NOT BUILT YET
 =========================================

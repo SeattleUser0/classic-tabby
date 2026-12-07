@@ -22,9 +22,12 @@ Purpose
 
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-source.py --out DIR [--song 7]
 
-Version: 0.1
+Version: 0.2
 
 Revision log
+    v0.2  2026-12-07  tabby-v1.7.4 (CONTROL-MAP 23.4): step 4b, an EXT track's last engine returns first (refused PSG, the
+                      track stays EXT, then it loads); every track to EXT before the owner's engines go back (largest
+                      first). v0.1 passed on the device in tabby-v1.7.3 candidates 2 and 3.
     v0.1  2026-12-06  First version (the owner's order of 2026-12-06; not yet run on a device).
 """
 import os as _oc_os, sys as _oc_sys; _oc_sys.path.insert(0, _oc_os.path.join(_oc_os.path.dirname(_oc_os.path.abspath(__file__)), "../../../scripts")); import oc_guard; oc_guard.check()   # OC-GUARD: the Orange Cat soak rule, before anything else (scripts/oc_guard.py)
@@ -41,7 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tabby_link as T
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
-PLUCK, EXT, EMPTY = 4, 6, 7
+PSG, PLUCK, EXT, EMPTY = 3, 4, 6, 7
 ENGINE_BYTES = [5055, 2271, 7775, 607, 33471]          # app/screen.c engine_bytes (measured in the simulator)
 NAMES = {0: "DX7", 1: "303", 2: "808", 3: "PSG", 4: "PLUCK", 6: "EXT", 7: "EMPTY"}
 RESULTS = []
@@ -112,6 +115,9 @@ def main():
 
     def sources():
         return list(shot(9)[16:24])
+
+    def remembered():
+        d = shot(9); return list(d[24:32]) if len(d) >= 32 else None
 
     def free():
         d = shot(10)
@@ -184,6 +190,20 @@ def main():
             check(f2 - f1 >= 2 * ENGINE_BYTES[PLUCK] * 0.75, "two PLUCK tracks to EXT: %d bytes come back at once (two engines: %d)" % (f2 - f1, 2 * ENGINE_BYTES[PLUCK]))
             # 4. the wanted one now fits
             check(set_source(failed_t, PLUCK) == 0 and sources()[failed_t] == PLUCK, "T%d now takes PLUCK" % (failed_t + 1))
+            # 4b. tabby-v1.7.4 (CONTROL-MAP 23.4): an EXT track brings its last engine back first; a refusal leaves it EXT
+            back_t, other_t = loaded[0], loaded[1]   # both EXT now, both last had PLUCK
+            check(remembered()[back_t] == PLUCK, "T%d is EXT and its project row keeps PLUCK ({19, 9} bytes 24 to 31)" % (back_t + 1), remembered())
+            if set_source(other_t, PLUCK) == 0:      # its own last engine: PLUCK alone; the memory is nearly full again
+                f, need = free(), ENGINE_BYTES[PLUCK] + ENGINE_BYTES[PSG]
+                r = set_source(back_t, PSG)
+                if f < need - 2048:
+                    check(r != 0 and sources()[back_t] == EXT, "T%d: PSG with %d bytes free is refused (PLUCK returns first: %d needed) and the track stays EXT" % (back_t + 1, f, need), "code %d, %s" % (r, NAMES.get(sources()[back_t])))
+                else:
+                    check(True, "T%d: PSG with %d bytes free (%d needed): code %d" % (back_t + 1, f, need, r))
+                if r:
+                    check(set_source(other_t, EXT) == 0, "T%d to EXT (frees PLUCK)" % (other_t + 1))
+                    f, r = free(), set_source(back_t, PSG)
+                    check(r == 0 and sources()[back_t] == PSG if f >= need + 2048 else True, "T%d: PSG with %d bytes free (%d needed) loads" % (back_t + 1, f, need), "code %d" % r)
             # 5. the pictures: the device's HOME and SOURCE are the simulator's with the device's own state
             open(os.path.join(a.out, "source-settings.bin"), "wb").write(download(l, 8))
             open(os.path.join(a.out, "source-workspace.bin"), "wb").write(download(l, 3 if l.capabilities().get("tuning") else 0))
@@ -220,11 +240,11 @@ def main():
         try:
             l.release_all(); l.stop_song(); idle(0.4)
             if before is not None:
-                # as it was: first the tracks that lose an engine, then the engines (the memory is free first)
-                now = sources()
-                for t in sorted(range(8), key=lambda t: before[t] < 5):
-                    if now[t] != before[t]:
-                        set_source(t, before[t])
+                # as it was (v0.2, CONTROL-MAP 23.4): every track to EXT, then the engines largest first, then the project
+                for t in range(8):
+                    if sources()[t] != EXT: set_source(t, EXT)
+                for t in sorted(range(8), key=lambda t: -(ENGINE_BYTES[before[t]] if before[t] < 5 else 0)):
+                    if before[t] != EXT: set_source(t, before[t])
                 if workspace:
                     upload(l, 3 if len(workspace) > 4064 else 0, workspace)
                     idle(1.0)

@@ -8391,3 +8391,34 @@ Found on the way:
   4 x PSG load (57 KB). Not a byte budget then; likely the SDK's voice pool (struct fm1_render_stats.voice_capacity).
   The SOURCE page's FREE (the heap) cannot foresee it, so its NEEDS / FREE line can contradict itself: to be fixed in the
   next release (the owner's order of 2026-12-06, point 3).
+
+### 76.4 tabby-v1.7.4: turning a track on brings its last engine back first (2026-12-07)
+
+The owner's order of 2026-12-06 (after 76.3): find the real limit, make the SOURCE page show it in the terms it refuses by,
+and make the won't-fit message name what to free. On the device (tabby-v1.7.3; each probe ends with the owner's sources
+and workspace put back and read again; scratch probes, results in overnight/v25-cpu/engine-limit*.json):
+
+- Not voices: the device's voice capacity (command 18) moves between 56 and 88 with no relation to the engines loaded.
+- Not a byte budget: PLUCK x 2, PSG x 2, 303 x 2, DX7 x 2 load (82 KB); a blank project's eight engines load when PSG
+  comes before the 303s and do not when it comes last; after PLUCK, 808 x 2, DX7 x 2, 303 x 2 (in that order) no
+  eighth engine of any kind loads on T3 (code 72 = -8; the DX7 try left 2 KB free).
+- The cause: T3's project row held PLUCK (the owner's T3). Turning an OFF (EXT / EMPTY) track on brings its last engine
+  back first (app/track_session.inc; app/instrument.h "its project row remains available for later restoration"),
+  then changes it: for a moment both are in memory. Proof: with the same 34304 bytes free, PSG on T3 (row: PLUCK) code
+  72, PSG on T2 (row: DX7) loads; with 97 KB free PSG on T3 loads.
+- Found with it (tabby-v1.7.3): a refused turn-on left the track on the engine that had come back (EXT became PLUCK).
+- The {19, 8} largest-block probe is not to be trusted: it answers 64 KB while {19, 10} counts 49664 bytes free in all
+  (raw replies [6, 0, 1] and [6, 0, 194, 0, 0], four reads). Not used by the page; left for a later look.
+
+The change (CONTROL-MAP 23.4): the SOURCE page and the NEEDS box count the returning engine (TAKES 34K NEW SOUND, PLUCK
+RETURNS FIRST, ITS SOUND for the track's own last engine; NO ROOM IN ONE PIECE when refused with room enough); the offer
+is the smallest engine that frees enough; a refused turn-on goes back to OFF with the EMPTY mark as it was
+(app/project.c); {19, 9} also returns each track's project-row engine (32 bytes). Two lines that ran off the right edge
+since tabby-v1.7.3 shortened (TAKES 33K NEW SOUND, NOTES: MIDI OUT). Help chapter 00 gained the tabby-v1.7.3 entry it
+lacked. Tests: source-sim 16 checks (4 new); run-source.py v0.2 step 4b on the device.
+
+Audibility of the CPU guard (the owner's order; tools/linux/hw/run-guard-audio.py, 2026-12-06 23:53): the AUDIO4c inputs
+are silent (-180 dBFS on all 8), the SMK-37's own USB audio was recorded (-31 dBFS). Track 1 on the 303: figures
+(cuts, within 100 ms of a T1 chord, median level step at a cut dB, drops over 3 dB, random median dB, random share over
+3 dB, level A dBFS, level B dBFS): 80 71 -0.3 2 -0.08 0.033 -23.7 -23.8. Track 1 on EXT: 0 guard actions. The owner's project put back (T1 on the 303),
+read again and Verify PASS.
