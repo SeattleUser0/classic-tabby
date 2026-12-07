@@ -20,9 +20,11 @@
 #   Only the release session runs this (SPEC 17.12): it sets TABBY_RELEASE_SESSION=1, without which
 #   tools/linux/publish-pages.py commits nothing.
 #
-# Version: 0.6 (2026-12-04: a fix release on an older base leaves classic-tabby/linux-build as it is)
+# Version: 0.7 (2026-12-06: the gh-pages worktree is removed after each publish)
 #
 # Revision log
+#   v0.7  2026-12-06  build/gh-pages (made by make rc / make promote) is removed after each, when clean: a worktree
+#                     left holding gh-pages stopped make rc of the next release in another worktree (BUILD 76.2).
 #   v0.5  2026-11-25  TABBY_PROMOTE_ONLY=1 first compares the tables with the last release (compare-runs.py), refuses on a worse row.
 #   v0.4  2026-11-25  TABBY_PROMOTE_ONLY=1: promote a candidate that passed with TABBY_NO_PROMOTE=1, after its tables were read.
 #   v0.3  2026-11-24  The Orange Cat soak rule: asked before every stage; an interrupted run ends with exit code 75, nothing promoted.
@@ -39,6 +41,8 @@ PY=${TABBY_HW_PYTHON:-$HOME/fm1-hw/hwvenv/bin/python3}
 mkdir -p "$O"
 # OC-GUARD v0.3: asked again before every stage of the flow (each stage's own tools ask too). When the Orange Cat soak
 # has begun the flow stops there: INTERRUPTED, exit code 75, nothing promoted, neither pass nor fail.
+# v0.7: the gh-pages worktree goes once its publish is done (only when it holds nothing unpushed or unsaved)
+drop_pages() { [ -d build/gh-pages ] || return 0; [ -z "$(git -C build/gh-pages status --porcelain)" ] && [ "$(git -C build/gh-pages rev-parse HEAD)" = "$(git rev-parse origin/gh-pages 2>/dev/null)" ] && git worktree remove build/gh-pages && git worktree prune; return 0; }
 oc_stage() { scripts/oc_guard.sh "release-flow.sh: $1"; local oc=$?; [ $oc -eq 0 ] && return 0; echo "release-flow: INTERRUPTED before \"$1\" by the Orange Cat soak: $T-rc$RC is neither passed nor failed; run it again after the soak"; exit 75; }
 [ -z "$(git status --porcelain)" ] || { echo "release-flow: the tree is not clean"; exit 1; }
 [ -f "docs/releases/$T.md" ] || { echo "release-flow: write docs/releases/$T.md first"; exit 1; }
@@ -70,6 +74,7 @@ if git merge-base --is-ancestor FETCH_HEAD HEAD; then MAIN="$BRANCH:classic-tabb
 git push -q origin "$BRANCH" $MAIN "$T-rc$RC" || exit 1
 make rc TAG="$T" RC="$RC" DISPLAY_VERSION="$T" > "$O/rc-$T-rc$RC.log" 2>&1 || { echo "make rc FAILED"; tail -8 "$O/rc-$T-rc$RC.log"; exit 1; }
 tail -1 "$O/rc-$T-rc$RC.log"
+drop_pages
 oc_stage "the device run"
 "$PY" tools/linux/hw/rc-validate.py --tag "$T" --rc "$RC" --out "$O" ${BK:+--backup-url "$BK"} ${TABBY_RC_ARGS:-}; rcv=$?
 [ $rcv -ne 75 ] || { echo "release-flow: INTERRUPTED by the Orange Cat soak during the device run: $T-rc$RC is neither passed nor failed; nothing promoted; run the candidate again after the soak"; exit 75; }
@@ -86,5 +91,6 @@ git push -q origin "$T" || exit 1
 oc_stage "make promote"
 make promote TAG="$T" DISPLAY_VERSION="$T" > "$O/promote-$T.log" 2>&1 || { echo "make promote FAILED"; tail -8 "$O/promote-$T.log"; exit 1; }
 tail -2 "$O/promote-$T.log"
+drop_pages
 [ -d ../firmware ] && git -C ../firmware merge -q --ff-only "$BRANCH"
 echo "RELEASED $T (candidate $RC)"
