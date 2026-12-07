@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-07T12:08:53Z",
+  "updated": "2026-12-07T15:39:54Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1330,6 +1330,16 @@
       "page": "builds/tabby-v1.7.4-rc3/",
       "published": "2026-12-07",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.4-rc3.zip",
+      "note": "Not promoted: every device test passed except the sound-source test, which stopped at its screen pictures: the test had filled the memory before asking the device for a screen copy, and never froze the copy before reading it (test-tool errors, fixed). The test then passed 18 of 18 on this build. The same firmware as tabby-v1.7.4-rc4."
+    },
+    {
+      "tag": "tabby-v1.7.4-rc4",
+      "build": "759fff00839601b57572a9b8232740810fe37bf1d9f54037d14f67f0bb8868ce",
+      "loader": "ota-SMK37759fff00839601b5",
+      "version": "tabby-v1.7.4",
+      "page": "builds/tabby-v1.7.4-rc4/",
+      "published": "2026-12-07",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.4-rc4.zip",
       "note": "Release candidate of tabby-v1.7.4: not a release. Use the main page unless you were asked to test this build."
     }
   ]
