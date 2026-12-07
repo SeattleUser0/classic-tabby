@@ -42,11 +42,12 @@ button.ui { font-size:12px; margin:2px; }
 <body>
 <header>
 <h1>Classic Tabby: the panel, stock-based design (a prototype)</h1>
-<p>Click buttons, pads and keys; hold the mouse for a hold (a long press on a pad is 0.6 s). Knobs: click the left or right half, or use the wheel over a knob. Nothing here runs the firmware: it shows what the device would show with docs/CONTROL-MAP.md section 22. PAD BANK is KNOB BANK and FADER BANK together (or the PAD BANK label).</p>
+<p>Click buttons, pads and keys; hold the mouse for a hold (a long press on a pad is 0.6 s). Knobs and faders: click the left or right half, or use the wheel over one. Nothing here runs the firmware: it shows what the device would show with docs/CONTROL-MAP.md section 22. PAD BANK is KNOB BANK and FADER BANK together (or the PAD BANK label).</p>
 </header>
 <div class="wrap"><div class="dev" id="dev"><canvas class="lcd" id="lcd" width="240" height="240"></canvas></div></div>
 <div class="side">
 <section><h2 style="font-size:15px">What happened</h2><div class="log" id="log"></div></section>
+<section><h2 style="font-size:15px">The seven changes (CONTROL-MAP 22.6)</h2><div id="seven"></div></section>
 <section><h2 style="font-size:15px">Walk a workflow</h2><div id="walks"></div><p style="color:var(--muted)">Each button plays the presses of a workflow of docs/WORKFLOWS.md one by one (a second apart).</p></section>
 </div>
 <script>
@@ -64,7 +65,8 @@ const S = {
   feel: { keyCh: 1, padCh: 10, keyCurve: 'LINEAR', padCurve: 'EXP', thresh: 26, sens: 50, aft: 'OFF', fixed: 100 },
   arp: { on: false, mode: 'UP', rate: '1/16', latch: false, oct: 1, gate: 50, swing: 50 },
   nr: { rate: '1/16', gate: 50, swing: 50, latch: false }, seqSet: 0, globePage: 0, msg: '', msgUntil: 0, notes: [], songs: ['WRONG ROOM', 'EMPTY', 'EMPTY', 'EMPTY'],
-  projects: ['UNTITLED', 'MY SET', 'EMPTY', 'EMPTY'], dirtySong: false, ask: null, cursor: 0, history: [], noteHeld: null, editSel: 0,
+  projects: ['UNTITLED', 'MY SET', 'EMPTY', 'EMPTY'], project: 0, dirtySong: false, mutes: Array(8).fill(false), levels: Array(8).fill(100), faderBank: 0,
+  chain: [{ times: 1, then: 'NEXT', hold: false, jump: 0 }], ask: null, cursor: 0, history: [], noteHeld: null, editSel: 0,
 };
 const T = () => S.tracks[S.track];
 const clip = (t = S.track, c = S.tracks[t].sel) => { const tr = S.tracks[t]; if (!tr.clips[c]) tr.clips[c] = { steps: 16, ev: {} }; return tr.clips[c]; };
@@ -133,11 +135,13 @@ function buttonDown(b) {
   S.held[b] = true; downAt[b] = now(); turned[b] = false;
   if ((b === 'KB' && S.held.FB) || (b === 'FB' && S.held.KB)) { padBank(); turned.KB = turned.FB = true; return; }
   if (S.ask && b === 'R') { const y = S.ask.yes; S.ask = null; y(); return; }
+  if (b === 'FB' && S.page === 'MIXER') { S.faderBank ^= 1; turned.FB = true; return say('FADERS: T' + (4 * S.faderBank + 1) + '-T' + (4 * S.faderBank + 4)); }
   if (b === 'L') return back();
   if (b === 'R') { if (S.page === 'MENU') return menuEnter(); return pageNext(1); }
   if (b === 'OM' || b === 'OP') { if (S.page === 'DRUM STEPS' && S.held.KB) return say('CLIP SHIFTED'); S.octave = Math.max(-2, Math.min(2, S.octave + (b === 'OP' ? 1 : -1))); return say('KEYS: ' + nnum(48 + 12 * S.octave) + ' AND UP'); }
   if (b === 'PLAY') { if (S.held.GLOBE) { turned.GLOBE = true; S.playing = false; return say('ALL SOUND OFF'); } return play(); }
   if (b === 'REC') { if (S.bank !== 'SCENES') rec(); return; }   /* SEQ REC acts on the press (a take starts on time); on SCENES, held with a pad it stores a scene (CONTROL-MAP 22.7) */
+  if (b === 'FX' && S.page === 'CLIPS') { turned.FX = true; S.bank = 'SCENES'; go('SCENES'); return say('BACK TO THE SCENES'); }   /* 22.6 (1, 6): FX on CLIPS is the way back */
   if (HOLD_PAGES[b]) { S.prev = S.page; S.page = HOLD_PAGES[b]; }
   if (b === 'GLOBE') { S.prevGlobe = S.page; }
   if (b === 'SEQ') { S.prevSeq = S.page; }
@@ -148,6 +152,7 @@ function buttonUp(b) {
   if (b === 'REC') { if (S.bank === 'SCENES' && !turned.REC) say('SEQ REC + PAD - NEW SCENE'); return; }
   if (b === 'GLOBE') { if (!long) { openMenu(); } else if (S.page === 'GLOBE') go(S.prevGlobe); return; }
   if (b === 'SEQ') { if (!long) { if (S.page === 'DRUM STEPS' || S.page === 'DRUM EDIT' || S.page === 'NOTE EDIT') return; S.drumPick = null; go(editorPage()); } else if (S.page === 'SEQ SETTINGS') go(S.prevSeq); return; }
+  if (b === 'FX' && turned.FX && S.page === 'SCENES') return;
   if (HOLD_PAGES[b] && S.page === HOLD_PAGES[b] && !S.latch) go(S.prev);
 }
 function holdTick() {
@@ -176,12 +181,12 @@ function rec() {
 let padTimers = {};
 function padDown(p) {
   S.padDown[p] = now();
-  if (S.held.KB) { turned.KB = true; if (p < 8) { S.track = p; return say('T' + (p + 1) + ' SELECTED'); } return say('T' + (p - 7) + ' MUTED'); }
+  if (S.held.KB) { turned.KB = true; if (p < 8) { S.track = p; return say('T' + (p + 1) + ' SELECTED'); } const m = p - 8; S.mutes[m] = !S.mutes[m]; return say('T' + (m + 1) + (S.mutes[m] ? ' MUTED' : ' UNMUTED')); }
   if (S.held.GLOBE) { turned.GLOBE = true; S.feel.padCh = p + 1; return say('PAD CHANNEL ' + (p + 1)); }
   if (S.bank === 'TRANSPORT') { if (p < 8) { S.track = p; return say('T' + (p + 1) + ' SELECTED'); }
     return [() => { if (!S.playing) play(); }, () => { if (S.playing) play(); }, () => rec(), () => { S.scene = Math.max(0, S.scene - 1); say('SCENE ' + (S.scene + 1)); }, () => { S.scene++; say('SCENE ' + (S.scene + 1)); }, () => { S.clipBank = Math.max(0, S.clipBank - 1); say('CLIPS ' + (S.clipBank * 16 + 1) + '-' + (S.clipBank * 16 + 16)); }, () => { S.clipBank = Math.min(3, S.clipBank + 1); say('CLIPS ' + (S.clipBank * 16 + 1) + '-' + (S.clipBank * 16 + 16)); }, () => undo()][p - 8](); }
   if (S.bank === 'CLIPS') { const c = S.clipBank * 16 + p; T().sel = c; T().launched = c; return say('T' + (S.track + 1) + ' C' + String(c + 1).padStart(2, '0') + (S.playing ? ' AT NEXT BAR' : ' RESERVED')); }
-  if (S.bank === 'SCENES') { if (S.held.REC) { turned.REC = true; S.scenes.push(S.tracks.map(t => t.launched)); return say('SCENE ' + S.scenes.length + ' STORED'); } S.scene = S.sceneBank * 16 + p; return say(S.scene < S.scenes.length ? 'TO SCENE ' + (S.scene + 1) : 'NO SUCH SCENE'); }
+  if (S.bank === 'SCENES') { if (S.held.REC) { turned.REC = true; S.scenes.push(S.tracks.map(t => t.launched)); S.chain.push({ times: 1, then: 'NEXT', hold: false, jump: 0 }); return say('SCENE ' + S.scenes.length + ' STORED'); } S.scene = S.sceneBank * 16 + p; return say(S.scene < S.scenes.length ? 'TO SCENE ' + (S.scene + 1) : 'NO SUCH SCENE'); }
   if (S.page === 'DRUM EDIT') {
     if (S.held.NR) { return say('ROLL: ' + (KIT[p] ? KIT[p][0] : '-') + ' AT ' + S.nr.rate); }
     if (!KIT[p]) return say('NO DRUM ON THIS PAD');
@@ -193,6 +198,12 @@ function padDown(p) {
     padTimers[p] = setTimer(() => { const st = S.bar * 16 + p; snap(); delete clip().ev[st]; say('STEP ' + (st + 1) + ' CLEARED'); padTimers[p] = 'done'; }, 600); return; }
   if (S.page === 'NOTE EDIT') { S.noteHeld = S.bar * 16 + p; S.editSel = S.noteHeld; return; }
   const n = padNote(p); if (n != null) sound(n, T().drum ? drumOf(n) : '');
+}
+function fader(i, d) {   /* the four faders: the sound's controls; GLOBE held + FADERS = the mixer (22.6, 3) */
+  const t = i + 4 * S.faderBank;
+  if (S.held.GLOBE) { turned.GLOBE = true; if (S.page !== 'MIXER') go('MIXER'); S.levels[t] = Math.max(0, Math.min(127, S.levels[t] + 8 * d)); return say('T' + (t + 1) + ' LEVEL ' + S.levels[t]); }
+  if (S.page === 'MIXER') { S.levels[t] = Math.max(0, Math.min(127, S.levels[t] + 8 * d)); return say('T' + (t + 1) + ' LEVEL ' + S.levels[t]); }
+  return say('FADER ' + (i + 1) + ': THE SOUND (PARA)');
 }
 function toggleHitAt(n) { const st = S.step % clip().steps; const ev = clip().ev; (ev[st] = ev[st] || []); if (!ev[st].includes(n)) ev[st].push(n); S.dirtySong = true; log('recorded ' + nnum(n) + ' at step ' + (st + 1)); }
 function padUp(p) {
@@ -223,6 +234,11 @@ function knob(i, d) {
   if ((S.page === 'DRUM STEPS' || S.page === 'NOTE EDIT') && i === 5) return pageNext(d);
   if (S.page === 'SEQ SETTINGS' && S.seqSet === 0) { if (i === 0) T().sel = Math.max(0, Math.min(63, T().sel + d)); if (i === 2) clip().steps = Math.max(1, Math.min(128, clip().steps + 16 * d)); if (i === 5) S.bpm += d; return; }
   if (S.page === 'TRACKS' && i === 3) { S.bpm += d; return; }
+  if (S.page === 'SCENES') { const c = S.chain[Math.min(S.scene, S.chain.length - 1)]; if (!c) return;   /* W5: the scene chain on K1..K4 */
+    if (i === 0) c.times = Math.max(1, Math.min(16, c.times + d)); if (i === 1) c.then = c.then === 'NEXT' ? 'STAY' : 'NEXT'; if (i === 2) c.hold = !c.hold; if (i === 3) c.jump = Math.max(0, Math.min(S.scenes.length, c.jump + d)); S.dirtySong = true; return; }
+  if (S.page === 'PROJECTS') { turned.PATCH = true;   /* W8, the stock way: PATCH held + K1..K4 loads from bank A..D, + K8 saves */
+    if (i < 4) { S.project = i * 4; return say('PROJECT ' + 'ABCD'[i] + '1 LOADED'); } if (i === 7) { S.dirtySong = false; return say('PROJECT SAVED TO ' + 'ABCD'[S.project >> 2] + ((S.project & 3) + 1)); } return; }
+  if (S.page === 'SEQ SETTINGS' && S.seqSet === 1 && i === 6) { S.dirtySong = false; return say('SONG SAVED'); }
   if (S.page === 'NR' || S.page === 'NOTE REPEAT') { if (i === 3) { const r = ['1/4', '1/8', '1/16', '1/32', '1/8T', '1/16T']; S.nr.rate = r[(r.indexOf(S.nr.rate) + d + r.length) % r.length]; } return; }
 }
 /* ===================== the screen ===================== */
@@ -248,7 +264,7 @@ function list(items, sel, y0 = 54) { const first = Math.max(0, sel - 7); for (le
 function grid(f) { for (let i = 0; i < 16; i++) { const x = 4 + (i % 8) * 29, y = i < 8 ? 56 : 84, [c, lab] = f(i); g.fillStyle = c; g.fillRect(x, y, 27, 25); if (lab) txt(x + 2, y + 6, lab.slice(0, 3), 2, '#000'); } }
 function knobLines(rows) { rows.forEach(([k, lab, v], i) => { const y = 54 + i * 18; txt(4, y, k, 2, COL.dim); txt(34, y, lab.slice(0, 11), 2, COL.text); txt(240 - 12 * String(v).length - 2, y, String(v), 2, COL.acc); }); }
 const pages = {
-  TRACKS: () => { S.tracks.forEach((t, i) => txt(4, 54 + i * 18, (i === S.track ? '>' : ' ') + (i + 1) + ' ' + t.name + (t.drum ? '  DRUMS' : ''), 2, i === S.track ? COL.acc : COL.text)); return ['KB+PAD SELECT', 'SEQ EDIT  GLOBE MENU']; },
+  TRACKS: () => { S.tracks.forEach((t, i) => txt(4, 54 + i * 18, ((i === S.track ? '>' : ' ') + (i + 1) + ' ' + t.name + (S.mutes[i] ? '  MUTE' : t.drum ? '  DRUMS' : '')).slice(0, 20), 2, S.mutes[i] ? COL.dim : i === S.track ? COL.acc : COL.text)); return ['KB+PAD SELECT', 'SEQ EDIT  GLOBE MENU']; },
   'DRUM EDIT': () => { /* the kit by name: left column the upper pads 1-8, right column the lower pads 9-16 */
     for (let i = 0; i < 16; i++) { const x = i < 8 ? 0 : 120, y = 53 + (i % 8) * 16, picked = i === S.drumPick, has = KIT[i] && Object.values(clip().ev).some(a => a.includes(KIT[i][1]));
       if (picked) { g.fillStyle = COL.amber; g.fillRect(x, y - 1, 119, 16); }
@@ -261,20 +277,21 @@ const pages = {
     const st = S.noteHeld ?? S.editSel, a = clip().ev[st] || []; txt(4, 116, 'STEP ' + (st + 1) + ': ' + (a.length ? a.map(nnum).join(' ') : 'EMPTY'), 2, COL.text); txt(4, 140, (S.stepRec ? 'STEP REC AT ' + (S.cursor + 1) : 'KEYS ' + nnum(keyNote(0)) + ' UP'), 2, S.stepRec ? COL.red : COL.dim);
     return ['HOLD PAD+KEY: NOTE', S.stepRec ? 'KEYS FILL STEPS' : 'REC STEP  <> BAR']; },
   'SEQ SETTINGS': () => { knobLines(S.seqSet === 0 ? [['K1', 'CLIP', T().sel + 1], ['K2', 'MODE', T().drum ? 'DRUM' : 'KEY'], ['K3', 'STEPS', clip().steps], ['K4', 'GATE', '50%'], ['K5', 'SWING', '50%'], ['K6', 'TEMPO', S.bpm], ['K7', 'RATE', '1/16'], ['K8', 'NAME', 'TURN']] : [['K1', 'TRANSPOSE', 0], ['K2', 'DIRECTION', 'FWD'], ['K3', 'PLAY QUANT', 'OFF'], ['K4', 'PROGRAM', 'OFF'], ['K5', 'BANK', 'OFF'], ['K6', 'COPY TO', '02'], ['K7', 'SAVE', '> '], ['K8', 'CLEAR', 'RESET']]); return ['TURN TO SET  > MORE', 'LET GO OF SEQ: BACK']; },
-  CLIPS: () => { grid(i => { const c = S.clipBank * 16 + i, has = hasClip(S.track, c); return [T().launched === c ? COL.green : has ? COL.text : '#222', has ? String(c + 1) : '']; }); txt(4, 116, 'T' + (S.track + 1) + ' CLIPS ' + (S.clipBank * 16 + 1) + '-' + (S.clipBank * 16 + 16), 2, COL.text); return ['PAD LAUNCH  <> BANK', 'KB+PAD: TRACK']; },
-  SCENES: () => { grid(i => { const s = S.sceneBank * 16 + i; return [s === S.scene ? COL.green : s < S.scenes.length ? COL.text : '#222', s < S.scenes.length ? String(s + 1) : '']; }); knobLines([]); txt(4, 116, 'SCENE ' + (S.scene + 1) + '/' + S.scenes.length + '  THEN NEXT', 2, COL.text); return ['PAD RECALL  <> BANK', 'REC+EMPTY PAD: STORE']; },
+  CLIPS: () => { grid(i => { const c = S.clipBank * 16 + i, has = hasClip(S.track, c); return [T().launched === c ? COL.green : has ? COL.text : '#222', has ? String(c + 1) : '']; }); txt(4, 116, 'T' + (S.track + 1) + ' CLIPS ' + (S.clipBank * 16 + 1) + '-' + (S.clipBank * 16 + 16), 2, COL.text); return ['PAD LAUNCH  <> BANK', 'FX: TO SCENES']; },
+  SCENES: () => { grid(i => { const s = S.sceneBank * 16 + i; return [s === S.scene ? COL.green : s < S.scenes.length ? COL.text : '#222', s < S.scenes.length ? String(s + 1) : '']; }); knobLines([]); const c = S.chain[Math.min(S.scene, S.chain.length - 1)] || { times: 1, then: 'NEXT', hold: false, jump: 0 }; txt(4, 116, 'SCENE ' + (S.scene + 1) + '/' + S.scenes.length, 2, COL.text);
+    knobLines([]); [['K1', 'TIMES', c.times], ['K2', 'THEN', c.then], ['K3', 'HOLD', c.hold ? 'ON' : 'OFF'], ['K4', 'JUMP', c.jump ? 'S' + c.jump : '-']].forEach(([k, l, v], j) => { const y = 136 + j * 15; txt(4, y, k, 2, COL.dim); txt(34, y, l, 2, COL.text); txt(170, y, String(v), 2, COL.acc); }); return ['PAD RECALL  <> BANK', 'REC+EMPTY PAD: STORE']; },
   TRANSPORT: () => { grid(i => [i < 8 ? (i === S.track ? COL.acc : COL.text) : COL.amber, i < 8 ? 'T' + (i + 1) : ['▶', '⏸', '●', '⏪', '⏩', '◁', '▷', 'UND'][i - 8]]); txt(4, 116, 'UPPER: TRACKS', 2, COL.dim); txt(4, 136, 'LOWER: AS PRINTED', 2, COL.dim); return ['PADS AS PRINTED', 'PAD BANK: NEXT BANK']; },
   MENU: () => { const f = S.menu.stack[S.menu.stack.length - 1]; list(f.list, f.sel); return ['K5 SCROLL  > ENTER', '< BACK  GLOBE CLOSE']; },
   GLOBE: () => { const f = S.feel; knobLines(S.globePage === 0 ? [['K1', 'KEY CH', f.keyCh], ['K2', 'PAD CH', f.padCh], ['K3', 'KEY CURVE', f.keyCurve], ['K4', 'PAD CURVE', f.padCurve], ['K5', 'PAD THRESH', f.thresh], ['K6', 'PAD SENS', f.sens], ['K7', 'PAD AFT', f.aft], ['K8', 'FIXED VEL', f.fixed]] : [['K1', 'CLOCK', 'INT'], ['K2', 'CLK IN', 'USB'], ['K3', 'SEQ OUT', 'ON'], ['K4', 'KEY OUT', 'ON'], ['K5', 'SWING', '0%'], ['K6', '', ''], ['K7', '', ''], ['K8', '', '']]); return ['TURN TO SET  > MORE', '+KEY: CHN PRE RESET']; },
   ARP: () => { knobLines([['K1', 'MODE', S.arp.mode], ['K2', 'OCTAVE', S.arp.oct], ['K3', 'GATE', S.arp.gate], ['K4', 'SWING', S.arp.swing], ['K5', 'TEMPO', S.bpm], ['K6', 'RATE', S.arp.rate], ['K7', 'LATCH', 'OFF']]); return ['TURN TO SET', '+KEYS: AS PRINTED']; },
   'NOTE REPEAT': () => { knobLines([['K1', 'GATE', S.nr.gate], ['K2', 'SWING', S.nr.swing], ['K3', 'TEMPO', S.bpm], ['K4', 'RATE', S.nr.rate], ['K5', 'LATCH', 'OFF']]); return ['HOLD + PAD: REPEAT', 'TURN TO SET']; },
-  PROJECTS: () => { list(S.projects.map((n, i) => 'ABCD'[i >> 2] + ((i & 3) + 1) + ' ' + n), 0); return ['K1-K4 BANK A-D', 'K8 SAVE  LET GO: BACK']; },
+  PROJECTS: () => { list(S.projects.map((n, i) => 'ABCD'[i >> 2] + ((i & 3) + 1) + ' ' + n), Math.min(S.project, S.projects.length - 1)); return ['K1-K4 LOAD BANK A-D', 'K8 SAVE  LET GO: BACK']; },
   PARA: () => { knobLines([['K1', 'ALGORITHM', 32], ['K2', 'FEEDBACK', 56], ['K3', 'MONO/POLY', 'POLY'], ['K4', 'VOLUME', 100], ['K5', 'LATCH', 'OFF']]); return ['TURN TO SET', 'THE TRACK\'S SOUND']; },
   FX: () => { knobLines([['K1', 'CUTOFF', 0], ['K2', 'DISTORTION', 0], ['K3', 'REVERB', 0], ['K4', 'DELAY', 0], ['K5', 'LATCH', 'OFF']]); return ['TURN TO SET', 'EFFECTS ONLY']; },
   SCALE: () => { txt(4, 70, 'SCALE: NOT IN', 2, COL.amber); txt(4, 90, 'TABBY YET', 2, COL.amber); return ['LET GO: BACK', '']; },
   CHORD: () => { txt(4, 70, 'CHORD: NOT IN', 2, COL.amber); txt(4, 90, 'TABBY YET', 2, COL.amber); return ['LET GO: BACK', '']; },
   BLUETOOTH: () => { knobLines([['K1', 'BLUETOOTH', 'ON'], ['K2', 'LINK', 'NONE']]); return ['TURN TO SET', 'LET GO: BACK']; },
-  MIXER: () => { S.tracks.forEach((t, i) => { txt(4 + (i % 4) * 60, i < 4 ? 60 : 120, 'T' + (i + 1), 2, COL.text); g.fillStyle = COL.acc; g.fillRect(4 + (i % 4) * 60, (i < 4 ? 80 : 140), 40, 8); }); return ['FADERS: LEVEL', 'KB+PAD 9-16: MUTE']; },
+  MIXER: () => { S.tracks.forEach((t, i) => { const on = (i >> 2) === S.faderBank; txt(4 + (i % 4) * 60, i < 4 ? 60 : 120, 'T' + (i + 1) + (S.mutes[i] ? ' M' : ''), 2, on ? COL.text : COL.dim); g.fillStyle = S.mutes[i] ? '#555' : COL.acc; g.fillRect(4 + (i % 4) * 60, (i < 4 ? 80 : 140), Math.round(50 * S.levels[i] / 127), 8); txt(4 + (i % 4) * 60, i < 4 ? 92 : 152, String(S.levels[i]), 2, COL.dim); }); return ['FADERS LEVEL FB T5-8', 'KB+PAD 9-16: MUTE']; },
   default: () => ['', ''],
 };
 /* ===================== the panel ===================== */
@@ -289,7 +306,7 @@ right.forEach((row, r) => row.forEach((k, i) => el('b', 640 + i * 58, 300 + r * 
 for (let i = 0; i < 8; i++) { const k = el('knob', 390 + i * 60, 30, 40, 40, null, { k: i }); k.innerHTML = '<span>K' + (i + 1) + '</span><div class="l"></div><div class="r"></div>'; }
 for (let i = 0; i < 16; i++) el('pad', 385 + (i % 8) * 56, i < 8 ? 120 : 176, 0, 0, null, { p: i });
 ['▶', '⏸', '●', '⏪', '⏩', '◁', '▷', 'UNDO'].forEach((s, i) => el('leg', 385 + i * 56, 226, 0, 0, s));
-for (let i = 0; i < 4; i++) { el('lab', 885, 30 + i * 46, 0, 0, 'FADER ' + (i + 1)); el('b', 885, 44 + i * 46, 80, 12, null, {}); }
+for (let i = 0; i < 4; i++) { el('lab', 885, 30 + i * 46, 0, 0, 'FADER ' + (i + 1)); const f = el('b', 885, 44 + i * 46, 80, 14, '◀  ▶', { f: i }); f.title = 'click the left or right half, or the wheel'; }
 const keys = document.createElement('div'); keys.className = 'keys'; dev.appendChild(keys);
 const ARPL = ['UP', 'DOWN', 'INCL', 'EXCL', 'RAND', 'ORDER', 'REPEAT', 'OCT+', 'LATCH', 'GATE+', 'GATE-', 'TAP', 'SWING+', 'SWING-', 'TEMPO+', 'TEMPO-', 'SYNC', '', '', '', '', '', '', '', '1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T'];
 const GL = Array.from({ length: 37 }, (_, k) => k < 16 ? 'CHN' + (k + 1) : k < 24 ? 'PRE' + (k - 15) : k < 36 ? 'C C#D D#E F F#G G#A A#B '.substr((k - 24) * 2, 2).trim() : 'RESET');
@@ -299,14 +316,15 @@ for (let k = 0; k < 37; k++) { const isB = black.includes(k % 12); const d = doc
 el('lab', 2, 440, 0, 0, 'ARP'); el('lab', 2, 490, 0, 0, 'GLOBE');
 /* input */
 let mouseKind = null;
-dev.addEventListener('pointerdown', e => { const t = e.target.closest('[data-b],[data-p],[data-key],[data-k]'); if (!t) return; e.preventDefault();
+dev.addEventListener('pointerdown', e => { const t = e.target.closest('[data-b],[data-p],[data-key],[data-k],[data-f]'); if (!t) return; e.preventDefault();
+  if (t.dataset.f) { const r = t.getBoundingClientRect(); fader(+t.dataset.f, e.clientX < r.left + r.width / 2 ? -1 : 1); draw(); return; }
   if (t.dataset.b) { buttonDown(t.dataset.b); t.classList.add('held'); mouseKind = ['b', t]; }
   else if (t.dataset.p) { padDown(+t.dataset.p); t.classList.add('held'); mouseKind = ['p', t]; }
   else if (t.dataset.key) { keyDown(+t.dataset.key); t.classList.add('held'); mouseKind = ['key', t]; }
   else if (t.dataset.k) { knob(+t.dataset.k, e.target.classList.contains('l') ? -1 : 1); }
   draw(); });
 window.addEventListener('pointerup', () => { if (!mouseKind) return; const [kind, t] = mouseKind; t.classList.remove('held'); if (kind === 'b') buttonUp(t.dataset.b); if (kind === 'p') padUp(+t.dataset.p); mouseKind = null; draw(); });
-dev.addEventListener('wheel', e => { const t = e.target.closest('[data-k]'); if (!t) return; e.preventDefault(); knob(+t.dataset.k, e.deltaY < 0 ? 1 : -1); draw(); }, { passive: false });
+dev.addEventListener('wheel', e => { const f = e.target.closest('[data-f]'); if (f) { e.preventDefault(); fader(+f.dataset.f, e.deltaY < 0 ? 1 : -1); draw(); return; } const t = e.target.closest('[data-k]'); if (!t) return; e.preventDefault(); knob(+t.dataset.k, e.deltaY < 0 ? 1 : -1); draw(); }, { passive: false });
 /* time: real or replayed */
 let timers = []; function setTimer(f, ms) { const t = { at: now() + ms, f }; timers.push(t); return t; } function cancelTimer(t) { timers = timers.filter(x => x !== t); }
 function advance(ms) { const end = clock + ms; while (clock < end) { clock += 10; for (const t of timers.filter(t => t.at <= clock)) { cancelTimer(t); t.f(); } holdTick(); if (S.playing && clock % 125 === 0) { S.step = (S.step + 1) % 128; } } }
@@ -314,7 +332,7 @@ if (!/[?&]replay=/.test(location.search)) setInterval(() => { advance(50); draw(
 /* replay: ?replay=SEQ,pad1,... (b:NAME press, hold:NAME:ms, pad:n, padhold:n:ms, key:n, k:i:d, down:NAME, up:NAME, wait:ms) */
 const ACT = { press: (b) => { buttonDown(b); advance(80); buttonUp(b); }, hold: (b, ms) => { buttonDown(b); advance(+ms); }, release: b => buttonUp(b), down: b => buttonDown(b), up: b => buttonUp(b),
   pad: p => { padDown(+p - 1); advance(80); padUp(+p - 1); }, padhold: (p, ms) => { padDown(+p - 1); advance(+ms); padUp(+p - 1); }, key: k => { keyDown(+k); }, k: (i, d) => knob(+i - 1, +d), wait: ms => advance(+ms),
-  padon: p => padDown(+p - 1), padoff: p => padUp(+p - 1) };
+  padon: p => padDown(+p - 1), padoff: p => padUp(+p - 1), f: (i, d) => fader(+i - 1, +d) };
 function replay(steps) { for (const s of steps) { const [op, ...a] = s.split(':'); (ACT[op] || (() => { throw Error('op ' + op); }))(...a); advance(60); } advance(10); S.msgUntil = 0 * S.msgUntil + (S.keepMsg ? S.msgUntil : S.msgUntil); draw(); }
 const q = new URLSearchParams(location.search);
 if (q.get('replay')) { replay(q.get('replay').split(',').filter(Boolean)); if (q.get('screen')) { document.body.innerHTML = ''; document.body.style.background = '#000'; const c2 = document.createElement('canvas'); c2.width = 480; c2.height = 480; const x = c2.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(cv, 0, 0, 480, 480); document.body.appendChild(c2); } }
@@ -325,8 +343,26 @@ const WALKS = {
   'W2 record drums live': 'down:KB,pad:8,up:KB,press:SEQ,press:PLAY,press:REC,pad:1,wait:500,pad:2,wait:500,pad:1,press:REC',
   'W3 bass part': 'down:KB,pad:2,up:KB,press:SEQ,press:OM,padon:1,key:0,padoff:1,padon:5,key:3,padoff:5,padon:9,key:0,padoff:9,padon:13,key:7,padoff:13,press:PLAY',
   'W4 scenes': 'down:KB,down:FB,up:FB,up:KB,press:PLAY,down:KB,down:FB,up:FB,up:KB,down:REC,pad:2,up:REC',
+  'W5 arrange a song': 'down:KB,down:FB,up:FB,up:KB,down:KB,down:FB,up:FB,up:KB,down:REC,pad:2,up:REC,down:REC,pad:3,up:REC,pad:1,k:1:1,pad:2,k:1:1,pad:3,k:2:1,press:PLAY',
+  'W6 play a set live': 'press:PLAY,down:KB,down:FB,up:FB,up:KB,pad:3,down:KB,pad:10,up:KB,press:FX,pad:1,down:GLOBE,press:PLAY,up:GLOBE',
+  'W7 choose a song': 'press:GLOBE,k:5:3,press:R,press:R',
+  'W8 save and load': 'hold:SEQ:600,press:R,k:7:1,release:SEQ,hold:PATCH:300,k:8:1,k:2:1,release:PATCH',
   'W9 start fresh': 'press:GLOBE,k:5:5,press:R,k:5:2,press:R,press:R',
 };
+/* the seven changes of CONTROL-MAP 22.6: what each does, and a button that shows it on the panel */
+const SEVEN = [
+  ['1 SCALE and CHORD', 'They do what they say on the panel (a scale, a chord); switching between clips and scenes moves to PAD BANK (KNOB BANK + FADER BANK).', 'hold:SCALE:700,release:SCALE,wait:400,down:KB,down:FB,up:FB,up:KB,wait:600,down:KB,down:FB,up:FB,up:KB'],
+  ['2 BT', 'BT is Bluetooth only; it no longer opens the clips.', 'hold:BT:900,release:BT'],
+  ['3 GLOBE', 'A tap opens the menu; holding it shows the global settings; GLOBE held + a fader is the mixer.', 'press:GLOBE,wait:900,press:L,hold:GLOBE:900,press:R,wait:700,f:1:-1,f:2:1,wait:500,release:GLOBE'],
+  ['4 PATCH', 'Holding PATCH shows the projects: K1 to K4 load from bank A to D, K8 saves.', 'hold:PATCH:900,k:2:1,wait:600,release:PATCH'],
+  ['5 SEQ', 'A tap opens the clip editor of the selected track; holding it shows the clip settings.', 'press:SEQ,wait:900,hold:SEQ:900,release:SEQ'],
+  ['6 FX', 'FX is effects only; undo is the UNDO pad of the TRANSPORT bank; on CLIPS, FX goes back to the scenes.', 'hold:FX:900,release:FX'],
+  ['7 Stop all sound', 'GLOBE held + SEQ PLAY stops every sound at once.', 'press:PLAY,wait:800,down:GLOBE,press:PLAY,up:GLOBE'],
+];
+const sv = document.getElementById('seven');
+for (const [name, what, steps] of SEVEN) { const d = document.createElement('div'); d.style.margin = '0 0 8px';
+  const b = document.createElement('button'); b.className = 'ui'; b.textContent = 'Show ' + name; b.onclick = async () => { for (const st of steps.split(',')) { replay([st]); await new Promise(r => setTimeout(r, 500)); } };
+  const t = document.createElement('div'); t.textContent = what; t.style.color = 'var(--muted)'; d.append(b, t); sv.appendChild(d); }
 const wd = document.getElementById('walks');
 for (const [name, s] of Object.entries(WALKS)) { const b = document.createElement('button'); b.className = 'ui'; b.textContent = name; b.onclick = async () => { for (const st of s.split(',')) { replay([st]); await new Promise(r => setTimeout(r, 700)); } }; wd.appendChild(b); }
 draw();

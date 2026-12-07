@@ -1253,7 +1253,11 @@ The menu (GLOBE tap): DRUMS (DRUM EDIT on the drum track), CLIPS, SCENES, SONGS,
 delete), SONG (new, rename, delete), PADS AND KEYS (threshold, sensitivity, curve; also on GLOBE held), MIDI / SYNC,
 SETTINGS, SHORTCUTS, TRACKS. K5 scrolls, > enters, < goes back, GLOBE closes.
 
-### 22.6 Proposals that change what an existing control does (the owner's word needed)
+### 22.6 Proposals that change what an existing control does (approved by the owner 2026-12-06)
+
+The owner approved all seven on 2026-12-06, on one condition: the browser panel (docs/manual/panel/, published at
+panel/ on the site) shows them first, and the owner clicks through every workflow before any firmware is built. The
+panel's section "The seven changes" shows each one; W1 to W9 of docs/WORKFLOWS.md can be walked there.
 
 1. SCALE and CHORD: the stock functions (a scale the keys stay in; one key plays a chord). Not in Tabby; until built
    their pages say so. Their Tabby uses (CLIPS <> SCENES, back to the scenes) move to PAD BANK and to FX on CLIPS.
