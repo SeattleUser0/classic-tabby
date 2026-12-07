@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-07T08:13:07Z",
+  "updated": "2026-12-07T12:08:53Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1320,6 +1320,16 @@
       "page": "builds/tabby-v1.7.4-rc2/",
       "published": "2026-12-07",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.4-rc2.zip",
+      "note": "Not promoted: every device test passed except one. The program-change test couldn't open the DIN monitor because the test computer's port was still held by the step before (a test-tool error, fixed). Also, this candidate's sound-source test didn't run the new step yet (the returning engine); candidate 3 runs it. The same firmware as tabby-v1.7.4-rc3."
+    },
+    {
+      "tag": "tabby-v1.7.4-rc3",
+      "build": "759fff00839601b57572a9b8232740810fe37bf1d9f54037d14f67f0bb8868ce",
+      "loader": "ota-SMK37759fff00839601b5",
+      "version": "tabby-v1.7.4",
+      "page": "builds/tabby-v1.7.4-rc3/",
+      "published": "2026-12-07",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.4-rc3.zip",
       "note": "Release candidate of tabby-v1.7.4: not a release. Use the main page unless you were asked to test this build."
     }
   ]
