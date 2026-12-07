@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-07T15:39:54Z",
+  "updated": "2026-12-07T19:01:08Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1340,6 +1340,16 @@
       "page": "builds/tabby-v1.7.4-rc4/",
       "published": "2026-12-07",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.4-rc4.zip",
+      "note": "Not promoted: two timing steps lost their measurements when the test computer's USB hub dropped every device on it for a second (the SMK-37 kept running; its uptime shows no restart). The song left playing then refused the next tests' remote PLAY, as designed. Every other device test passed, among them the sound-source test (18 of 18) and all three soaks. The same firmware as tabby-v1.7.4-rc5."
+    },
+    {
+      "tag": "tabby-v1.7.4-rc5",
+      "build": "759fff00839601b57572a9b8232740810fe37bf1d9f54037d14f67f0bb8868ce",
+      "loader": "ota-SMK37759fff00839601b5",
+      "version": "tabby-v1.7.4",
+      "page": "builds/tabby-v1.7.4-rc5/",
+      "published": "2026-12-07",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.4-rc5.zip",
       "note": "Release candidate of tabby-v1.7.4: not a release. Use the main page unless you were asked to test this build."
     }
   ]
