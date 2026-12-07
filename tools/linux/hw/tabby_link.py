@@ -25,7 +25,7 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.35
+Version: 0.36
 
 Revision log
     v0.25 2026-11-19  now_ns() is THE clock of the device tools: every tool takes its marks ("notes since now") from it and not
@@ -928,7 +928,16 @@ class Monitor(threading.Thread):
     def __init__(self, port="AUDIO4c DIN"):
         oc_guard.recheck("the H4MIDI port")     # OC-GUARD v0.31: right before the port is opened
         super().__init__(daemon=True)
-        self.port = monitor.AlsaInput(monitor.resolve(port))
+        # v0.36 (tabby-v1.7.4-rc2: the program test died of it): "Device or resource busy" for a moment after the
+        # browser of the step before let go of the port, as Link (v0.28): asked again for 20 s before it is an error
+        name = monitor.resolve(port)
+        for i in range(40):
+            try:
+                self.port = monitor.AlsaInput(name); break
+            except OSError as e:
+                if "busy" not in str(e) or i == 39:
+                    raise
+                time.sleep(0.5)
         self.parser, self.messages, self.running = monitor.Parser(), [], True
 
     def run(self):

@@ -8432,3 +8432,11 @@ candidate 2 report "10 of 10" without them. The simulator test (source-sim.mjs) 
 report of 2026-12-06 said otherwise: corrected. v0.3 frees tracks largest first until the engine loads, builds the
 returning-engine case of 23.4 itself, and fails a step that cannot run. tabby-v1.7.4 is promoted from a candidate that ran
 v0.3.
+
+### 76.6 tabby-v1.7.4 candidate 2: the program test could not open the DIN port (2026-12-07)
+
+Every step passed but one: run-program.py died at its start, snd_rawmidi_open of the H4MIDI DIN port "Device or resource
+busy" (the browser of the step before, the song write, had not yet let go of it; the port was free a minute later). The
+same cause as tabby-v1.3-rc1 on the SMK-37 port, fixed for Link in tabby_link v0.28; the DIN Monitor lacked it. tabby_link
+v0.36: the Monitor asks again for 20 s too. Not a device fault: no command reached the device in that step. Candidate 2 is
+not promoted anyway (76.5); page notes for candidates 1 and 2.
