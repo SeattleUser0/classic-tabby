@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-07T01:32:24Z",
+  "updated": "2026-12-07T04:55:45Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1293,6 +1293,16 @@
       "note": "Not promoted: two device tests failed. The screen test compared the SOURCE page against a simulator that wasn't given the device's free memory, and one playing picture didn't leave out the level meters (both test-tool errors, fixed). In the bar-line test one scene press sent 0.6 ms after the line waited a cycle (58 of 59 landed); the next candidate runs it again. The sound-source test and all three soaks passed."
     },
     {
+      "tag": "tabby-v1.7.3",
+      "build": "d27a6631accf6ee535e77226ccce27ee15c7f44c9bc2d59b21897d2a817bc146",
+      "loader": "ota-SMK37d27a6631accf6ee5",
+      "version": "tabby-v1.7.3",
+      "page": "builds/tabby-v1.7.3/",
+      "published": "2026-12-07",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.3.zip",
+      "note": ""
+    },
+    {
       "tag": "tabby-v1.7.3-rc3",
       "build": "d27a6631accf6ee535e77226ccce27ee15c7f44c9bc2d59b21897d2a817bc146",
       "loader": "ota-SMK37d27a6631accf6ee5",
@@ -1300,7 +1310,7 @@
       "page": "builds/tabby-v1.7.3-rc3/",
       "published": "2026-12-07",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.3-rc3.zip",
-      "note": "Release candidate of tabby-v1.7.3: not a release. Use the main page unless you were asked to test this build."
+      "note": "Release candidate; it passed the device tests and was released as tabby-v1.7.3."
     }
   ]
 }
