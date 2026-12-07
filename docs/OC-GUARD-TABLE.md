@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 121 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 122 scripts.
 
 ## Makefile targets
 
@@ -145,6 +145,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-catchup.py` | tools/linux/hw/run-catchup.py:50 |  |
 | `tools/linux/hw/run-chain.py` | tools/linux/hw/run-chain.py:28 |  |
 | `tools/linux/hw/run-clips.py` | tools/linux/hw/run-clips.py:37 |  |
+| `tools/linux/hw/run-cpu-ab.py` | tools/linux/hw/run-cpu-ab.py:30 |  |
 | `tools/linux/hw/run-follow.py` | tools/linux/hw/run-follow.py:44 |  |
 | `tools/linux/hw/run-guard.py` | tools/linux/hw/run-guard.py:23 |  |
 | `tools/linux/hw/run-launch.py` | tools/linux/hw/run-launch.py:42 |  |
@@ -182,7 +183,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/package.py` | tools/linux/package.py:36 |  |
 | `tools/linux/pin-sdk-files.py` | tools/linux/pin-sdk-files.py:25 |  |
 | `tools/linux/pin-toolchain.py` | tools/linux/pin-toolchain.py:31 |  |
-| `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:72 | 277 |
+| `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:74 | 279 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
 | `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:33 | 58, 62, 67, 78, 87, 91 |
 | `tools/linux/screens.mjs` | tools/linux/screens.mjs:43 |  |

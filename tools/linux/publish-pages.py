@@ -42,6 +42,8 @@ Usage (from the repository root)
 Version: 0.8
 
 Revision log
+    v1.0.1 2026-12-06 A root publish keeps panel/ (the browser panel); the tabby-v1.7.2 and tabby-v1.7.3 publishes,
+                      made with this file before, removed it.
     v0.9  2026-11-19  guide/screens/: the pictures of the screen the guide shows (tabby-v1.1).
     v0.8  2026-11-17  guide/classic-tabby-manual.pdf: the printable manual (docs/manual/, tools/linux/manual-pdf.py);
                       a PDF that was not made from the guide text is refused.
@@ -305,7 +307,7 @@ def main(argv=None):
     parser.add_argument("--rc", help="v0.7: publish release candidate N of --tag: only builds/<tag>-rc<N>/ (HEAD must carry <tag>-rc<N>)")
     args = parser.parse_args(argv)
     if args.keep is None:
-        args.keep = ["probe64", "builds", "recover"]
+        args.keep = ["probe64", "builds", "recover", "panel"]   # v1.0.1: the browser panel (published from classic-tabby/record) stays
     if args.push:
         args.commit = True
     base_tag = args.tag
