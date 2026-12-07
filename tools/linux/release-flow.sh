@@ -23,7 +23,7 @@
 #   release-flow.sh --panel OUT
 #     the browser panel only: clean tree, make suite on HEAD, then docs/manual/panel/ to gh-pages panel/ (fetched first)
 #
-# Version: 0.7 (2026-12-04: --panel)
+# Version: 0.7.1 (2026-12-07: --panel removes build/gh-pages after the push)
 #
 # Revision log
 #   v0.6  2026-12-04  A fix release on an older base leaves classic-tabby/linux-build as it is.
@@ -49,6 +49,8 @@ if [ "$1" = "--panel" ]; then
   scripts/oc_guard.sh "release-flow.sh: the panel page" || exit 75
   git fetch -q origin gh-pages || exit 1
   python3 -I tools/linux/publish-pages.py --panel --push || { echo "panel publish FAILED"; exit 1; }
+  # v0.7.1: the gh-pages worktree goes once pushed (left behind, it stopped make rc of tabby-v1.7.4 candidate 1 elsewhere)
+  if [ -d build/gh-pages ] && [ -z "$(git -C build/gh-pages status --porcelain)" ] && [ "$(git -C build/gh-pages rev-parse HEAD)" = "$(git rev-parse origin/gh-pages)" ]; then git worktree remove build/gh-pages && git worktree prune; fi
   echo "PUBLISHED panel/ from $(git rev-parse --short HEAD)"; exit 0
 fi
 T=$1; RC=$2; O=$3; BK=$4
