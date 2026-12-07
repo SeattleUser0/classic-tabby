@@ -145,7 +145,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-catchup.py` | tools/linux/hw/run-catchup.py:50 |  |
 | `tools/linux/hw/run-chain.py` | tools/linux/hw/run-chain.py:28 |  |
 | `tools/linux/hw/run-clips.py` | tools/linux/hw/run-clips.py:37 |  |
-| `tools/linux/hw/run-cpu-ab.py` | tools/linux/hw/run-cpu-ab.py:30 |  |
+| `tools/linux/hw/run-cpu-ab.py` | tools/linux/hw/run-cpu-ab.py:32 |  |
 | `tools/linux/hw/run-follow.py` | tools/linux/hw/run-follow.py:44 |  |
 | `tools/linux/hw/run-guard.py` | tools/linux/hw/run-guard.py:23 |  |
 | `tools/linux/hw/run-launch.py` | tools/linux/hw/run-launch.py:42 |  |

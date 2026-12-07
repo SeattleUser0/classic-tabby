@@ -8360,3 +8360,34 @@ tested one (736e6545704c5087) and the suite ran again on the promoted commit.
 - The release flow left build/gh-pages behind twice (in firmware-clipv3 after tabby-v1.7.2, here after tabby-v1.7.3);
   the next candidate in another worktree then cannot move gh-pages. Removed by hand both times; release-flow.sh should
   remove it after make promote.
+
+### 76.3 The CPU guard in the Meridian soak: the owner's project, not the code (2026-12-06)
+
+The owner's order (point 3): settle on the device whether tabby-v1.7.3's Meridian soak (the CPU guard about 80 times
+a pass; tabby-v1.7: none) comes from the owner's project or the code. tools/linux/hw/run-cpu-ab.py (v0.2), on tabby-v1.7.3,
+each run with a Full backup first and the owner's project put back and verified after (sources, workspace and settings
+byte for byte, Verify PASS 44 items, every run):
+
+| Device state (Meridian Fault, 1532 notes a pass) | CPU guard a pass | render peak |
+| --- | --- | --- |
+| the owner's project (T1 303 SAW, T2 PIANO 1, T3 PLUCK, T4-7 EXT, T8 808 KIT), 6 passes | 80, 80, 81, 80, 80, 81 | 1.28-1.33 ms |
+| a blank project, 7 engines (PSG on EXT), 6 passes | 0 in each | 1.18 ms |
+| the owner's project, T1 on EXT | 0 | 0.61 ms |
+| the owner's project, T2 / T3 / T8 on EXT | 80 / 79 / 80 | 1.22-1.35 ms |
+| the blank project with T1 a 303 (its default sound) | 79 | 1.24 ms |
+
+The song's track 1 is long chords (up to 6 notes held, 2.2 s on average; every other part holds 2 or 3). On a 303 that
+part makes the guard take voices back; on PIANO 1 (the blank project's track 1) it does not. It is the 303 engine with
+that part, not the owner's 303 SAW sound and not the code. In every pass every note went out on DIN and USB on time,
+no underrun (no click or gap in the audio). The 6.35 ms send of candidate 3 was once, with the song stopped, during a
+command from this computer; while playing, the device's own latest send was 2.1 to 2.8 ms in every run.
+
+Found on the way:
+- An upload of a workspace (kind 3) also sets each engine track's engine (EXT stays EXT): a source set before an upload
+  is undone by it. run-cpu-ab --blank-after sets sources after the upload (one run before that is void:
+  cpu-ab-run3-invalid.json).
+- The SDK refuses an engine (code 72 = -8) when the app's heap still has room: a blank project's eight engines
+  (PLUCK, 2 x 808, 2 x DX7, 2 x 303, PSG) do not load one by one (PSG refused with 34 KB free), while PLUCK, 3 x 808 and
+  4 x PSG load (57 KB). Not a byte budget then; likely the SDK's voice pool (struct fm1_render_stats.voice_capacity).
+  The SOURCE page's FREE (the heap) cannot foresee it, so its NEEDS / FREE line can contradict itself: to be fixed in the
+  next release (the owner's order of 2026-12-06, point 3).
