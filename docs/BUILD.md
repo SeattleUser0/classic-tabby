@@ -8475,3 +8475,8 @@ within 30 s; the DIN and USB bands and the 0-bad count are fine. The same build 
 None of the v1.7.4 code runs in that soak (git diff 5f59399 97eae4a -- app/: the SOURCE branch of edit_page_draw, the
 refusal banner, the offer after a source change, {19, 9}); only the code's layout moved. Not promoted: accepting a
 WORSE row is the owner's (compare-accept.json). Asked in the report (5.1) with a recommendation to accept and trace it.
+Addendum (15:45): all sends of the lead soak counted (fg/late_bins, about 194,000 a run): v1.7.4 candidates 2 to 5 and
+v1.7.3 candidates 2 and 3 have the same spread (6.67 to 6.87 % in the upper three bins); in the two highest bins v1.7.4 has
+13 + 3 = 16 sends in four runs (4 a run), v1.7.3 17 + 2 = 19 in two (9.5 a run; 16 of them in its release run). The row
+that held the candidate (plays whose single worst send passed 2.59 ms) turns on one or two sends a play. The step up is
+tabby-v1.7 to tabby-v1.7.3 (0.90 % to 6.7 %: the CARRIED row; the owner's project on the device against a blank one).
