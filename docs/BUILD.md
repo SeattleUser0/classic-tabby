@@ -8463,3 +8463,15 @@ song 16 playing; the next runs' remote PLAY was refused (op 2 while a song plays
 app/transfer.c), as designed; the soak steps stop the song first and passed. Second tool: the device's own uptime at
 10:53 was 10.64 h (since the candidate 2 install): the device did not restart. Not a device fault. Candidate 5 runs the
 whole flow again on the same build.
+
+### 76.9 tabby-v1.7.4 candidate 5: every device step passed; held by one comparison row (2026-12-07)
+
+All 42 steps PASS (sound source 18 of 18, screen 47 of 47, the three soaks 0 bad, restore and Verify). The comparison
+with tabby-v1.7.3 (candidate 3's run) found one row WORSE: wrongroom-lead-NN fg/late_max_ms, 4 of 19 plays over 2.59 ms
+(1.59 to 6.15 ms; v1.7.3: 0 of 19, max 2.52). Each is a single send (the top bin holds 1 of about 10,200 per play); in
+the same plays the device's own worst send while running was 1.57 to 1.79 ms, no flash, transfer or remote command
+within 30 s; the DIN and USB bands and the 0-bad count are fine. The same build over candidates 2 to 5: 3, 1, 1, 4 = 9 of
+76 plays over 2.59 ms; v1.7.3 over candidates 2 and 3: 1 of 38 (6.83 ms in candidate 2). One-sided Fisher p = 0.09.
+None of the v1.7.4 code runs in that soak (git diff 5f59399 97eae4a -- app/: the SOURCE branch of edit_page_draw, the
+refusal banner, the offer after a source change, {19, 9}); only the code's layout moved. Not promoted: accepting a
+WORSE row is the owner's (compare-accept.json). Asked in the report (5.1) with a recommendation to accept and trace it.
