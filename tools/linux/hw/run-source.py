@@ -22,9 +22,12 @@ Purpose
 
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-source.py --out DIR [--song 7]
 
-Version: 0.2
+Version: 0.3
 
 Revision log
+    v0.3  2026-12-07  Steps 3 to 5 no longer need two PLUCK tracks (they were skipped without a word on the owner's
+                      project: tabby-v1.7.3 candidates 2 and 3, tabby-v1.7.4 candidate 2); step 4b sets up its own case;
+                      a step that cannot run fails.
     v0.2  2026-12-07  tabby-v1.7.4 (CONTROL-MAP 23.4): step 4b, an EXT track's last engine returns first (refused PSG, the
                       track stays EXT, then it loads); every track to EXT before the owner's engines go back (largest
                       first). v0.1 passed on the device in tabby-v1.7.3 candidates 2 and 3.
@@ -181,29 +184,22 @@ def main():
         log["fill"] = steps
         check(failed_t is not None, "the engine memory ran out before every track had PLUCK", [s["track"] for s in steps])
 
-        # 3. two of them to EXT: the memory comes back at once
-        if len(loaded) >= 2 and failed_t is not None:
-            f1 = free()
-            for t in loaded[:2]:
-                check(set_source(t, EXT) == 0, "T%d to EXT" % (t + 1))
-            f2 = free()
-            check(f2 - f1 >= 2 * ENGINE_BYTES[PLUCK] * 0.75, "two PLUCK tracks to EXT: %d bytes come back at once (two engines: %d)" % (f2 - f1, 2 * ENGINE_BYTES[PLUCK]))
+        # 3. (v0.3) other tracks to EXT, the largest engine first, until the engine that did not fit loads: each one's
+        #    memory comes back at once. (v0.1/v0.2 needed two PLUCK tracks and skipped steps 3 to 5 without a word when
+        #    the owner's project left room for one: tabby-v1.7.3 candidates 2 and 3, tabby-v1.7.4 candidate 2.)
+        if failed_t is None:
+            check(False, "steps 3 to 5 need an engine that did not fit")
+        else:
+            freed = []
+            for t in sorted([t for t in range(8) if t != failed_t and sources()[t] < 5], key=lambda t: -ENGINE_BYTES[sources()[t]]):
+                was = sources()[t]; f1 = free()
+                check(set_source(t, EXT) == 0 and sources()[t] == EXT, "T%d %s to EXT" % (t + 1, NAMES.get(was)))
+                f2 = free(); freed.append(t)
+                check(f2 - f1 >= 0.75 * ENGINE_BYTES[was] - 1024, "T%d to EXT: %d bytes come back at once (its engine: %d)" % (t + 1, f2 - f1, ENGINE_BYTES[was]))
+                if set_source(failed_t, PLUCK) == 0:
+                    break
             # 4. the wanted one now fits
-            check(set_source(failed_t, PLUCK) == 0 and sources()[failed_t] == PLUCK, "T%d now takes PLUCK" % (failed_t + 1))
-            # 4b. tabby-v1.7.4 (CONTROL-MAP 23.4): an EXT track brings its last engine back first; a refusal leaves it EXT
-            back_t, other_t = loaded[0], loaded[1]   # both EXT now, both last had PLUCK
-            check(remembered()[back_t] == PLUCK, "T%d is EXT and its project row keeps PLUCK ({19, 9} bytes 24 to 31)" % (back_t + 1), remembered())
-            if set_source(other_t, PLUCK) == 0:      # its own last engine: PLUCK alone; the memory is nearly full again
-                f, need = free(), ENGINE_BYTES[PLUCK] + ENGINE_BYTES[PSG]
-                r = set_source(back_t, PSG)
-                if f < need - 2048:
-                    check(r != 0 and sources()[back_t] == EXT, "T%d: PSG with %d bytes free is refused (PLUCK returns first: %d needed) and the track stays EXT" % (back_t + 1, f, need), "code %d, %s" % (r, NAMES.get(sources()[back_t])))
-                else:
-                    check(True, "T%d: PSG with %d bytes free (%d needed): code %d" % (back_t + 1, f, need, r))
-                if r:
-                    check(set_source(other_t, EXT) == 0, "T%d to EXT (frees PLUCK)" % (other_t + 1))
-                    f, r = free(), set_source(back_t, PSG)
-                    check(r == 0 and sources()[back_t] == PSG if f >= need + 2048 else True, "T%d: PSG with %d bytes free (%d needed) loads" % (back_t + 1, f, need), "code %d" % r)
+            check(sources()[failed_t] == PLUCK, "T%d now takes PLUCK (after %d track(s) to EXT)" % (failed_t + 1, len(freed)), " ".join(NAMES.get(x) for x in sources()))
             # 5. the pictures: the device's HOME and SOURCE are the simulator's with the device's own state
             open(os.path.join(a.out, "source-settings.bin"), "wb").write(download(l, 8))
             open(os.path.join(a.out, "source-workspace.bin"), "wb").write(download(l, 3 if l.capabilities().get("tuning") else 0))
@@ -221,6 +217,38 @@ def main():
             r = subprocess.run(["/usr/bin/node", os.path.join(ROOT, "tools/linux/hw/source-pages.mjs"), a.out], capture_output=True, text=True)
             print(r.stdout.strip(), flush=True)
             check(r.returncode == 0, "HOME and SOURCE on the device are the simulator's (EXT where there is no engine, no ERROR)", r.stdout.strip().splitlines()[-1:] or r.stderr[-200:])
+
+        # 4b. tabby-v1.7.4 (CONTROL-MAP 23.4): an EXT track brings its last engine back first; a refusal leaves it EXT.
+        #     Its own setting: the tracks as found, then a PLUCK track to EXT (it keeps PLUCK), PLUCK on two other tracks
+        #     until less than PLUCK + PSG is free, PSG on the EXT track (refused, still EXT), one PLUCK freed, PSG loads.
+        for t in range(8):
+            if sources()[t] != EXT: set_source(t, EXT)
+        for t in sorted(range(8), key=lambda t: -(ENGINE_BYTES[before[t]] if before[t] < 5 else 0)):
+            if before[t] != EXT: set_source(t, before[t])
+        need = ENGINE_BYTES[PLUCK] + ENGINE_BYTES[PSG]
+        back_t = next((t for t in range(8) if sources()[t] == PLUCK), None)
+        if back_t is None:
+            back_t = next((t for t in range(8) if sources()[t] < 5), None)
+            if back_t is not None: set_source(back_t, PLUCK)
+        if back_t is None or sources()[back_t] != PLUCK:
+            check(False, "step 4b needs a track with PLUCK", " ".join(NAMES.get(x) for x in sources()))
+        else:
+            check(set_source(back_t, EXT) == 0 and remembered() is not None and remembered()[back_t] == PLUCK,
+                  "T%d PLUCK to EXT: its project row keeps PLUCK ({19, 9} bytes 24 to 31)" % (back_t + 1), remembered())
+            filled = []
+            for t in [t for t in range(8) if t != back_t and sources()[t] < 5]:
+                if free() < need - 2048: break
+                if set_source(t, PLUCK) == 0: filled.append(t)
+            f = free()
+            if f >= need - 2048:
+                check(False, "step 4b: the memory could not be filled below PLUCK + PSG (%d free, %d needed)" % (f, need))
+            else:
+                r = set_source(back_t, PSG)
+                check(r != 0 and sources()[back_t] == EXT, "T%d: PSG with %d bytes free is refused (PLUCK returns first: %d needed) and the track stays EXT" % (back_t + 1, f, need), "code %d, %s" % (r, NAMES.get(sources()[back_t])))
+                while filled and free() < need + 2048:
+                    set_source(filled.pop(), EXT)
+                f = free(); r = set_source(back_t, PSG)
+                check(r == 0 and sources()[back_t] == PSG, "T%d: PSG with %d bytes free (%d needed) loads once PLUCK is freed elsewhere" % (back_t + 1, f, need), "code %d" % r)
 
         # 6. EXT plays its clip out on DIN and USB with no engine; EMPTY sends nothing
         if playing:

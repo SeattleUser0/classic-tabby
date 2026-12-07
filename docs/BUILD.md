@@ -8422,3 +8422,13 @@ are silent (-180 dBFS on all 8), the SMK-37's own USB audio was recorded (-31 dB
 (cuts, within 100 ms of a T1 chord, median level step at a cut dB, drops over 3 dB, random median dB, random share over
 3 dB, level A dBFS, level B dBFS): 80 71 -0.3 2 -0.08 0.033 -23.7 -23.8. Track 1 on EXT: 0 guard actions. The owner's project put back (T1 on the 303),
 read again and Verify PASS.
+
+### 76.5 A gap in the device test of the sound source (2026-12-07)
+
+run-source.py v0.1/v0.2 went on to steps 3 to 5 (two tracks to EXT, the engine that did not fit loads, HOME and SOURCE
+against the simulator) only when two tracks had taken PLUCK before the memory ran out; on the owner's project (free about
+50 KB) only one does, and the steps were skipped without a FAIL: tabby-v1.7.3 candidates 2 and 3 and tabby-v1.7.4
+candidate 2 report "10 of 10" without them. The simulator test (source-sim.mjs) covered them; the device did not. The
+report of 2026-12-06 said otherwise: corrected. v0.3 frees tracks largest first until the engine loads, builds the
+returning-engine case of 23.4 itself, and fails a step that cannot run. tabby-v1.7.4 is promoted from a candidate that ran
+v0.3.

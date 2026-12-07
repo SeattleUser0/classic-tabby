@@ -164,7 +164,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:60 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:43 | 85, 86 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:26 | 57 |
-| `tools/linux/hw/run-source.py` | tools/linux/hw/run-source.py:33 |  |
+| `tools/linux/hw/run-source.py` | tools/linux/hw/run-source.py:36 |  |
 | `tools/linux/hw/run-stepall.py` | tools/linux/hw/run-stepall.py:32 |  |
 | `tools/linux/hw/run-stepinput.py` | tools/linux/hw/run-stepinput.py:33 |  |
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |
