@@ -8452,3 +8452,14 @@ sources read again over the USB command: 303 DX7 PLUCK EXT EXT EXT EXT 808). run
 until the copy fits, freeze before each read, the copy off before the put-back. Run alone again: 18 of 18, among them
 HOME and SOURCE equal to the simulator's in the device's state and 23.4 on the device (PSG on T3, last PLUCK, refused with
 23808 free, 34078 needed, the track stays EXT; loads with 57088 free); Verify PASS. Candidate 4 runs the whole flow.
+
+### 76.8 tabby-v1.7.4 candidate 4: the test computer's USB hub dropped (2026-12-07)
+
+Every step passed (sound source 18 of 18 in the flow, screen 47 of 47, the three soaks, restore and Verify) except
+timing-pages and actions-plays. At 08:59:42, during the 1-line MIXER run, the kernel log shows the GenesysLogic hub on
+port 1-2 disconnecting with everything on it (the SMK-37, the Logitech receiver, the hub on 1-2.4), re-found a second
+later; nothing logged before it (no over-current, no power event). The tool died on the vanished port (errno 19) with
+song 16 playing; the next runs' remote PLAY was refused (op 2 while a song plays: GROOVE_PROJECT_INVALID,
+app/transfer.c), as designed; the soak steps stop the song first and passed. Second tool: the device's own uptime at
+10:53 was 10.64 h (since the candidate 2 install): the device did not restart. Not a device fault. Candidate 5 runs the
+whole flow again on the same build.

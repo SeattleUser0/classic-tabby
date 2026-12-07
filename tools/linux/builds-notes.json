@@ -1,6 +1,10 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7.4-rc4": {
+      "text": "Not promoted: two timing steps lost their measurements when the test computer's USB hub dropped every device on it for a second (the SMK-37 kept running; its uptime shows no restart). The song left playing then refused the next tests' remote PLAY, as designed. Every other device test passed, among them the sound-source test (18 of 18) and all three soaks. The same firmware as tabby-v1.7.4-rc5.",
+      "link": "tabby-v1.7.4-rc5"
+    },
     "tabby-v1.7.4-rc3": {
       "text": "Not promoted: every device test passed except the sound-source test, which stopped at its screen pictures: the test had filled the memory before asking the device for a screen copy, and never froze the copy before reading it (test-tool errors, fixed). The test then passed 18 of 18 on this build. The same firmware as tabby-v1.7.4-rc4.",
       "link": "tabby-v1.7.4-rc4"
