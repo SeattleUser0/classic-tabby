@@ -8440,3 +8440,15 @@ busy" (the browser of the step before, the song write, had not yet let go of it;
 same cause as tabby-v1.3-rc1 on the SMK-37 port, fixed for Link in tabby_link v0.28; the DIN Monitor lacked it. tabby_link
 v0.36: the Monitor asks again for 20 s too. Not a device fault: no command reached the device in that step. Candidate 2 is
 not promoted anyway (76.5); page notes for candidates 1 and 2.
+
+### 76.7 tabby-v1.7.4 candidate 3: the sound-source test's pictures (2026-12-07)
+
+Every step passed but source: after steps 3 and 4 (which passed on the device for the first time) step 5 asked for the
+screen copy (15 bands, about 29 KB) with about 24 KB free: code 72, the test died and 4b did not run. Run alone on the
+same build (after a Full backup) a second fault showed: the copy was read without being frozen (code 71); step 5 had never
+run anywhere but in the simulator. And the put-back ran with the copy still holding its memory, so tracks 1 and 2 stayed
+EXT: put back by hand at once (the copy off, 303 and DX7 set, a Full restore from the backup, Verify PASS 44 items, the
+sources read again over the USB command: 303 DX7 PLUCK EXT EXT EXT EXT 808). run-source.py v0.4: other tracks to EXT
+until the copy fits, freeze before each read, the copy off before the put-back. Run alone again: 18 of 18, among them
+HOME and SOURCE equal to the simulator's in the device's state and 23.4 on the device (PSG on T3, last PLUCK, refused with
+23808 free, 34078 needed, the track stays EXT; loads with 57088 free); Verify PASS. Candidate 4 runs the whole flow.

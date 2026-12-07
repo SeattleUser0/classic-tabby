@@ -22,9 +22,12 @@ Purpose
 
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-source.py --out DIR [--song 7]
 
-Version: 0.3
+Version: 0.4
 
 Revision log
+    v0.4  2026-12-07  Step 5: other tracks to EXT, the largest engine first, until the screen copy (about 29 KB) fits; a
+                      copy without memory fails the check and 4b still runs (tabby-v1.7.4 candidate 3: code 72). The copy is
+                      frozen before it is read (it never was: code 71), and switched off before the tracks are put back.
     v0.3  2026-12-07  Steps 3 to 5 no longer need two PLUCK tracks (they were skipped without a word on the owner's
                       project: tabby-v1.7.3 candidates 2 and 3, tabby-v1.7.4 candidate 2); step 4b sets up its own case;
                       a step that cannot run fails.
@@ -205,18 +208,42 @@ def main():
             open(os.path.join(a.out, "source-workspace.bin"), "wb").write(download(l, 3 if l.capabilities().get("tuning") else 0))
             spec = importlib.util.spec_from_file_location("run_screen", os.path.join(os.path.dirname(os.path.abspath(__file__)), "run-screen.py"))
             rs = importlib.util.module_from_spec(spec); spec.loader.exec_module(rs)
-            sh = rs.Shot(l); sh.status(1); idle(0.3)
-            track = l.clips_state()["track"]
-            l.show_page("overview"); idle(1.0); open(os.path.join(a.out, "source-home.rgb565"), "wb").write(frame_bytes(sh.read()))
-            l.hold(["SHIFT", "SRC"]); idle(1.0); open(os.path.join(a.out, "source-source.rgb565"), "wb").write(frame_bytes(sh.read()))
-            shown_free = free()     # what the SOURCE page shows: read while the screen copy holds its memory, as when the page opened
-            try: sh.ask(5)
-            except Exception: pass
-            l.show_page("overview"); idle(0.3)
-            json.dump({"sources": sources(), "free": shown_free, "track": track}, open(os.path.join(a.out, "source-state.json"), "w"))
-            r = subprocess.run(["/usr/bin/node", os.path.join(ROOT, "tools/linux/hw/source-pages.mjs"), a.out], capture_output=True, text=True)
-            print(r.stdout.strip(), flush=True)
-            check(r.returncode == 0, "HOME and SOURCE on the device are the simulator's (EXT where there is no engine, no ERROR)", r.stdout.strip().splitlines()[-1:] or r.stderr[-200:])
+            sh = rs.Shot(l)
+            # v0.4: the screen copy takes about 29 KB (15 bands); after step 4 the memory is nearly full (tabby-v1.7.4
+            # candidate 3: code 72 at about 24 KB free). Other tracks to EXT, the largest engine first, until it fits;
+            # the simulator is given the device's sources and free memory as they are then.
+            got = False
+            for t in [None] + sorted([t for t in range(8) if t != failed_t and sources()[t] < 5], key=lambda t: -ENGINE_BYTES[sources()[t]]):
+                if t is not None:
+                    check(set_source(t, EXT) == 0, "T%d to EXT for the screen copy's memory" % (t + 1))
+                try:
+                    sh.status(1); got = True; break
+                except T.DeviceError:
+                    pass
+            else:
+                check(False, "the screen copy found no memory with every other track on EXT")
+            if got:
+                idle(0.3)
+                track = l.clips_state()["track"]
+                def snap():
+                    # v0.4: the copy is read only when frozen (state 3), as run-screen.py does it; then on again
+                    sh.status(2); end = time.monotonic() + 4
+                    while sh.status()["state"] != 3:
+                        if time.monotonic() > end:
+                            sh.status(6); break
+                        idle(0.01)
+                    px = sh.read(); sh.status(1); idle(0.5)
+                    return frame_bytes(px)
+                l.show_page("overview"); idle(1.0); open(os.path.join(a.out, "source-home.rgb565"), "wb").write(snap())
+                l.hold(["SHIFT", "SRC"]); idle(1.0); open(os.path.join(a.out, "source-source.rgb565"), "wb").write(snap())
+                shown_free = free()     # what the SOURCE page shows: read while the screen copy holds its memory, as when the page opened
+                try: sh.ask(5)
+                except Exception: pass
+                l.show_page("overview"); idle(0.3)
+                json.dump({"sources": sources(), "free": shown_free, "track": track}, open(os.path.join(a.out, "source-state.json"), "w"))
+                r = subprocess.run(["/usr/bin/node", os.path.join(ROOT, "tools/linux/hw/source-pages.mjs"), a.out], capture_output=True, text=True)
+                print(r.stdout.strip(), flush=True)
+                check(r.returncode == 0, "HOME and SOURCE on the device are the simulator's (EXT where there is no engine, no ERROR)", r.stdout.strip().splitlines()[-1:] or r.stderr[-200:])
 
         # 4b. tabby-v1.7.4 (CONTROL-MAP 23.4): an EXT track brings its last engine back first; a refusal leaves it EXT.
         #     Its own setting: the tracks as found, then a PLUCK track to EXT (it keeps PLUCK), PLUCK on two other tracks
@@ -267,6 +294,8 @@ def main():
     finally:
         try:
             l.release_all(); l.stop_song(); idle(0.4)
+            try: l.query(29, bytes([19, 5]), attempts=2)     # v0.4: the screen copy off first: its 29 KB kept the engines out
+            except Exception: pass
             if before is not None:
                 # as it was (v0.2, CONTROL-MAP 23.4): every track to EXT, then the engines largest first, then the project
                 for t in range(8):

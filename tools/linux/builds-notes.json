@@ -1,6 +1,10 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7.4-rc3": {
+      "text": "Not promoted: every device test passed except the sound-source test, which stopped at its screen pictures: the test had filled the memory before asking the device for a screen copy, and never froze the copy before reading it (test-tool errors, fixed). The test then passed 18 of 18 on this build. The same firmware as tabby-v1.7.4-rc4.",
+      "link": "tabby-v1.7.4-rc4"
+    },
     "tabby-v1.7.4-rc2": {
       "text": "Not promoted: every device test passed except one. The program-change test couldn't open the DIN monitor because the test computer's port was still held by the step before (a test-tool error, fixed). Also, this candidate's sound-source test didn't run the new step yet (the returning engine); candidate 3 runs it. The same firmware as tabby-v1.7.4-rc3.",
       "link": "tabby-v1.7.4-rc3"
