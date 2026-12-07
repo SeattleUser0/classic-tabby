@@ -8342,3 +8342,21 @@ tested one (736e6545704c5087) and the suite ran again on the promoted commit.
     second tool): candidate 3 runs it again; a second miss is traced.
 - The manual keeps the simulator's pictures (a blank project): the device now holds the owner's project, which is not
   put in a published manual. The screen step proves the device draws what the simulator draws in the device's state.
+
+### 76.2 tabby-v1.7.3 released from candidate 3 (2026-12-06)
+
+- Candidate 3 (5f59399, the same firmware build d27a6631accf6ee5 as candidate 2): every step passed on the device,
+  among them source 10 of 10, barline (candidate 2's single miss inside the window did not come again: not a fault),
+  screen 47 of 47 in the device's own state (the owner's project), and the three soaks (19 + 19 segments, 9 Meridian
+  passes, 0 bad). Backup, restore and verify: the owner's data as it was.
+- Tables against tabby-v1.7.2 candidate 5: 0 rows worse. Released 20:58 by the owner's order of 2026-12-06 (run the full
+  candidate flow and promote by the usual rules).
+- To be found (compare-runs section 5, against tabby-v1.7, the release before last; tabby-v1.7.2 ran no soaks, so they
+  came in with tabby-v1.7.2 or tabby-v1.7.3, or with the device's state): the Meridian soak's CPU guard acted 81 times
+  (before 0), the device's own latest send 6.35 ms (before 2.76), 5.34 ms while a song ran (before 4.12), the Wrong Room
+  worst running send 2.46 ms (before 1.61), the USB clock span after a stop 1.61 ms (before 1.07). tabby-v1.7 was
+  measured with a blank project and all eight tracks on their default engines; the device now holds the owner's project
+  (PLUCK on track 3, tracks 4 to 7 EXT). First step: the same soak in the simulator's CPU count with both states.
+- The release flow left build/gh-pages behind twice (in firmware-clipv3 after tabby-v1.7.2, here after tabby-v1.7.3);
+  the next candidate in another worktree then cannot move gh-pages. Removed by hand both times; release-flow.sh should
+  remove it after make promote.
