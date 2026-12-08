@@ -8493,3 +8493,26 @@ candidate's firmware; the commit after it changed docs only, allowed by the devi
 DISPLAY_VERSION=tabby-v1.7.4 passed on a5b99c1; the flow's own last steps were then run by hand as the release session
 (fetch gh-pages, make promote, the gh-pages worktree removed, ../firmware fast-forwarded): the main page, builds/tabby-
 v1.7.4/ and the GitHub release. release-flow.sh v0.8 asks the suite gate before it tags.
+
+### 76.11 The EVENT LEAD soak's late single sends: the ACTIONS page at the stop (2026-12-08)
+
+The owner's order with 76.9: look for the cause in the next release, hold nothing. Found from the data on disk (v1.7.3
+candidates 2 and 3, v1.7.4 candidates 2 to 5: 228 soak plays, lead and plain), no device writes.
+- **Only ACTIONS.** Every send of 4 ms or more in those plays (v1.7.3: 4, v1.7.4: 7) was in a play that showed ACTIONS,
+  with EVENT LEAD on and off alike (plain soak: v1.7.3 3 of 16 ACTIONS plays, v1.7.4 4 of 28; lead: 1 of 6, 3 of 12). The
+  lead row of 76.9 was this page's share falling in the lead soak; EVENT LEAD has nothing to do with it.
+- **Not while playing: at the stop.** run-15 reads the worst-send record while the song plays and the F + G page 0.5 s
+  after its stop; the record's worst send while running was 1.56 to 1.79 ms in every one of those plays, the F + G
+  figure 6 to 7.6 ms. The second tool: the USB capture's clock bytes (the clock goes on after the stop). Clock bytes
+  3 ms or more late: ACTIONS 9 of 36 plays, all within 60 ms of the stop (up to 6.7 ms); every other page 0 of 192;
+  0 while playing on any page.
+- **Cause** (app/diag.c ct_diag_storage_lines): the page's two storage lines are not worked out while the transport
+  runs (tabby-v1.3, 67.5); after a 2-minute song they were 2 s old at the stop, so the first pass after it worked them
+  out "whatever is due" (the 2 s bound), about 6 to 7 ms (the stopped record of the one-page timing runs: 3.49 and 4.22 ms
+  late on ACTIONS, the pass before 6.1 to 6.5 ms earlier; the screen hook's longest call on ACTIONS 9.3 to 11.1 ms in
+  every lead play there, 1.5 to 2.8 ms on the other pages in candidate 5), over the next clock byte. The 6 ms window before a due event was
+  shorter than the read as well.
+- **Fix** (tabby-v1.7.5, not released yet): the time the transport runs does not count as waiting (the stop starts the
+  500 ms wait anew), and the window is the read's own last time plus 1.5 ms (6 ms at least). Nothing changes while a
+  song plays. make check, lint (no new finding) and test-fast pass; the device check is the next release's soaks
+  (the ACTIONS plays: no send of 3 ms or more at the stop).
