@@ -1,0 +1,55 @@
+{
+  "build": "759fff00839601b57572a9b8232740810fe37bf1d9f54037d14f67f0bb8868ce",
+  "release": "V01",
+  "version": "tabby-v1.7.4",
+  "entryBytes": 396719,
+  "initialBytes": 1478716,
+  "standaloneBytes": 3266095,
+  "assets": [
+    {
+      "name": "assets/smk37/2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0.bin",
+      "bytes": 705252,
+      "sha256": "2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0"
+    },
+    {
+      "name": "assets/smk37/280de013c32bb14b979a2a3a817f8d955cd248c2c29b7e8fec628bf5acfa5f99.bin",
+      "bytes": 537140,
+      "sha256": "280de013c32bb14b979a2a3a817f8d955cd248c2c29b7e8fec628bf5acfa5f99"
+    },
+    {
+      "name": "assets/smk37/2d09e1bb24b80024ba5a4489d694c082955c0523d14e5a2be7b87544b2f9a947.wasm",
+      "bytes": 395731,
+      "sha256": "2d09e1bb24b80024ba5a4489d694c082955c0523d14e5a2be7b87544b2f9a947"
+    },
+    {
+      "name": "assets/smk37/191740530bf482c0fa59cbb5fa0c3550597217ef0a6b9cfc37448dcd2f5d562f.js",
+      "bytes": 613847,
+      "sha256": "191740530bf482c0fa59cbb5fa0c3550597217ef0a6b9cfc37448dcd2f5d562f"
+    },
+    {
+      "name": "assets/smk37/4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b.js",
+      "bytes": 71912,
+      "sha256": "4b201b509416118850b2af0f38d11afd42e752fc20ab9112a7d18f41e735404b"
+    },
+    {
+      "name": "assets/smk37/1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232.js",
+      "bytes": 507,
+      "sha256": "1d0009bb79b44c546f54ecf694bcd766ea587a1a3256ba76bf9113a60091d232"
+    },
+    {
+      "name": "index.html",
+      "bytes": 396719,
+      "sha256": "88531caf817e28bb9f678c3ef0b906179f1dfdddaf858bcb16eaea89aef08b6d"
+    },
+    {
+      "name": "smk37-workbench.html",
+      "bytes": 396719,
+      "sha256": "88531caf817e28bb9f678c3ef0b906179f1dfdddaf858bcb16eaea89aef08b6d"
+    },
+    {
+      "name": "SMK37-Open-Source.html",
+      "bytes": 3266095,
+      "sha256": "c645a049eccd419b2169c81630e71cf5fa1afcf42dee25339e49595a3e7cf4e4"
+    }
+  ]
+}
