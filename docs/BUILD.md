@@ -8484,3 +8484,12 @@ Accepted by the owner on 2026-12-08 (compare-accept.json, the release notes): th
 inside the soak's limits. Owner's standing rule of the same day: such a row (a feature off by default, inside its limit)
 is accepted, recorded and promoted without asking; stop only when a default got worse, a limit fails or a gate rule
 would change. The cause of the single late sends is looked for in the next release; nothing is held for it.
+
+### 76.10 tabby-v1.7.4 released from candidate 5 (2026-12-08)
+
+The first TABBY_PROMOTE_ONLY run after the acceptance tagged a5b99c1 (the notes commit) and pushed the tag, then make
+promote refused at its suite gate (the suite had passed on 97eae4a, the candidate's commit). The tag is right (the
+candidate's firmware; the commit after it changed docs only, allowed by the device gate) and stays. make suite
+DISPLAY_VERSION=tabby-v1.7.4 passed on a5b99c1; the flow's own last steps were then run by hand as the release session
+(fetch gh-pages, make promote, the gh-pages worktree removed, ../firmware fast-forwarded): the main page, builds/tabby-
+v1.7.4/ and the GitHub release. release-flow.sh v0.8 asks the suite gate before it tags.

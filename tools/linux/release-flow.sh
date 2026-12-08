@@ -20,9 +20,10 @@
 #   Only the release session runs this (SPEC 17.12): it sets TABBY_RELEASE_SESSION=1, without which
 #   tools/linux/publish-pages.py commits nothing.
 #
-# Version: 0.7 (2026-12-06: the gh-pages worktree is removed after each publish)
+# Version: 0.8 (2026-12-08: the suite gate before the tag)
 #
 # Revision log
+#   v0.8  2026-12-08  the suite gate is asked before the tag (tabby-v1.7.4: a tag pushed, then make promote refused).
 #   v0.7  2026-12-06  build/gh-pages (made by make rc / make promote) is removed after each, when clean: a worktree
 #                     left holding gh-pages stopped make rc of the next release in another worktree (BUILD 76.2).
 #   v0.5  2026-11-25  TABBY_PROMOTE_ONLY=1 first compares the tables with the last release (compare-runs.py), refuses on a worse row.
@@ -85,6 +86,9 @@ python3 -I tools/linux/device-gate.py check --tag "$T" || exit 1
 [ -z "$TABBY_NO_PROMOTE" ] || { echo "release-flow: $T-rc$RC passed on the device; NOT promoted (TABBY_NO_PROMOTE)"; exit 0; }
 fi
 oc_stage "the promotion"
+# v0.8: make promote's own gates, asked BEFORE the tag: tabby-v1.7.4 was tagged and pushed, then make promote refused
+# (the suite had passed on the candidate's commit, not on the notes commit after it) and the tag stood without a release
+python3 -I tools/linux/suite-gate.py check --display "$T" > /dev/null || { echo "release-flow: no suite pass for $T on this commit (make suite DISPLAY_VERSION=$T): nothing tagged, nothing promoted"; exit 1; }
 git fetch -q origin gh-pages || exit 1
 git tag -a "$T" -m "$T" || exit 1
 git push -q origin "$T" || exit 1
