@@ -8480,3 +8480,7 @@ v1.7.3 candidates 2 and 3 have the same spread (6.67 to 6.87 % in the upper thre
 13 + 3 = 16 sends in four runs (4 a run), v1.7.3 17 + 2 = 19 in two (9.5 a run; 16 of them in its release run). The row
 that held the candidate (plays whose single worst send passed 2.59 ms) turns on one or two sends a play. The step up is
 tabby-v1.7 to tabby-v1.7.3 (0.90 % to 6.7 %: the CARRIED row; the owner's project on the device against a blank one).
+Accepted by the owner on 2026-12-08 (compare-accept.json, the release notes): the row is on EVENT LEAD, off by default,
+inside the soak's limits. Owner's standing rule of the same day: such a row (a feature off by default, inside its limit)
+is accepted, recorded and promoted without asking; stop only when a default got worse, a limit fails or a gate rule
+would change. The cause of the single late sends is looked for in the next release; nothing is held for it.

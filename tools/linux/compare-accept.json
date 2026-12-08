@@ -30,6 +30,14 @@
         "date": "2026-12-06",
         "reason": "candidate 5 promoted without the screen step (the device held the owner's project with tracks 4 to 7 off) and without the three soaks: it fixes clip loss in the live release; the soaks follow in tabby-v1.7.3"
       }
+    ],
+    "tabby-v1.7.4": [
+      {
+        "rows": "^table wrongroom-lead-NN-summary\\.json: fg/late_max_ms",
+        "by": "the owner",
+        "date": "2026-12-08",
+        "reason": "EVENT LEAD (off by default) soak: 4 of 19 plays had one send over 2.59 ms (the largest 6.15 ms), inside the soak's limits (0 bad segments); counted over every send the build is no later than tabby-v1.7.3 (BUILD 76.9). The cause is looked for in the next release, nothing held for it"
+      }
     ]
   }
 }

@@ -30,6 +30,14 @@ Turning a track that was EXT or EMPTY back to an engine now says what it really 
   held), not from the code: with that track on PIANO 1 or EXT the guard does not act. Recorded from the SMK-37's USB
   audio, the guard's cuts fall on new chords and do not change the level (docs/BUILD.md 76.3, 76.4).
 
+## Accepted by the owner
+
+- **One comparison row, accepted on 2026-12-08.** In the 40-minute soak with EVENT LEAD at 1/16 (EVENT LEAD is off
+  by default), 4 of 19 plays had a single send more than 2.59 ms late, the largest 6.15 ms; tabby-v1.7.3's run had
+  none. The soak passed inside its limits (0 bad segments). Counted over every send (about 194,000 a run, four runs
+  of this build), tabby-v1.7.4 is no later than tabby-v1.7.3. None of this release's code runs in that soak. The cause
+  is looked for in the next release.
+
 ## Validation
 
-See docs/BUILD.md section 76.4.
+Candidate 5 passed all 42 device steps. See docs/BUILD.md sections 76.4 to 76.9.
