@@ -8512,7 +8512,26 @@ candidates 2 and 3, v1.7.4 candidates 2 to 5: 228 soak plays, lead and plain), n
   late on ACTIONS, the pass before 6.1 to 6.5 ms earlier; the screen hook's longest call on ACTIONS 9.3 to 11.1 ms in
   every lead play there, 1.5 to 2.8 ms on the other pages in candidate 5), over the next clock byte. The 6 ms window before a due event was
   shorter than the read as well.
-- **Fix** (tabby-v1.7.5, not released yet): the time the transport runs does not count as waiting (the stop starts the
+- **Fix** (tabby-v1.7.5, released 2026-12-10, 76.12): the time the transport runs does not count as waiting (the stop starts the
   500 ms wait anew), and the window is the read's own last time plus 1.5 ms (6 ms at least). Nothing changes while a
   song plays. make check, lint (no new finding) and test-fast pass; the device check is the next release's soaks
   (the ACTIONS plays: no send of 3 ms or more at the stop).
+
+### 76.12 tabby-v1.7.5 released from candidate 1: the ACTIONS fix on the device (2026-12-10)
+
+Candidate 1 (commit 29437d7, build `8d3244aaa6f64c15`; the fix is 40183ed): suite, candidate page, a Full backup, one
+install by the normal update path (10 s, identity checked), all 42 steps PASS, Verify after the put-back 44 items
+identical. Soaks: plain 40 min 19/19, EVENT LEAD 40 min 19/19, Meridian 9 passes in 30 min, 0 bad.
+- **The device's own figure** (fg, read 0.5 s after each stop, so it holds the stop): EVENT LEAD soak, latest single
+  send 1.92 ms (tabby-v1.7.4: 6.15 ms; plays with a send of 2 ms or more 0 of 19, before 6 of 19); plain soak 2.68 ms
+  (before 2.67), its four plays with a send of 2 ms or more on SONG, ACTIONS (2.68), CLIPS and OVERVIEW, none at 4 ms.
+  The five one-line ACTIONS plays: no send of 2 ms or more (tabby-v1.7.4: one, 2.41 ms).
+- **The second tool** (the USB capture's clock bytes in the 60 ms after the stop, each against a line of the median
+  clock period after the stop): ACTIONS plays with a clock byte 3 ms or more late 0 of 6, the latest 2.61 ms
+  (tabby-v1.7.4 candidate 5, the same soaks: 2 of 6, up to 5.70 ms); every page every play under 3 ms (before, one MIX
+  play at 3.29 ms by this rough line). The one-line timing plays are left out: they save after the stop.
+- **Against tabby-v1.7.4** (compare-runs, 872 rows): 0 rows worse; the EVENT LEAD soak's fg/late_max_ms row, accepted
+  for tabby-v1.7.4 (76.9), now 0 of 19 plays over its line (before 3 of 19). One LOOK, as in tabby-v1.7.4: two bar-line
+  presses at 14.3 and 13.6 ms after the line waited for the next line; between 3 and 24 ms either outcome is right
+  (run-barline v0.5), and the fix does not touch launches. Against tabby-v1.7.3: 0 rows worse.
+- Promoted with TABBY_PROMOTE_ONLY=1: tag tabby-v1.7.5, the main page, builds/tabby-v1.7.5/, the GitHub release.
