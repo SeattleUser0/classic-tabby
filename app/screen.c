@@ -213,6 +213,51 @@ static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19,
  * The sixth name stays so a GROOVE_SAMPLE view (never produced by the app) still prints. */
 static const char *const source_names[] = {"DX7 FM", "BASS 303", "DRUM 808", "PSG", "PLUCK", "SAMPLER"};
 enum { SOURCE_CHOICES = GROOVE_SAMPLE };
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): the picker's entries: the five engines, then EXT and EMPTY. */
+enum { SOURCE_PICKS = SOURCE_CHOICES + 2 };
+static const char *const pick_names[SOURCE_PICKS] = {"DX7 FM", "BASS 303", "DRUM 808", "PSG", "PLUCK", "EXT", "EMPTY"};
+static const char *const pick_short[SOURCE_PICKS] = {"DX7", "303", "808", "PSG", "PLUCK", "EXT", "EMPTY"};
+/* The heap bytes one track's engine takes (the engine's own allocation as the SDK's source_load asks for it),
+ * measured in the simulator from the same engine code (web/engine/sound.c sim_engine_bytes, 2026-12-06); the device
+ * test checks them against the device's free memory before and after a load (docs/CONTROL-MAP.md 23). */
+static const uint16_t engine_bytes[SOURCE_CHOICES] = {5055, 2271, 7775, 607, 33471};
+static uint32_t source_free;      /* ct_heap_free() when the SOURCE page opened or after the last apply */
+static uint8_t source_offer;      /* the track K1 offers to switch to EXT when the chosen engine does not fit (8: none) */
+static unsigned kib(uint32_t bytes) { return (unsigned)((bytes + 1023U) / 1024U); }
+/* tabby-v1.7.4 (docs/CONTROL-MAP.md 23.4, docs/BUILD.md 76.4): what turning a track on costs. An EXT or EMPTY track keeps
+ * its last engine in its project row (app/instrument.h: "Off releases its engine; its project row remains available for
+ * later restoration"); turning it on brings that engine back first (app/track_session.inc), and only then is it changed
+ * to the chosen one, so for a moment both are in memory. Measured on the device: with 34 KB free, PSG (0.6 KB) was
+ * refused on a track whose last engine was PLUCK (33 KB) and loaded on one whose last engine was a DX7. */
+static unsigned source_returns(unsigned track, unsigned want)
+{
+    unsigned r = groove_source_type(track);
+    return groove_track_role(track) == GROOVE_TRACK_OFF && want < SOURCE_CHOICES && r < SOURCE_CHOICES && r != want ? r : SOURCE_CHOICES;
+}
+static uint32_t source_need(unsigned track, unsigned want)
+{
+    if (want >= SOURCE_CHOICES) return 0;
+    unsigned r = source_returns(track, want);
+    return engine_bytes[want] + (r < SOURCE_CHOICES ? engine_bytes[r] : 0U);
+}
+/* the other track whose engine, switched to EXT, frees enough: the smallest that does, else the largest (8: none) */
+static uint8_t source_offer_for(unsigned track, uint32_t need, uint32_t free_now)
+{
+    uint32_t short_by = need > free_now ? need - free_now : 0U, best_fit = ~0U, largest = 0; unsigned fit = 8, big = 8;
+    for (unsigned t = 0; t < 8U; ++t) {
+        if (t == track || groove_track_role(t) == GROOVE_TRACK_OFF || groove_source_type(t) >= SOURCE_CHOICES) continue;
+        uint32_t b = engine_bytes[groove_source_type(t)];
+        if (b >= short_by && b < best_fit) { best_fit = b; fit = t; }
+        if (b >= largest) { largest = b; big = t; }
+    }
+    return (uint8_t)(fit < 8U ? fit : big);
+}
+static char *put(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+static void decimal(char out[12], int value, unsigned digits);
+static char *put_k(char *p, uint32_t bytes) { char n[12]; decimal(n, (int)kib(bytes), 1); p = put(p, n); return put(p, "K"); }
+static unsigned pick_source(unsigned pick) { return pick < SOURCE_CHOICES ? pick : pick == SOURCE_CHOICES ? CT_SOURCE_EXT : CT_SOURCE_EMPTY; }
+static unsigned source_pick(unsigned track)
+{ unsigned s = ct_track_source(track); return s == CT_SOURCE_EXT ? SOURCE_CHOICES : s == CT_SOURCE_EMPTY ? SOURCE_CHOICES + 1U : s; }
 /* Task 12 A2: the step-editing entries (STEP DETAILS, RHYTHM / RECORD, COPY / PASTE / CLEAR
  * STEP / PAGE / TRACK, REPEAT TO 32 / 48 / 64, UNDO / REDO) left with the step editor. The
  * entries keep their order; ACT_* names them. (Task 06 (a): "DX7 PATCH NAME" and "BLUETOOTH /
@@ -862,7 +907,7 @@ static __attribute__((noinline)) void overview(const struct groove_view v[8])
                         ((uint32_t)v[t].modified << 15) | ((uint32_t)v[t].muted << 16) |
                         ((uint32_t)v[t].solo << 17) | ((uint32_t)v[t].ready << 18) |
                         ((uint32_t)v[t].type << 19) | ((uint32_t)midi_active[t] << 22) |
-                        ((uint32_t)groove_track_role(t) << 23) | ((uint32_t)track_muted(t) << 27) | (mark << 28);
+                        ((uint32_t)ct_track_role_stored(t) << 23) | ((uint32_t)track_muted(t) << 27) | (mark << 28);
         if (v[t].type == GROOVE_DX7)
             meta = signature(meta, frame_fm_names[t], 7);
         if (meta != cache->row_cache[t]) {
@@ -874,21 +919,24 @@ static __attribute__((noinline)) void overview(const struct groove_view v[8])
             number(2, y + 1, (int)t + 1, 1, 3, t == track ? BACK : colors[t], bg);
             if (midi_active[t]) paint_fill(0, y + 18, 4, 4, GREEN);
             if (mark) color_text(26, y + 1, mark & 1U ? "K" : "P", mark < 3 ? TEXT : DIM);
-            color_text(40, y + 1, !v[t].ready                  ? "ERROR"
+            unsigned role = groove_track_role(t);
+            /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): a track without an engine by the owner's choice is EXT or EMPTY,
+             * never ERROR; ERROR is left for an engine that should be there and is not. */
+            color_text(40, y + 1, role == GROOVE_TRACK_OFF ? (ct_track_empty(t) ? "EMPTY" : "EXT")
+                 : !v[t].ready                ? "ERROR"
                  : v[t].type == GROOVE_DX7    ? frame_fm_names[t]
                  : v[t].type == GROOVE_303    ? (v[t].program ? "303 SQR" : "303 SAW")
                  : v[t].type == GROOVE_PSG    ? chip_names[v[t].program & 3U]
                  : v[t].type == GROOVE_PLUCK  ? "PLUCK"
                  : v[t].type == GROOVE_SAMPLE ? "SAMPLER"
                                               : "808 KIT", colors[t]);
-            unsigned role = groove_track_role(t);
-            color_text(142, y + 1, role == GROOVE_TRACK_OFF ? "OFF"
-                 : track_muted(t)  ? "MUTE"
+            color_text(142, y + 1, track_muted(t)  ? "MUTE"
+                 : role == GROOVE_TRACK_OFF ? ""
                  : v[t].muted      ? "INT"
                  : v[t].solo       ? "SOLO"
                  : role == GROOVE_TRACK_PLAY ? "LIVE"
                  : v[t].modified   ? "EDIT"
-                                   : "", role == GROOVE_TRACK_OFF ? DIM : track_muted(t) ? AMBER : v[t].muted ? BLUE : DIM);
+                                   : "", track_muted(t) ? AMBER : v[t].muted ? BLUE : DIM);
             small_number(198, y + 1, v[t].volume, 3, t == track ? TEXT : DIM);
         }
         unsigned meter = v[t].audible ? (v[t].level * 96U + 63U) / 127U : 0;
@@ -1233,22 +1281,36 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
     } else
     if (visible == SOURCE) {
         /* tabby-v1.1 (docs/CONTROL-MAP.md 20.11) */
-        big_text(4, 35, source_names[source_preview], ACCENT);
-        dim_text(4, 60, "SOUND SOURCE");
-        for (unsigned i = 0; i < SOURCE_CHOICES; ++i) {
+        big_text(4, 35, pick_names[source_preview], ACCENT);
+        {   /* tabby-v1.7.3: the engines' memory on all tracks, and the heap's free bytes (CONTROL-MAP 23.2) */
+            uint32_t used = 0; char line[24];
+            for (unsigned t = 0; t < 8U; ++t)
+                if (groove_track_role(t) != GROOVE_TRACK_OFF && groove_source_type(t) < SOURCE_CHOICES) used += engine_bytes[groove_source_type(t)];
+            char *q = put(line, "USED "); q = put_k(q, used); q = put(q, " FREE "); put_k(q, source_free);
+            dim_text(4, 60, line);
+        }
+        for (unsigned i = 0; i < SOURCE_PICKS; ++i) {
             unsigned x = 1 + (i & 1U) * 120, y = 78 + (i / 2U) * 18;
             uint16_t bg = i == source_preview ? PANEL : BACK;
             paint_fill(x, y, 118, 17, bg);
             number(x + 2, y + 1, (int)i + 1, 1, 2, i == source_preview ? ACCENT : DIM, bg);
-            text(x + 20, y + 1, source_names[i], 2, i == source_preview ? TEXT : DIM, bg);
+            text(x + 20, y + 1, pick_names[i], 2, i == source_preview ? TEXT : DIM, bg);
         }
-        accent_text(4, 136, source_preview == groove_source_type(track) ? "CURRENT SOUND" : "NEW: RESETS TIMBRE");
-        unsigned role = groove_track_role(track);
-        plain_text(4, 154, "K2 TRACK:"); accent_text(124, 154, track_modes[role]);
-        static const char *const hints[] = {"FOLLOWS THE PROJECT", "KEEPS SOUND ON LOAD", "K2 LEFT: ENABLE"};
-        dim_text(4, 172, source_preview == groove_source_type(track) ? hints[role] : "CHANGE CLEARS STEPS");
+        unsigned current = source_preview == source_pick(track), role = groove_track_role(track);
+        if (source_result && source_offer < 8U) {   /* the engine does not fit: which track > would switch to EXT */
+            char o[20]; char *q = put(o, "K1 OTHER: T"); char d[2] = {(char)('1' + source_offer), 0}; q = put(q, d);
+            unsigned ot = groove_source_type(source_offer); if (ot < SOURCE_CHOICES) { q = put(q, " "); put(q, pick_short[ot]); }
+            accent_text(4, 154, o);
+        } else
+        if (current || source_preview >= SOURCE_CHOICES) accent_text(4, 154, current ? "CURRENT SOUND" : "FREES THE ENGINE");
+        else { char o[24]; char *q = put(o, "TAKES "); q = put_k(q, source_need(track, source_preview));
+            put(q, role == GROOVE_TRACK_OFF && groove_source_type(track) == source_preview ? " ITS SOUND" : " NEW SOUND"); accent_text(4, 154, o); }
+        unsigned back = source_returns(track, source_preview);
+        if (back < SOURCE_CHOICES) { char o[24]; put(put(o, pick_short[back]), " RETURNS FIRST"); dim_text(4, 172, o); }   /* 23.4 */
+        else if (role != GROOVE_TRACK_OFF) { plain_text(4, 172, "K2 TRACK:"); accent_text(124, 172, track_modes[role]); }
+        else dim_text(4, 172, ct_track_empty(track) ? "NO SOUND, NO MIDI" : "NOTES: MIDI OUT");
         plain_text(4, 200, "K1 / PADS CHOOSE");
-        dim_text(0, 218, role == GROOVE_TRACK_OFF ? "K2 ENABLES  < BACK" : "> APPLY  < BACK");
+        dim_text(0, 218, "> APPLY  < BACK");
     } else if (visible == ACTIONS) {
         /* Task 11: the USER size the SDK validated, the song storage state and the free / reclaimable storage, so
          * the probe's result can be read on the device without a monitor. tabby-v1.1: the entries at scale 2, a
@@ -1723,6 +1785,30 @@ static unsigned banner_wrap(const char *s, char out[4][14])
     return lines;
 #undef BANNER_ROOM
 }
+/* tabby-v1.7.3: the SOURCE page's state for the tests: bit 0 the last apply failed, bits 1..3 the picker's entry,
+ * bits 4..7 the offered track (8: none), bits 8..31 the free bytes it shows. */
+uint32_t ct_screen_source_state(void)
+{ return (source_result ? 1U : 0U) | (source_preview & 7U) << 1 | (uint32_t)(source_offer & 15U) << 4 | (source_free & 0xffffffU) << 8; }
+/* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): how many bytes the heap can still give, in blocks it really hands out: take
+ * the largest block it gives (64 KB down to 256 bytes), keep it, again, until nothing more comes or 48 are held; then
+ * give every one back. Control task only; nothing is kept. A lower bound of the free memory (blocks under 256 bytes and
+ * the allocator's own headers are not counted), and what an engine of that size can expect to get. */
+#ifdef __wasm__
+extern size_t sim_engine_limit; size_t sim_engines_used(void);   /* web/engine/sound.c: the simulator's engine memory limit */
+#endif
+uint32_t ct_heap_free(void)
+{
+#ifdef __wasm__
+    if (sim_engine_limit) { size_t u = sim_engines_used(); return u >= sim_engine_limit ? 0U : (uint32_t)(sim_engine_limit - u); }
+#endif
+    void *held[48]; unsigned n = 0; uint32_t total = 0;
+    for (unsigned size = 65536U; size >= 256U && n < 48U; ) {
+        void *p = malloc(size);
+        if (p) { held[n++] = p; total += size; } else size >>= 1;
+    }
+    while (n) free(held[--n]);
+    return total;
+}
 /* What the box says: a message while it lasts; else a question that waits for its answer. */
 static const char *banner_text(void)
 {
@@ -1730,7 +1816,20 @@ static const char *banner_text(void)
     if (notice) return notice;
     if (glo_down && glo_used) return NULL;
     if (page == ACTIONS && action_confirm) return confirm_prompt();
-    if (page == SOURCE && source_result) return "NOT ENOUGH MEMORY - RETRY";
+    if (page == SOURCE && source_result) {
+        /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): what the engine needs, what is free, and the track > would switch to EXT */
+        static char box[64];
+        unsigned want = pick_source(source_preview);
+        if (want >= GROOVE_SOURCES) return "NOT ENOUGH MEMORY - RETRY";
+        /* three lines at most (the box): NEEDS 33K / FREE 9K / > T5 TO EXT; the page says K1: OTHER TRACK */
+        uint32_t need = source_need(track, want);
+        /* tabby-v1.7.4: the need counts the engine that returns first (23.4); refused with room enough: not in one piece */
+        char *p;
+        if (need > source_free) { p = put(box, "NEEDS "); p = put_k(p, need); p = put(p, " - FREE "); p = put_k(p, source_free); }
+        else p = put(box, "NO ROOM IN ONE PIECE");
+        if (source_offer < 8U) { char t[3] = {'T', (char)('1' + source_offer), 0}; p = put(p, " - > "); p = put(p, t); put(p, " TO EXT"); }
+        return box;
+    }
     return NULL;
 }
 static unsigned banner_lines;
@@ -1765,7 +1864,8 @@ static void draw_page(const struct fm1_ble_status *ble)
             /* its height ends where a row of the page ends (the top line, the title row, the row under it), so no
              * half letters stand under it */
             static const uint8_t height[] = {33, 58, 82};
-            unsigned h = height[n - 1U < 3U ? n - 1U : 2U], first = (h - n * 23U) / 2U + 1U;
+            if (n > 3U) n = 3U;   /* tabby-v1.7.3: the box holds three lines; a fourth made `first` wrap and erased the page */
+            unsigned h = height[n - 1U], first = (h - n * 23U) / 2U + 1U;
             paint_fill(0, 0, 240, h, AMBER);
             paint_fill(0, 0, 76, first + 23U, BACK);
             state_word(2, first, state, count, BACK);
@@ -1878,8 +1978,15 @@ int ct_screen_shot(unsigned what, unsigned offset, uint8_t *out)
         for (unsigned i = 0; i < st->colors; ++i) { out[2 * i] = (uint8_t)st->color[i]; out[2 * i + 1] = (uint8_t)(st->color[i] >> 8); }
         return 2 * st->colors;
     } else if (what == 9) {                            /* the eight tracks' levels: the device's own project; the simulator is given the same before its pictures are compared */
-        for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; }
-        return 8;
+        /* tabby-v1.7.3: then which tracks' sounds are edited (EDIT on HOME), and each track's source (0..4 an engine, 6 EXT, 7 EMPTY) */
+        /* tabby-v1.7.4: then each track's engine type as its project row holds it (for EXT / EMPTY: the engine that returns
+         * first when the track is turned on, CONTROL-MAP 23.4) */
+        for (unsigned t = 0; t < 8; ++t) { struct groove_view v; groove_get_view(t, cursor, &v); out[t] = v.volume; out[8 + t] = v.modified; out[16 + t] = (uint8_t)ct_track_source(t); out[24 + t] = (uint8_t)groove_source_type(t); }
+        return 32;
+    } else if (what == 10) {                           /* tabby-v1.7.3: the heap's free bytes now (ct_heap_free), 4 bytes low first */
+        uint32_t f = ct_heap_free();
+        for (unsigned i = 0; i < 4; ++i) out[i] = (uint8_t)(f >> (8U * i));
+        return 4;
     } else if (what == 8) {                            /* how large a single block the heap gives now, in units of 256 bytes (tried from 64 KB down; nothing is kept) */
         unsigned got = 0;
         for (unsigned size = 65536U; size >= 1024U && !got; size -= size > 8192U ? 4096U : 1024U) { void *p = malloc(size); if (p) { free(p); got = size; } }
@@ -2547,9 +2654,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
      * the browser. A source replacement still requires an explicit SAVE. */
     if ((controls->buttons & (BUTTON(HOME) | BUTTON(LEFT))) && controls->encoders[6] &&
         !(controls->buttons & BUTTON(PLAY))) {
-        source_preview = (unsigned)((int)groove_source_type(track) +
-            controls->encoders[6] % SOURCE_CHOICES + SOURCE_CHOICES) % SOURCE_CHOICES;
-        page = SOURCE; source_result = 0;
+        source_preview = (unsigned)((int)source_pick(track) +
+            controls->encoders[6] % SOURCE_PICKS + SOURCE_PICKS) % SOURCE_PICKS;
+        page = SOURCE; source_result = 0; source_free = ct_heap_free(); source_offer = 8;
         goto controls_done;
     }
     if ((controls->buttons & (BUTTON(SEQ) | BUTTON(EDIT))) == (BUTTON(SEQ) | BUTTON(EDIT)) &&
@@ -3041,21 +3148,37 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     if (page == SOURCE) {
         unsigned before_preview = source_preview;
         int delta = controls->encoders[0] + controls->encoders[1] + controls->encoders[2] + controls->encoders[6];
-        source_preview = (unsigned)((int)source_preview + delta % SOURCE_CHOICES + SOURCE_CHOICES) % SOURCE_CHOICES;
-        for (unsigned i = 0; i < GROOVE_SOURCES; ++i)
+        if (source_result && source_offer < 8U && controls->encoders[0]) {
+            /* tabby-v1.7.3: the chosen engine does not fit: K1 goes round the other tracks that hold an engine */
+            for (unsigned i = 1; i <= 8U; ++i) {
+                unsigned t = (source_offer + (controls->encoders[0] > 0 ? i : 8U - i)) & 7U;
+                if (t != track && groove_track_role(t) != GROOVE_TRACK_OFF) { source_offer = (uint8_t)t; break; }
+            }
+            delta -= controls->encoders[0];
+        }
+        source_preview = (unsigned)((int)source_preview + delta % SOURCE_PICKS + SOURCE_PICKS) % SOURCE_PICKS;
+        for (unsigned i = 0; i < SOURCE_PICKS; ++i)
             if ((key_down & ~blocked_keys) & (1U << white_keys[i])) source_preview = i;
         if (source_preview != before_preview) source_result = 0;
         if (controls->encoders[3]) {
             blocked_keys |= controls->keys; if (!release_keys()) return 0;
             source_result = groove_settings_track(track,0,controls->encoders[3]);
         }
-        if ((pressed & BUTTON(SAVE)) && groove_track_role(track) != GROOVE_TRACK_OFF) {
-            source_result = groove_source_set(track, source_preview);
+        if (pressed & BUTTON(SAVE)) {
+            /* tabby-v1.7.3: an engine, EXT or EMPTY, on any track (docs/CONTROL-MAP.md 23). After a NEEDS / FREE box,
+             * > first switches the offered track to EXT (its engine freed at once), then tries the chosen engine. */
+            unsigned want = pick_source(source_preview);
+            if (source_result && source_offer < 8U && want < GROOVE_SOURCES) (void)ct_track_source_set(source_offer, CT_SOURCE_EXT);
+            source_result = ct_track_source_set(track, want);
+            source_free = ct_heap_free();
+            source_offer = 8;
+            if (source_result && want < GROOVE_SOURCES)   /* tabby-v1.7.4: the smallest engine that frees enough, else the largest */
+                source_offer = source_offer_for(track, source_need(track, want), source_free);
             if (!source_result) {
                 drum_parts[track] = drum = 0;
-                selected_note = groove_pad_count(track) ? groove_pad_note(track, 0) : 60;
+                selected_note = want < GROOVE_SOURCES && groove_pad_count(track) ? groove_pad_note(track, 0) : 60;
                 page = music_page;
-                announce("SOUND SOURCE APPLIED", now + 1500U);
+                announce(want == CT_SOURCE_EXT ? "TRACK IS EXT: MIDI OUT" : want == CT_SOURCE_EMPTY ? "TRACK IS EMPTY" : "SOUND SOURCE APPLIED", now + 1500U);
             }
         }
         goto controls_done;
@@ -3784,7 +3907,7 @@ void smk37_screen_page(unsigned target)
     if(target==SMK37_PAGE_PADBANK) {pad_bank_next(fm1_millis());boot_active=0;cache->shown_page=~0U;return;}   /* tabby-v2.0 */
     page=target==SMK37_PAGE_MIDI?STEPS:SOURCE;
     if(page==STEPS) {music_page=STEPS;seq_page=SEQ_MIDI_TRACK;}   /* Task 12 A2: SHIFT+SEQ = MIDI TRACK */
-    else {source_preview=groove_source_type(track);source_result=0;}
+    else {source_preview=source_pick(track);source_result=0;source_free=ct_heap_free();source_offer=8;}
     boot_active=0;cache->shown_page=~0U;
 }
 /* tabby-v1.5 (the user's order of 2026-11-24): KNOB BANK + pad 1 to 8 selects a track and KNOB BANK + pad 9 to 16 mutes
@@ -3924,7 +4047,7 @@ int groove_screen_open(unsigned target)
     if (page == ARP_EDIT) arp_page = 0;
     action_confirm = name_cursor = 0;
     if (page == OVERVIEW || page == STEPS) music_page = page;
-    if (page == SOURCE) { source_preview = groove_source_type(track); source_result = 0; }
+    if (page == SOURCE) { source_preview = source_pick(track); source_result = 0; source_free = ct_heap_free(); source_offer = 8; }
     if (page == PRESET_BROWSER) { project_result = 0; preset_refresh(); }
     if ((page == SONG || page == TRACK_LAUNCH) && song_loaded() == SONG_NONE) (void)song_load(song_select);
     cache->shown_page = ~0U;

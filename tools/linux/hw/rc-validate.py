@@ -26,9 +26,10 @@ Purpose
     Run from the repository root, with the Python of the hardware venv:
       ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/rc-validate.py --tag tabby-v04.14 --rc 1 --out ../overnight/g8
 
-Version: 0.38
+Version: 0.39
 
 Revision log
+    v0.39 2026-12-06  The step `source` (run-source.py): a track's sound source (tabby-v1.7.3, docs/CONTROL-MAP.md 23).
     v0.38 2026-12-02  A bar-line run that did not try one of its windows (fewer than 3 presses fell into it) is played
                       once more; the second run counts.
     v0.37 2026-12-01  The owner's rule: real panel presses are counted after every step (the firmware's input log, with
@@ -394,6 +395,9 @@ def main():
             test("scenepc", "run-scenepc.py")
             # v0.35 (tabby-v1.7): all notes of a step changed together (K1 past the last note = ALL)
             test("stepall", "run-stepall.py")
+            # v0.39 (tabby-v1.7.3; the owner's order of 2026-12-06): engines until the memory is full, EXT and EMPTY, the pages in
+            # the device's own state, an EXT track's notes on DIN and USB; the owner's project and sources put back
+            test("source", "run-source.py", timeout=600)
             test("launch", "run-launch.py", rewrite=False)
             test("launch-again", "run-launch.py")
             # v0.23 (the user's request of 2026-11-21): MIDI Stop latency on DIN and USB, the clock around a save, no save without a change

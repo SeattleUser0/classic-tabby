@@ -1493,6 +1493,26 @@ Set up: the SMK-37 where you play it, the room as dark as a stage, you an arm's 
 You should see: every line readable without leaning in; nothing in the small letters of older versions. The tempo, PLAY or STOP and the track in the top line; SCENE and its number; a queued clip as >02 in amber under its track; a queued scene as TO and its number in amber; EMPTY PAD and STOP TO SAVE in an amber box with black letters across the top, the pads' cells still in view. On PARA, FX and SEQ one line per knob with a large value.
 Result: PASS / FAIL   Notes: ________________________________
 
+T98. A track's sound source: EXT, EMPTY and the memory (tabby-v1.7.3)
+Set up: a song with clips on two tracks, one synth on DIN listening on the first track's channel. The song stopped.
+1. Select the first track (KNOB BANK + its pad). Hold KNOB BANK and press PATCH. Read the second line.
+2. Turn K1 to EXT (or press the 6th white key). Press >.
+3. Press SEQ PLAY. Listen to the synth and to the SMK-37. Play some keys. Press SEQ PLAY again.
+4. Select the second track. KNOB BANK + PATCH, choose EMPTY, press >. Press SEQ PLAY, then stop.
+5. Select a track with a small engine. KNOB BANK + PATCH, choose PLUCK and press >. If the box says NEEDS, read it, turn K1, press >.
+6. Put each track back to its sound: KNOB BANK + PATCH, choose it, press >.
+You should hear and see: step 1: USED and FREE with the sound memory. Step 2: TRACK IS EXT: MIDI OUT; HOME shows EXT for that track, never ERROR. Step 3: the synth plays the track's clip and your keys; the SMK-37 itself makes no sound for that track. Step 4: HOME shows EMPTY; nothing of that track is heard or sent. Step 5: when PLUCK does not fit, the box says NEEDS 33K, FREE and > Tn TO EXT, and the page says K1 OTHER and a track; K1 changes that track; > switches it to EXT and loads PLUCK, or the box comes again with the next track. < leaves everything as it was. [checked in simulator]
+Result: PASS / FAIL   Notes: ________________________________
+
+T99. Turning an EXT track on brings its last engine back first (tabby-v1.7.4)
+Set up: as T98, after it: one track EXT whose last engine was PLUCK. Other tracks with engines, so FREE shows less than 34K.
+1. Select the EXT track. KNOB BANK + PATCH. Turn K1 to PSG. Read the two lines under the list.
+2. Press >. Read the box. Look at HOME after PATCH.
+3. KNOB BANK + PATCH again on that track, PSG, press >, then > again when the box offers a track.
+4. On another EXT track, choose the engine it had before. Read the line under the list. Press >.
+You should see: step 1: TAKES 34K NEW SOUND and PLUCK RETURNS FIRST. Step 2: when FREE is less than 34K, the box says NEEDS 34K, FREE and > Tn TO EXT, where Tn's engine frees enough; the track stays EXT on HOME. Step 3: Tn becomes EXT and the track gets PSG. Step 4: TAKES nK ITS SOUND; after > the track has its old engine and its sound back. [checked in simulator]
+Result: PASS / FAIL   Notes: ________________________________
+
 
 7. KNOWN LIMITS AND WHAT IS NOT BUILT YET
 =========================================

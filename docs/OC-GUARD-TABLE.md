@@ -137,7 +137,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/builds-index.py` | tools/linux/builds-index.py:56 |  |
 | `tools/linux/compare-runs.py` | tools/linux/compare-runs.py:78 |  |
 | `tools/linux/crosscheck-compare.sh` | tools/linux/crosscheck-compare.sh:19 |  |
-| `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 |  |
+| `tools/linux/device-gate.py` | tools/linux/device-gate.py:31 | 35 |
 | `tools/linux/devices-from-sources.py` | tools/linux/devices-from-sources.py:43 |  |
 | `tools/linux/display_version.py` | tools/linux/display_version.py:38 |  |
 | `tools/linux/flash-budget.py` | tools/linux/flash-budget.py:45 |  |
@@ -145,7 +145,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/clips-song.mjs` | tools/linux/hw/clips-song.mjs:19 |  |
 | `tools/linux/hw/expected-events.mjs` | tools/linux/hw/expected-events.mjs:20 |  |
 | `tools/linux/hw/panel-state.py` | tools/linux/hw/panel-state.py:32 |  |
-| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:90 | 134, 376, 377 |
+| `tools/linux/hw/rc-validate.py` | tools/linux/hw/rc-validate.py:91 | 135, 377, 378 |
 | `tools/linux/hw/rig-song.mjs` | tools/linux/hw/rig-song.mjs:19 |  |
 | `tools/linux/hw/run-11b.py` | tools/linux/hw/run-11b.py:49 |  |
 | `tools/linux/hw/run-12b.py` | tools/linux/hw/run-12b.py:33 |  |
@@ -154,7 +154,9 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-catchup.py` | tools/linux/hw/run-catchup.py:50 |  |
 | `tools/linux/hw/run-chain.py` | tools/linux/hw/run-chain.py:28 |  |
 | `tools/linux/hw/run-clips.py` | tools/linux/hw/run-clips.py:37 |  |
+| `tools/linux/hw/run-cpu-ab.py` | tools/linux/hw/run-cpu-ab.py:32 |  |
 | `tools/linux/hw/run-follow.py` | tools/linux/hw/run-follow.py:44 |  |
+| `tools/linux/hw/run-guard-audio.py` | tools/linux/hw/run-guard-audio.py:29 |  |
 | `tools/linux/hw/run-guard.py` | tools/linux/hw/run-guard.py:23 |  |
 | `tools/linux/hw/run-launch.py` | tools/linux/hw/run-launch.py:42 |  |
 | `tools/linux/hw/run-phantom.py` | tools/linux/hw/run-phantom.py:27 |  |
@@ -167,15 +169,17 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-sceneedit.py` | tools/linux/hw/run-sceneedit.py:26 |  |
 | `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:42 |  |
 | `tools/linux/hw/run-scenes.py` | tools/linux/hw/run-scenes.py:25 |  |
-| `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:25 |  |
+| `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:30 |  |
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:60 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:43 | 85, 86 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:26 | 57 |
+| `tools/linux/hw/run-source.py` | tools/linux/hw/run-source.py:39 |  |
 | `tools/linux/hw/run-stepall.py` | tools/linux/hw/run-stepall.py:32 |  |
 | `tools/linux/hw/run-stepinput.py` | tools/linux/hw/run-stepinput.py:33 |  |
 | `tools/linux/hw/run-steps.py` | tools/linux/hw/run-steps.py:28 |  |
 | `tools/linux/hw/run-stop.py` | tools/linux/hw/run-stop.py:37 |  |
 | `tools/linux/hw/run-takeedit.py` | tools/linux/hw/run-takeedit.py:31 |  |
+| `tools/linux/hw/source-pages.mjs` | tools/linux/hw/source-pages.mjs:20 |  |
 | `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 929 |
 | `tools/linux/hw/usb-readback.py` | tools/linux/hw/usb-readback.py:61 |  |
 | `tools/linux/hw/workbench.mjs` | tools/linux/hw/workbench.mjs:51 | 69 |

@@ -26,9 +26,12 @@
  *   Control-loop timing is taken at groove_midi_poll() because that call sends MIDI out: its
  *   period is the MIDI-out quantum during playback (SPEC 9.6, SPEC 14.3).
  *
- * Version: 0.8
+ * Version: 0.9
  *
  * Revision log
+ *   v0.9  2026-12-08  tabby-v1.7.5: the ACTIONS storage lines wait 500 ms after the stop, not counting the song (one
+ *                     clock byte up to 7.6 ms late at the stop, BUILD 76.11); the window before a due event is the
+ *                     read's own time plus 1.5 ms.
  *   v0.8  2026-11-16  Flash part page (docs/FLASH-CHIP.md 4): command 25 request 11 in every build,
  *                     ct_flash_part_read(): the JEDEC ID and size the SDK read at boot. Report only.
  *   v0.7  2026-11-13  Task 17: request 10, the F + G page (ct_fg_read); the ACTIONS storage lines are cached.
@@ -262,16 +265,27 @@ unsigned ct_transport_running(void);   /* app/song.h */
 void ct_diag_storage_lines(char user_line[40], char song_line[40])
 {
     static char user[40], song[40];
-    static uint32_t at; static uint8_t have;
-    uint32_t now = fm1_millis(), age = now - at;
+    static uint32_t at, cost = 144000U; static uint8_t have;
+    uint32_t now = fm1_millis();
     unsigned busy = 0;
-#ifdef CT_A2
-    busy = ct_midi_due_within(144000U);
-#endif
     /* tabby-v1.3: and not at all while the transport runs. Nothing is written to flash then, so the lines cannot change;
      * the read after 2 s "whatever is due" was the page's late sends: 6.5 to 6.9 ms on ACTIONS with a dense song, a
      * soak segment's USB band 3.54 ms (tabby-v1.3-rc1, -rc2), 3 to 4 ms in every version before. */
-    if (!have || (!ct_transport_running() && ((age >= 500U && !busy) || age >= 2000U))) { storage_lines(user, song); at = now; have = 1; }
+    /* tabby-v1.7.5 (docs/BUILD.md 76.11): ... and the time a song played does not count as waiting. After a long song the
+     * lines were 2 s old at the stop, so the first pass after it read them "whatever is due", over the clock byte that
+     * goes on after the stop: one byte 6 to 7.6 ms late, on ACTIONS only, in about one stop in four (the device's own
+     * figure and the USB capture agree; the EVENT LEAD soak's row of tabby-v1.7.4). The stop starts the wait anew, and
+     * the wait before a due event is the read's own last time plus 1.5 ms (it took 6 to 7 ms, the window was 6). */
+    if (have && ct_transport_running()) at = now;
+    uint32_t age = now - at;
+#ifdef CT_A2
+    busy = ct_midi_due_within((cost > 144000U ? cost : 144000U) + 36000U);
+#endif
+    if (!have || (!ct_transport_running() && ((age >= 500U && !busy) || age >= 2000U))) {
+        uint32_t t0 = ct_diag_ticks();
+        storage_lines(user, song); at = now; have = 1;
+        cost = ct_diag_ticks() - t0;
+    }
     memcpy(user_line, user, 40); memcpy(song_line, song, 40);
 }
 static void storage_lines(char user_line[40], char song_line[40])

@@ -120,7 +120,7 @@ static void play(struct held_note *held,unsigned note,unsigned velocity,unsigned
     if(note>=128 || !velocity)return;
     smk37_screen_note(track,note);
     unsigned channel=groove_midi_input_channel(track);
-    if(groove_track_role(track)==GROOVE_TRACK_OFF)return;
+    if(ct_track_empty(track))return;   /* tabby-v1.7.3: an EXT track plays out on MIDI; EMPTY plays nothing (CONTROL-MAP 23) */
     unsigned bit=1U<<channel,restore=controller_dirty&bit;
     if(keyboard && pedal_down && (restore || !(pedal_channels&bit))) {
         if(send(0xb0|channel,64,127))return;

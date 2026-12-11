@@ -39,9 +39,11 @@ Usage (from the repository root)
         --source-url https://github.com/<owner>/<repo>/archive/refs/tags/tabby-v01.0.zip \
         --commit --push                                                   # + gh-pages
 
-Version: 1.0
+Version: 1.0.1
 
 Revision log
+    v1.0.1 2026-12-06 A root publish keeps panel/ (the browser panel); the tabby-v1.7.2 and tabby-v1.7.3 publishes,
+                      made with this file before, removed it.
     v1.0  2026-12-04  --panel: only panel/ on gh-pages, the browser panel (docs/manual/panel/), from a fetched gh-pages,
                       behind the same two gates (release session, suite on HEAD); a root publish keeps panel/.
     v0.9  2026-11-19  guide/screens/: the pictures of the screen the guide shows (tabby-v1.1).
@@ -322,7 +324,7 @@ def main(argv=None):
     parser.add_argument("--rc", help="v0.7: publish release candidate N of --tag: only builds/<tag>-rc<N>/ (HEAD must carry <tag>-rc<N>)")
     args = parser.parse_args(argv)
     if args.keep is None:
-        args.keep = ["probe64", "builds", "recover", "panel"]   # v1.0: panel/
+        args.keep = ["probe64", "builds", "recover", "panel"]   # v1.0.1: the browser panel (published from classic-tabby/record) stays
     if args.push:
         args.commit = True
     base_tag = args.tag

@@ -1,6 +1,6 @@
 # Classic Tabby control map: clips and scenes on the SMK-37
 
-Version: 0.36 (2026-12-03). 22: the stock-based layout (the owner's order of 2026-12-03; replaces 21 as the design; the firmware follows it from tabby-v2.0). v0.35: 21: the menu (PATCH: MENU, <: BACK, >: ENTER, K5: SCROLL), the path, shortcuts, STEP notes. v0.34: 20.14: PADS (PAD THRESHOLD, SENSITIVITY, CURVE); 18.1: what follows the last scene; 2.2 and 20.11: INIT PROJECT, DELETE SONG, DELETE PROJECT on ACTIONS (tabby-v1.8). v0.33 (2026-11-30): 12.3 and 20.7: K1 past the last note chooses ALL the notes of the step (tabby-v1.7). v0.32: 11 (the song's lines) and 20.8: SCENE CH, the scene program change on a control channel (tabby-v1.7). v0.31 (2026-11-28): 12.1 and 20.7: PADS INPUT, step input that moves on by itself (tabby-v1.6). v0.30 (2026-11-25): 4 and 13.1: the figure a player gets: up to about 15 ms late still lands on the line (the user's wording). v0.29: 13.1: SEQ REC inside the grace after the bar line starts the take on that line. v0.28: Sections 3, 4, 7: a mute under KNOB BANK needs its pad HELD (tabby-v1.5); 4: a grace landing cuts the old notes. v0.27: Section 4 and 5: the grace after the bar line (tabby-v1.4). v0.26: Section 5: a scene is stored with SEQ REC + an empty pad (tabby-v1.4); 13.2: a control that wiggles at rest is not recorded. v0.25: 12.5, 13.2: eight clips can be unsaved at a time (tabby-v1.3). v0.24: 20.3: the play state at the left end of a message, any press clears it (tabby-v1.2.1); section 7: a muted internal sound is not rendered. v0.23: 20.3: the message box is at the top (tabby-v1.2); 20.13: how the screen is proven on the device. v0.22: Section 20: the screen of tabby-v1.1, as built (v0.21 was the design, written before the build); sections 4, 5, 7, 9, 12, 14, 17 and 18 say what the new screen shows. v0.20 applied from tabby-v1.0.2 (section 14: EVENT LEAD). v0.19 was for tabby-v1.0 (1.2: the pad rows confirmed on the device; where a KNOB BANK shortcut's message is shown). v0.18 was for tabby-v04.23 (3.2: the step loop). v0.17 was for tabby-v04.22 (3.1: NOTE REPEAT repeats; the focus switch is KNOB BANK + NOTE REPEAT). v0.16 was for tabby-v04.21 (12.4: shift a clip; 13.2: clear notes in a take; 2.1: NEW SONG; 1.2: the pad rows). v0.15 was for tabby-v04.20 (section 14: DIRECTION). v0.14 was for tabby-v04.19 (section 14: STEP SIZE). v0.13 was for tabby-v04.18 (every button by its printed word; section 1.1 is the name table). v0.12 was for tabby-v04.17 (section 14: SHUFFLE, PLAY QUANTIZE, three pages). v0.11 was for tabby-v04.16 (section 5: a scene deleted and moved; 13.2: a stop takes an armed take off). v0.10 was for tabby-v04.15 (section 14: TRANSPOSE and DELETE CLIP). v0.9 was for tabby-v04.14 (section 14: CLIP SETTING has two pages; CLICK LEVEL; the controller numbers of K1 to K4 are the song's). v0.8 was for tabby-v04.13 (section 19: a clip's program and bank, the controller knobs). v0.7 was for tabby-v04.12 (section 18, the scene chain); v0.6 was for tabby-v04.11 (section 17, clip chains); v0.5 was for tabby-v04.10 (sections 14 to 16: CLIP SETTING, click and count-in, clip lengths; new clips; stored scenes). v0.4 was for tabby-v04.9 (section 13, recording); v0.3 was for tabby-v04.8 (section 12, the STEP page); v0.2 was for tabby-v04.7.1, v0.1 for tabby-v04.7.
+Version: 0.37 (2026-12-10). classic-tabby/record merged with the released line: 23 (a track's sound source, tabby-v1.7.3 and v1.7.4) joins 20.14 to 22. Released line: v0.35 (2026-12-07). 23.4: turning an EXT or EMPTY track on brings its last engine back first; the SOURCE page and the NEEDS box count it, a refused turn-on leaves the track as it was, the offer is the smallest engine that frees enough (tabby-v1.7.4; the owner's order of 2026-12-06). v0.34 (2026-12-06). 23: a track's sound source, an engine, EXT or EMPTY; 20.11 the SOURCE page with the memory (tabby-v1.7.3; the owner's order of 2026-12-06). v0.33: 12.3 and 20.7: K1 past the last note chooses ALL the notes of the step (tabby-v1.7). v0.32: 11 (the song's lines) and 20.8: SCENE CH, the scene program change on a control channel (tabby-v1.7). v0.31 (2026-11-28): 12.1 and 20.7: PADS INPUT, step input that moves on by itself (tabby-v1.6). v0.30 (2026-11-25): 4 and 13.1: the figure a player gets: up to about 15 ms late still lands on the line (the user's wording). v0.29: 13.1: SEQ REC inside the grace after the bar line starts the take on that line. v0.28: Sections 3, 4, 7: a mute under KNOB BANK needs its pad HELD (tabby-v1.5); 4: a grace landing cuts the old notes. v0.27: Section 4 and 5: the grace after the bar line (tabby-v1.4). v0.26: Section 5: a scene is stored with SEQ REC + an empty pad (tabby-v1.4); 13.2: a control that wiggles at rest is not recorded. v0.25: 12.5, 13.2: eight clips can be unsaved at a time (tabby-v1.3). v0.24: 20.3: the play state at the left end of a message, any press clears it (tabby-v1.2.1); section 7: a muted internal sound is not rendered. v0.23: 20.3: the message box is at the top (tabby-v1.2); 20.13: how the screen is proven on the device. v0.22: Section 20: the screen of tabby-v1.1, as built (v0.21 was the design, written before the build); sections 4, 5, 7, 9, 12, 14, 17 and 18 say what the new screen shows. v0.20 applied from tabby-v1.0.2 (section 14: EVENT LEAD). v0.19 was for tabby-v1.0 (1.2: the pad rows confirmed on the device; where a KNOB BANK shortcut's message is shown). v0.18 was for tabby-v04.23 (3.2: the step loop). v0.17 was for tabby-v04.22 (3.1: NOTE REPEAT repeats; the focus switch is KNOB BANK + NOTE REPEAT). v0.16 was for tabby-v04.21 (12.4: shift a clip; 13.2: clear notes in a take; 2.1: NEW SONG; 1.2: the pad rows). v0.15 was for tabby-v04.20 (section 14: DIRECTION). v0.14 was for tabby-v04.19 (section 14: STEP SIZE). v0.13 was for tabby-v04.18 (every button by its printed word; section 1.1 is the name table). v0.12 was for tabby-v04.17 (section 14: SHUFFLE, PLAY QUANTIZE, three pages). v0.11 was for tabby-v04.16 (section 5: a scene deleted and moved; 13.2: a stop takes an armed take off). v0.10 was for tabby-v04.15 (section 14: TRANSPOSE and DELETE CLIP). v0.9 was for tabby-v04.14 (section 14: CLIP SETTING has two pages; CLICK LEVEL; the controller numbers of K1 to K4 are the song's). v0.8 was for tabby-v04.13 (section 19: a clip's program and bank, the controller knobs). v0.7 was for tabby-v04.12 (section 18, the scene chain); v0.6 was for tabby-v04.11 (section 17, clip chains); v0.5 was for tabby-v04.10 (sections 14 to 16: CLIP SETTING, click and count-in, clip lengths; new clips; stored scenes). v0.4 was for tabby-v04.9 (section 13, recording); v0.3 was for tabby-v04.8 (section 12, the STEP page); v0.2 was for tabby-v04.7.1, v0.1 for tabby-v04.7. Redesign line: v0.36 (2026-12-03). 22: the stock-based layout (the owner's order of 2026-12-03; replaces 21 as the design; the firmware follows it from tabby-v2.0). v0.35: 21: the menu (PATCH: MENU, <: BACK, >: ENTER, K5: SCROLL), the path, shortcuts, STEP notes. v0.34: 20.14: PADS (PAD THRESHOLD, SENSITIVITY, CURVE); 18.1: what follows the last scene; 2.2 and 20.11: INIT PROJECT, DELETE SONG, DELETE PROJECT on ACTIONS (tabby-v1.8). v0.33 (2026-11-30): 12.3 and 20.7: K1 past the last note chooses ALL the notes of the step (tabby-v1.7). v0.32: 11 (the song's lines) and 20.8: SCENE CH, the scene program change on a control channel (tabby-v1.7). v0.31 (2026-11-28): 12.1 and 20.7: PADS INPUT, step input that moves on by itself (tabby-v1.6). v0.30 (2026-11-25): 4 and 13.1: the figure a player gets: up to about 15 ms late still lands on the line (the user's wording). v0.29: 13.1: SEQ REC inside the grace after the bar line starts the take on that line. v0.28: Sections 3, 4, 7: a mute under KNOB BANK needs its pad HELD (tabby-v1.5); 4: a grace landing cuts the old notes. v0.27: Section 4 and 5: the grace after the bar line (tabby-v1.4). v0.26: Section 5: a scene is stored with SEQ REC + an empty pad (tabby-v1.4); 13.2: a control that wiggles at rest is not recorded. v0.25: 12.5, 13.2: eight clips can be unsaved at a time (tabby-v1.3). v0.24: 20.3: the play state at the left end of a message, any press clears it (tabby-v1.2.1); section 7: a muted internal sound is not rendered. v0.23: 20.3: the message box is at the top (tabby-v1.2); 20.13: how the screen is proven on the device. v0.22: Section 20: the screen of tabby-v1.1, as built (v0.21 was the design, written before the build); sections 4, 5, 7, 9, 12, 14, 17 and 18 say what the new screen shows. v0.20 applied from tabby-v1.0.2 (section 14: EVENT LEAD). v0.19 was for tabby-v1.0 (1.2: the pad rows confirmed on the device; where a KNOB BANK shortcut's message is shown). v0.18 was for tabby-v04.23 (3.2: the step loop). v0.17 was for tabby-v04.22 (3.1: NOTE REPEAT repeats; the focus switch is KNOB BANK + NOTE REPEAT). v0.16 was for tabby-v04.21 (12.4: shift a clip; 13.2: clear notes in a take; 2.1: NEW SONG; 1.2: the pad rows). v0.15 was for tabby-v04.20 (section 14: DIRECTION). v0.14 was for tabby-v04.19 (section 14: STEP SIZE). v0.13 was for tabby-v04.18 (every button by its printed word; section 1.1 is the name table). v0.12 was for tabby-v04.17 (section 14: SHUFFLE, PLAY QUANTIZE, three pages). v0.11 was for tabby-v04.16 (section 5: a scene deleted and moved; 13.2: a stop takes an armed take off). v0.10 was for tabby-v04.15 (section 14: TRANSPOSE and DELETE CLIP). v0.9 was for tabby-v04.14 (section 14: CLIP SETTING has two pages; CLICK LEVEL; the controller numbers of K1 to K4 are the song's). v0.8 was for tabby-v04.13 (section 19: a clip's program and bank, the controller knobs). v0.7 was for tabby-v04.12 (section 18, the scene chain); v0.6 was for tabby-v04.11 (section 17, clip chains); v0.5 was for tabby-v04.10 (sections 14 to 16: CLIP SETTING, click and count-in, clip lengths; new clips; stored scenes). v0.4 was for tabby-v04.9 (section 13, recording); v0.3 was for tabby-v04.8 (section 12, the STEP page); v0.2 was for tabby-v04.7.1, v0.1 for tabby-v04.7.
 
 This is the complete control map for the clip workflow: what every button, pad, knob and fader does on the
 two pages you play a song from, CLIPS and SCENES, on the STEP page, where you edit a clip, and when you record. Control names are the ones in SPEC.md 17.4: knobs K1 to K8
@@ -696,7 +696,7 @@ set on the SCENES page for the scene that plays; while the song is stopped, for 
 
 ### 18.1 What follows the last scene (tabby-v1.8: one statement for every document)
 
-What follows the last scene. If its THEN is STAY, it repeats until you recall another scene; every scene you store on the panel starts as STAY. If its THEN is NEXT, the song's loop decides. A song made with NEW SONG loops: scene 1 follows the last scene (the screen shows THEN LOOP). A song imported from a MIDI file without Loop the song ends: after the last scene it stops by itself, releases every note and sends MIDI Stop (THEN END). Loop the song and its Loop start row are set in the workbench. If a clip is launched by hand when such a song ends, the launched clips keep looping and the screen says SONG OVER until you press SEQ PLAY or recall a scene. Checked on the simulator by tests/workbench/end-sim.mjs (all four cases). Chosen as right for live use (docs/BUILD.md 76): a song made on the panel loops, so it never stops by surprise; a song imported without a loop ends where its file ends, as the file's author meant; STAY lets a part run as long as the player wants.
+What follows the last scene. If its THEN is STAY, it repeats until you recall another scene; every scene you store on the panel starts as STAY. If its THEN is NEXT, the song's loop decides. A song made with NEW SONG loops: scene 1 follows the last scene (the screen shows THEN LOOP). A song imported from a MIDI file without Loop the song ends: after the last scene it stops by itself, releases every note and sends MIDI Stop (THEN END). Loop the song and its Loop start row are set in the workbench. If a clip is launched by hand when such a song ends, the launched clips keep looping and the screen says SONG OVER until you press SEQ PLAY or recall a scene. Checked on the simulator by tests/workbench/end-sim.mjs (all four cases). Chosen as right for live use (docs/BUILD.md 77): a song made on the panel loops, so it never stops by surprise; a song imported without a loop ends where its file ends, as the file's author meant; STAY lets a part run as long as the player wants.
 
 ## 19. A clip's program and bank; the controller knobs
 
@@ -968,7 +968,7 @@ T1   T2   T3   T4               scale 2: K1 to K4
 | Page | What shows |
 | --- | --- |
 | ACTIONS | The nine entries at scale 2, 17 px apart, the chosen one on a gray bar (as before tabby-v1.8; the menu, 21, holds INIT PROJECT, the deletes and PADS). Below, scale 2: `FREE 317K RECL 0K`, `USER 471040 READY` (or SCAN, OLD DATA, ERASING, ERROR, COMPACT), `K1/K5 PICK > DOES IT`. A question is the amber box (`NEW SONG IN SLOT 03?` / `> CONFIRMS`). |
-| SOURCE | The chosen source at scale 3; SOUND SOURCE; the five sources in two columns at scale 2; CURRENT SOUND or NEW: RESETS TIMBRE; K2 TRACK: PROJECT / LIVE / OFF; K1 / PADS CHOOSE; > APPLY  < BACK. |
+| SOURCE | (tabby-v1.7.3, section 23) The chosen source at scale 3; `USED 16K FREE 9K`; the five engines, EXT and EMPTY in two columns at scale 2; CURRENT SOUND, FREES THE ENGINE, `TAKES 33K NEW SOUND` or (an EXT / EMPTY track, its last engine chosen) `TAKES 33K ITS SOUND` (after a failed apply: `K1 OTHER: T8 808`); K2 TRACK: PROJECT / LIVE (an engine), `PLUCK RETURNS FIRST` (an EXT / EMPTY track and another engine chosen, 23.4) or NOTES: MIDI OUT / NO SOUND, NO MIDI; K1 / PADS CHOOSE; > APPLY < BACK. The box when an engine does not fit: `NEEDS 33K` / `FREE 3K` / `> T8 TO EXT`, or, refused with room enough, `NO ROOM IN ONE PIECE` / `> T8 TO EXT`. |
 | PRESETS | PRESETS, the slot (01/16) and the stored name at scale 3; K5/K7 CHOOSE SLOT, SEQ PLAY: LOAD+RUN, > SAVE, PADS 1-16: LOAD at scale 2; EMPTY SLOT / LOAD FAILED amber at scale 3. |
 | SAVE PROJECT | SAVE PROJECT at scale 3; SLOT 01/16 and what it holds at scale 2; the name being written at scale 3 with its cursor; K1 CURSOR K2 LETTER, K5/K7 CHOOSE SLOT, >: WRITE PROJECT at scale 2; OVERWRITE? amber at scale 3; the result at scale 3: READY, SAVING, SAVED green; STOP TO SAVE, NO VALID SAVE, OLD DATA, NO MEMORY, BAD PROJECT, FLASH BUSY, NO FLASH, FLASH ERROR amber. |
 | Start screen | SMK37 at scale 4; OFFICIAL OPEN, the version and M-VAVE at scale 2. |
@@ -1285,3 +1285,83 @@ changed three things in this section:
    because a take is judged against the bar line within a grace of 20 ms (the device test recline) and a release comes
    as late as the player holds the button. On SCENES (the only page where SEQ REC is held with a pad) it starts nothing
    anyway: alone it shows SEQ REC + PAD - NEW SCENE. The firmware already does this; the browser panel now does too. Every bottom line fits 20 characters at scale 2 (`PAD:PICK AGAIN:STEPS`, `REC:STOP NR+PAD:ROLL`).
+## 23. A track's sound source: an engine, EXT or EMPTY (the owner's order of 2026-12-06; before the redesign)
+
+The owner's words: "Every track has a plain sound source setting: an internal engine, EXTERNAL MIDI ONLY (no engine
+loaded, no internal memory used, notes go out on the track's channel), or NONE. Show it on the main screen as the
+engine name, EXT, or EMPTY. Never ERROR for a choice I made." Why: the owner took the instruments off tracks 4 to 7
+because the engine they wanted on track 3 would not load (NOT ENOUGH MEMORY); HOME then called those four tracks ERROR.
+
+### 23.1 What there is today (tabby-v1.7.2), and what changes
+
+| | Today | New |
+|---|---|---|
+| Track without an engine | role OFF (SOURCE page, K2): the SDK frees the engine; the song's notes still go out on MIDI; the keys play nothing at all | two sources: EXT (the song's notes and the keys go out on the track's MIDI channel) and EMPTY (nothing: no sound, no MIDI) |
+| HOME, such a track | `ERROR` (any track whose engine is not ready) and `OFF` | `EXT` or `EMPTY`; ERROR only for an engine that should be there and is not |
+| Taking an engine off | SOURCE page, K2 to OFF (a role, not a source) | SOURCE page: pick EXT or EMPTY like any engine, > applies; the memory is free at once |
+| An engine that does not fit | `NOT ENOUGH MEMORY - RETRY` | `NEEDS 24K  FREE 9K` and which tracks hold engines, with the offer: `> T5 TO EXT` (K1 chooses the track) |
+| The picker | five engines | the engines, EXT and EMPTY; each engine's size; `USED 112K  FREE 9K` |
+
+LIVE and PROJECT stay as they are (K2 on the SOURCE page) for a track with an engine.
+
+### 23.2 The SOURCE page (as built; screen rule: nothing under scale 2)
+
+```
+DX7 FM                       scale 3: the chosen entry
+USED 16K FREE 9K             scale 2: the engines' memory on all tracks, the heap's free bytes when the page opened
+1 DX7 FM    2 BASS 303       scale 2, two columns, the chosen one on a gray bar
+3 DRUM 808  4 PSG
+5 PLUCK     6 EXT
+7 EMPTY
+CURRENT SOUND                or FREES THE ENGINE (EXT, EMPTY) or TAKES 33K NEW SOUND (another engine; 23.4)
+K2 TRACK: PROJECT            an engine; on EXT: NOTES: MIDI OUT, on EMPTY: NO SOUND, NO MIDI; PLUCK RETURNS FIRST (23.4)
+K1 / PADS CHOOSE
+> APPLY  < BACK
+```
+When the chosen engine does not fit, > changes nothing and the box says `NEEDS 33K` / `FREE 3K` / `> T8 TO EXT`
+(three lines: the box holds no more); the page's line says `K1 OTHER: T8 808`. The offer is the other track with the
+smallest engine that frees enough, else the largest (tabby-v1.7.4); K1 goes round the tracks with an engine; > switches the offered track to EXT (its memory is free
+at once) and loads the chosen engine; if it still does not fit, the box comes again with the next offer. < backs out.
+
+The engines' sizes (the heap bytes one track's engine takes, measured in the simulator from the same engine code,
+web/engine/sound.c `sim_engine_bytes`; the device test run-source.py checks them against the device's free memory):
+DX7 5055, 303 2271, 808 7775, PSG 607, PLUCK 33471 bytes. FREE is the heap's free bytes in blocks of 256 bytes and
+more (app/screen.c `ct_heap_free`; remote command 29 {19, 10}).
+
+### 23.3 Rules
+
+- EXT: no engine, no internal memory. The song's notes of the track go out on its MIDI output channel as today;
+  the keys and pads played on the track go out on that channel too (today they are dropped). Mutes work as for an
+  OFF track today (the song-mute bit).
+- EMPTY: no engine; the track sends nothing (its song notes are not sent, the keys are silent). Its clips stay.
+- Clips, scenes, mutes, the MIDI page and every page keep working on an EXT or EMPTY track. The STEP page edits
+  its clips; its pads play its notes out (EXT) or show the steps without sound (EMPTY).
+- EXT ignores the track's SEQ mode (LOCAL would leave an EXT track with nothing to do); SEQ OUT OFF and the OUT PORT
+  still apply. LIVE OUT (KEY OUT) does not gate an EXT track's keys: sending them is all an EXT track does.
+- Remote: command 29 {16, 6, track, source} (0..4 an engine, 6 EXT, 7 EMPTY) is > on the SOURCE page; {19, 9}
+  returns the levels, the EDIT marks, the eight sources and (tabby-v1.7.4) each track's engine type as its project row
+  holds it (32 bytes); {19, 10} the free bytes.
+- Tests: tests/workbench/source-sim.mjs (simulator, through the panel), tools/linux/hw/run-source.py (the device:
+  engines until the memory is full, two to EXT, the wanted one loads, HOME and SOURCE against the simulator in the
+  device's own state, an EXT track's notes on DIN and USB, EMPTY none; the owner's project and sources put back).
+- Storage: the session settings keep one byte per track, 0 PROJECT, 1 LIVE, 2 EXT (the old OFF, same value), 3 EMPTY.
+  The backup's kind 8 bytes 16 to 23 carry the same values; an older firmware refuses a file with a 3 there and
+  changes nothing (code 71).
+
+
+### 23.4 Turning a track on brings its last engine back first (tabby-v1.7.4; measured on the device 2026-12-06)
+
+An EXT or EMPTY track keeps its last engine and that engine's sound in its project row ("Off releases its engine; its
+project row remains available for later restoration", app/instrument.h). Turning the track on brings that engine back
+first (app/track_session.inc; the device does the same), and only then is it changed to the chosen one, so for a moment
+both are in memory. On the device, with 34 KB free: PSG (0.6 KB) was refused on a track whose last engine was PLUCK
+(33 KB) and loaded on one whose last engine was a DX7 (docs/BUILD.md 76.4). So:
+
+- The SOURCE page counts it: on an EXT or EMPTY track another engine shows `TAKES 34K NEW SOUND` (the chosen engine and
+  the returning one) and the line under it `PLUCK RETURNS FIRST`; the track's own last engine shows `TAKES 33K ITS
+  SOUND` (it comes back with its sound).
+- The box counts it too: `NEEDS 34K` / `FREE 2K` / `> T4 TO EXT`. The offer is the other track with the smallest engine
+  that frees enough (else the largest).
+- A refused turn-on leaves the track as it was (EXT or EMPTY): it does not keep the engine that came back.
+- If the device refuses although the count says there is room (the memory in pieces), the box says
+  `NO ROOM IN ONE PIECE` / `> T8 TO EXT`.

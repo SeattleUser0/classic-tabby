@@ -1,6 +1,50 @@
 {
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
+    "tabby-v1.7.4-rc4": {
+      "text": "Not promoted: two timing steps lost their measurements when the test computer's USB hub dropped every device on it for a second (the SMK-37 kept running; its uptime shows no restart). The song left playing then refused the next tests' remote PLAY, as designed. Every other device test passed, among them the sound-source test (18 of 18) and all three soaks. The same firmware as tabby-v1.7.4-rc5.",
+      "link": "tabby-v1.7.4-rc5"
+    },
+    "tabby-v1.7.4-rc3": {
+      "text": "Not promoted: every device test passed except the sound-source test, which stopped at its screen pictures: the test had filled the memory before asking the device for a screen copy, and never froze the copy before reading it (test-tool errors, fixed). The test then passed 18 of 18 on this build. The same firmware as tabby-v1.7.4-rc4.",
+      "link": "tabby-v1.7.4-rc4"
+    },
+    "tabby-v1.7.4-rc2": {
+      "text": "Not promoted: every device test passed except one. The program-change test couldn't open the DIN monitor because the test computer's port was still held by the step before (a test-tool error, fixed). Also, this candidate's sound-source test didn't run the new step yet (the returning engine); candidate 3 runs it. The same firmware as tabby-v1.7.4-rc3.",
+      "link": "tabby-v1.7.4-rc3"
+    },
+    "tabby-v1.7.4-rc1": {
+      "text": "A tag without a tested build: the candidate page couldn't be written (a leftover worktree on the build computer), and nothing reached the device. The same firmware as tabby-v1.7.4-rc2.",
+      "link": "tabby-v1.7.4-rc2"
+    },
+    "tabby-v1.7.3-rc2": {
+      "text": "Not promoted: two device tests failed. The screen test compared the SOURCE page against a simulator that wasn't given the device's free memory, and one playing picture didn't leave out the level meters (both test-tool errors, fixed). In the bar-line test one scene press sent 0.6 ms after the line waited a cycle (58 of 59 landed); the next candidate runs it again. The sound-source test and all three soaks passed.",
+      "link": "tabby-v1.7.3-rc3"
+    },
+    "tabby-v1.7.3-rc1": {
+      "text": "A tag without a tested build: the candidate page couldn't be written (a leftover worktree on the build computer), and nothing reached the device. The same firmware is tabby-v1.7.3-rc2.",
+      "link": "tabby-v1.7.3-rc2"
+    },
+    "tabby-v1.7.2-rc5": {
+      "text": "Promoted as tabby-v1.7.2. The owner accepted skipping the screen pictures (the device held the owner's project) and the soaks, because this release fixes clip loss in the live release.",
+      "link": "tabby-v1.7.2"
+    },
+    "tabby-v1.7.2-rc4": {
+      "text": "Not promoted: three device tests failed because the runs began with track 8 selected on the device (a test setup error). The same firmware passed those tests as tabby-v1.7.2-rc5.",
+      "link": "tabby-v1.7.2"
+    },
+    "tabby-v1.7.2-rc3": {
+      "text": "Not installed: the backup before the install was refused because the device was out of transfer memory after a restore by the test computer was cut off. The same firmware as tabby-v1.7.2-rc2.",
+      "link": ""
+    },
+    "tabby-v1.7": {
+      "text": "Don't use ACTIONS > COMPACT on tabby-v1.7; it can erase clips. tabby-v1.7.2 fixes it.",
+      "link": ""
+    },
+    "tabby-v1.7.2-rc2": {
+      "text": "Not promoted: during its run the device's MIDI settings had no output port (a setting changed on the device, not the firmware), so the 18 steps that listen on DIN failed. The same firmware as candidate 3.",
+      "link": ""
+    },
     "tabby-v1.7.1-rc2": {
       "text": "Not promoted: the Help brought up to tabby-v1.7, in American spelling; tabby-v1.8 carries it with its new features. Never installed on a device.",
       "link": "tabby-v1.7"

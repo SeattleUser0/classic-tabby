@@ -8203,6 +8203,7 @@ docs/STAGE-CHECKLIST.md and docs/CONTROL-MAP.md; the manual regenerated. A new b
 package): candidate 2 of tabby-v1.7.1 at its own page; candidate 1's page stays as it is with a note. From now
 on user text is written in American English.
 
+
 ### 75.2 tabby-v1.7.2: COMPACT keeps every clip (2026-12-03)
 
 After the device run of tabby-v1.8 candidate 1 (2026-12-03 21:35 to 23:36) its closing Full backup stopped at song 1
@@ -8235,16 +8236,309 @@ on the device (the main page's tabby-v1.7 cannot read its 44-byte settings block
 
 Candidate 2 (tag tabby-v1.7.2-rc2, build 736e6545704c5087; 2026-12-04 00:02 to 01:48): page, backup, one install (ready
 in 10 s), identity; backup, restore, verify (42 items), the panel state, the guard, audio gap 3.02 ms, no real presses:
-PASS. 19 steps failed, 18 of them listen on DIN (no byte arrived on DIN, as after tabby-v1.8 candidate 1: not the
-cable and not the firmware but the device's MIDI out setting, no output port; see the tabby-v1.7.2 branch, BUILD 75.2) and the screen step (one picture, not matched; to rerun with DIN). Not promoted.
-On the device after the run (scratchpad scripts, the page's own Library): COMPACT cannot be started by remote in a
-release build (command 26 is diagnostic only; SAVE, which confirms it on ACTIONS, is refused by command 29), so the
-upload path was tested instead. song_block_batch reuses a sector the live scan reports empty; with the old scan a
-sector holding only a version-3 song's clips off track 1 looked empty. A version-3 song with clips on tracks 2, 2, 8,
-then a filler song uploaded 6 times (reclaimable 16296 -> 11060: cleared sectors were reused): 3 of 3 clips
-unchanged. Then the owner's backup of 2026-12-03 21:43 (song 1 whole) restored and verified: 44 items identical.
+PASS. 19 steps failed, 18 of them listen on DIN, and the screen step (one picture, not matched). Not promoted.
+On the device after the run (the page's own Library): COMPACT cannot be started by remote in a release build (command
+26 is diagnostic only; SAVE, which confirms it on ACTIONS, is refused by command 29), so the upload path was tested:
+song_block_batch reuses a sector the live scan reports empty. A version-3 song with clips on tracks 2, 2, 8, then a
+filler song uploaded 6 times (reclaimable 16296 -> 11060: cleared sectors were reused): 3 of 3 clips unchanged. Then
+the owner's backup of 2026-12-03 21:43 restored and verified: 44 items identical.
 
-## 76. tabby-v1.8: INIT PROJECT, DELETE SONG, DELETE PROJECT, the song's name, pad feel, the documents (2026-12-03)
+Why no byte arrived on DIN (2026-12-04; not the cable and not the firmware). The DIN input of this rig is the H4MIDI WC
+DIN IN 1 (ALSA "H4MIDI-WC Port 1"; the tools' default); the AUDIO4c DIN input does not work and is not used. The
+device's MIDI settings (transfer kind 8, bytes 8..15, struct groove_midi_config) in every full backup:
+  2026-12-02 08:02 (tabby-v1.7 candidate 8, DIN worked): mode 55 55, flags 0x37 (ports USB+DIN+BLE, CLOCK OUT, LIVE OUT)
+  2026-12-03 21:43 and since (both builds): mode 40 15, flags 0x40 (no output port, SEQ OFF); track roles 4..7 OFF
+The change was made between those two backups, while the SMK-37 was away from this computer; each run restored the
+21:43 backup, so its settings, before the DIN steps. Second tool: usb-readback.py's backup-read (kind 8 straight from
+the device, not through the page) read the same 0x40. Proof: the 2026-12-04 backup restored with only the flags set to
+0x37 (CRC fixed; everything else as it was): H4MIDI-WC Port 1 then received 153 clock messages in 3 s (mido) and 197
+clock bytes in 3 s (amidi --clock; amidi drops clock bytes without that switch), and 302 messages in 6 s of the loaded
+song. The H4MIDI did not re-enumerate during the night (kernel log: once, 08:38, by hand). Candidate 3 (the same code)
+runs with flags 0x37.
+
+Candidate 3 (tag tabby-v1.7.2-rc3 on 0a7636e, the suite passed; 2026-12-04 08:51 to 09:06): page live, then the
+backup before the install was refused ("Insufficient memory", device code 72) and the run stopped; nothing installed.
+My error: at 08:53, while the flow ran its suite, I started a second restore (the 12-02 track modes and roles as well);
+it stalled at 3 % and its page and the flow's page met on the device. Since then every transfer of 4096 bytes or more
+(workspace, song records) answers code 72; small ones (settings, timbres) work; cancel (command 6) and draining the USB
+port did not free it; the device plays and answers. The MIDI settings it holds are the 12-02 ones (modes 55 55, flags
+0x37, roles PROJECT). The owner's data: overnight/din/B0-before-din-test.json (08:48, complete). Next: a power cycle,
+then a backup, the B2 restore, verify, candidate 4 with no other device work during the run.
+
+### 75.3 tabby-v1.7.2 candidates 4 and 5 (2026-12-05)
+
+- Candidate 4 (13:15 to 14:46; nothing installed: the build was on the device): DIN 960 of 960 notes, backup,
+  restore and verify passed; failed catchup, stop and screen, as candidate 2 had. Cause: the runs began with track 8
+  selected (tabby-v1.7's runs: track 1). The home picture's info byte 14 is the selected track (7 against 0); with
+  track 8 the NOTE REPEAT presses left 0 and 1 hook gaps of 80 (tabby-v1.7: 24 and 13), so the catch-up had nothing to
+  test. Track 1 selected again by remote (KNOB BANK + pad 1) at 14:47.
+- Candidate 5 (14:48 to 16:16): every step passed but the screen. The device held the owner's project (DUB120) with
+  tracks 4 to 7 OFF, and HOME showed them as ERROR; the simulator compared against defaults (UNTITLED, eight engines)
+  and could not mark track 1 as edited (sim_track_edited nudged a control up and back: 0 where it stood at its end).
+  The owner accepted the screen step skipped on 2026-12-06 and ordered the test fixed (section 76). The flow's
+  comparison with tabby-v1.7 also lists the three soaks missing: my runs of candidates 4 and 5 left out
+  TABBY_RC_ARGS="--soak-minutes 40 --soak-lead-minutes 40 --soak-song-minutes 30". Asked before promoting.
+- Finding 4.4, a cause to test (not proven): the owner took the engines off tracks 4 to 7 because the engine they
+  wanted on track 3 did not fit (2026-12-06). A restore of a settings block with tracks 4 to 7 PROJECT (B2) makes
+  groove_settings_import load four engines (groove_track_role_set, in track order) while the restore's transfer holds
+  its own buffers: the sound memory then runs out, and every later transfer of 4 KB or more fails with code 72 until a
+  restart. The heap probe that said "a 64 KB block" (command 29 {19, 8}) tries from 64 KB down: it shows at least
+  64 KB, not that the heap is fine, and the engines' sizes say little about fragmentation. The simulator did not
+  stall because its heap grows. tabby-v1.7.3's device test never writes the settings block.
+
+## 76. tabby-v1.7.3: a track's sound source, an engine, EXT or EMPTY (2026-12-06)
+
+The owner's order of 2026-12-06: tracks 4 to 7 were taken off on purpose (the engine wanted on track 3 did not fit);
+ERROR on HOME for that is a bug. Every track gets a sound source (an engine, EXT, EMPTY); removing an engine is one
+action and frees its memory at once; an engine that does not fit says what it needs, what is free and which tracks
+hold memory, and offers to switch one to EXT; device tests; the screen test handles EXT / EMPTY. Design and rules:
+docs/CONTROL-MAP.md 23. Branch classic-tabby/sound-source, from tabby-v1.7.2 (1b00f7a).
+
+- app/project.c: ct_track_source / ct_track_source_set / ct_track_empty; EMPTY is role 3 in the session settings
+  and in kind 8 (an older firmware refuses it and changes nothing); K2 on SOURCE is PROJECT / LIVE only.
+- app/midi_router.c: EXT tracks' song notes go out whatever the track's SEQ mode; their keys go out whatever KEY
+  OUT says, with no internal copy unless an engine track shares the channel; EMPTY tracks send nothing.
+- app/smk37_controls.c: the keys of an EXT track are played (to MIDI); EMPTY: nothing.
+- app/screen.c: HOME EXT / EMPTY; the SOURCE page with EXT and EMPTY, USED / FREE, TAKES; NEEDS / FREE / > Tn TO
+  EXT with K1 for another track; the message box takes three lines at most (a fourth made its top offset wrap and
+  erased the left of the page); ct_heap_free (the heap's free bytes in blocks of 256 bytes and more); command 29
+  {19, 9} 24 bytes (levels, EDIT marks, sources), {19, 10} the free bytes; {16, 6, track, source}.
+- Engine sizes (heap bytes per track, measured in the simulator from the same engine code, web/engine/sound.c
+  sim_engine_bytes): DX7 5055, 303 2271, 808 7775, PSG 607, PLUCK 33471. The device test checks them.
+- Simulator: an engine memory limit (sim_engine_limit_set), sim_track_source(_set), sim_heap_free,
+  sim_settings_export / import, sim_track_edited sets the flag itself.
+- Tests: tests/workbench/source-sim.mjs (12 checks: the picker, HOME, EXT notes out, EMPTY none, kind 8 values 2 and
+  3, NEEDS / FREE and the offer, a second simulator given these settings and project draws the same HOME);
+  tools/linux/hw/run-source.py + source-pages.mjs (device; rc-validate v0.39 step `source`, required by the gate);
+  run-screen.py v0.2 and screens.mjs v0.4 give the simulator the device's settings (kind 8) and project (kind 3),
+  read only, before any picture is compared.
+- Flash: app image 498180 bytes, margin 21277 (+1696 against tabby-v1.7.2), 5917 above the reserve.
+- docs/manual/screens: the simulator's pictures (the SOURCE page changed); the candidate's device run makes the
+  device's pictures, adopted when they match.
+
+### 75.3a tabby-v1.7.2 promoted from candidate 5 (2026-12-06)
+
+The owner, 2026-12-06: promote candidate 5 now, without the soaks; the release notes record that the owner accepted
+skipping the screen step and the soaks, because it fixes clip loss in the live release. Standing rule from then on: a
+fix for a data-loss fault in the release on the main page is promoted as soon as its device tests pass; the soaks follow
+in the next release. The acceptance is in tools/linux/compare-accept.json (rows screen, soak, soak-lead, soak-song and
+their tables). The notes were written after the device run, so device-gate.py v0.2 lets HEAD follow the tested commit by
+commits that change only release notes, BUILD.md, the acceptances and the gate itself; the firmware build id is the
+tested one (736e6545704c5087) and the suite ran again on the promoted commit.
+
+### 76.1 tabby-v1.7.3 candidates 1 and 2 (2026-12-06)
+
+- Candidate 1 (14:00): tag only, no page, no device contact: make rc could not move gh-pages, because the promotion of
+  tabby-v1.7.2 had left the worktree build/gh-pages in firmware-clipv3 (clean, equal to origin/gh-pages; removed).
+- Candidate 2 (205c3f7, 14:08): backup, install by the normal update path, every step passed but two:
+  - source (the owner's order, point 4) PASS 10 of 10 on the device.
+  - screen 44 of 47: SOURCE and SOURCE playing (the simulator showed its own 3072K free: the screen step did not give
+    it the device's free memory) and PARA playing (the meters, which follow the audio, were not masked there; with the
+    owner's song playing they move). Tools fixed: run-screen.py v0.3 reads {19, 10}, screens.mjs v0.5 sets the
+    simulator's engine limit, tour 0.6 masks the meters on para-playing. Checked offline on candidate 2's pictures with
+    the 20K the device showed: 47 of 47.
+  - barline: one scene press sent 0.6 ms after the line (its send began 0.45 ms before it) waited a cycle; 58 of 59
+    inside the 3 ms window landed. No earlier release run had a miss inside the window. Not yet a fault (one sample, no
+    second tool): candidate 3 runs it again; a second miss is traced.
+- The manual keeps the simulator's pictures (a blank project): the device now holds the owner's project, which is not
+  put in a published manual. The screen step proves the device draws what the simulator draws in the device's state.
+
+### 76.2 tabby-v1.7.3 released from candidate 3 (2026-12-06)
+
+- Candidate 3 (5f59399, the same firmware build d27a6631accf6ee5 as candidate 2): every step passed on the device,
+  among them source 10 of 10, barline (candidate 2's single miss inside the window did not come again: not a fault),
+  screen 47 of 47 in the device's own state (the owner's project), and the three soaks (19 + 19 segments, 9 Meridian
+  passes, 0 bad). Backup, restore and verify: the owner's data as it was.
+- Tables against tabby-v1.7.2 candidate 5: 0 rows worse. Released 20:58 by the owner's order of 2026-12-06 (run the full
+  candidate flow and promote by the usual rules).
+- To be found (compare-runs section 5, against tabby-v1.7, the release before last; tabby-v1.7.2 ran no soaks, so they
+  came in with tabby-v1.7.2 or tabby-v1.7.3, or with the device's state): the Meridian soak's CPU guard acted 81 times
+  (before 0), the device's own latest send 6.35 ms (before 2.76), 5.34 ms while a song ran (before 4.12), the Wrong Room
+  worst running send 2.46 ms (before 1.61), the USB clock span after a stop 1.61 ms (before 1.07). tabby-v1.7 was
+  measured with a blank project and all eight tracks on their default engines; the device now holds the owner's project
+  (PLUCK on track 3, tracks 4 to 7 EXT). First step: the same soak in the simulator's CPU count with both states.
+- The release flow left build/gh-pages behind twice (in firmware-clipv3 after tabby-v1.7.2, here after tabby-v1.7.3);
+  the next candidate in another worktree then cannot move gh-pages. Removed by hand both times; release-flow.sh should
+  remove it after make promote.
+
+### 76.3 The CPU guard in the Meridian soak: the owner's project, not the code (2026-12-06)
+
+The owner's order (point 3): settle on the device whether tabby-v1.7.3's Meridian soak (the CPU guard about 80 times
+a pass; tabby-v1.7: none) comes from the owner's project or the code. tools/linux/hw/run-cpu-ab.py (v0.2), on tabby-v1.7.3,
+each run with a Full backup first and the owner's project put back and verified after (sources, workspace and settings
+byte for byte, Verify PASS 44 items, every run):
+
+| Device state (Meridian Fault, 1532 notes a pass) | CPU guard a pass | render peak |
+| --- | --- | --- |
+| the owner's project (T1 303 SAW, T2 PIANO 1, T3 PLUCK, T4-7 EXT, T8 808 KIT), 6 passes | 80, 80, 81, 80, 80, 81 | 1.28-1.33 ms |
+| a blank project, 7 engines (PSG on EXT), 6 passes | 0 in each | 1.18 ms |
+| the owner's project, T1 on EXT | 0 | 0.61 ms |
+| the owner's project, T2 / T3 / T8 on EXT | 80 / 79 / 80 | 1.22-1.35 ms |
+| the blank project with T1 a 303 (its default sound) | 79 | 1.24 ms |
+
+The song's track 1 is long chords (up to 6 notes held, 2.2 s on average; every other part holds 2 or 3). On a 303 that
+part makes the guard take voices back; on PIANO 1 (the blank project's track 1) it does not. It is the 303 engine with
+that part, not the owner's 303 SAW sound and not the code. In every pass every note went out on DIN and USB on time,
+no underrun (no click or gap in the audio). The 6.35 ms send of candidate 3 was once, with the song stopped, during a
+command from this computer; while playing, the device's own latest send was 2.1 to 2.8 ms in every run.
+
+Found on the way:
+- An upload of a workspace (kind 3) also sets each engine track's engine (EXT stays EXT): a source set before an upload
+  is undone by it. run-cpu-ab --blank-after sets sources after the upload (one run before that is void:
+  cpu-ab-run3-invalid.json).
+- The SDK refuses an engine (code 72 = -8) when the app's heap still has room: a blank project's eight engines
+  (PLUCK, 2 x 808, 2 x DX7, 2 x 303, PSG) do not load one by one (PSG refused with 34 KB free), while PLUCK, 3 x 808 and
+  4 x PSG load (57 KB). Not a byte budget then; likely the SDK's voice pool (struct fm1_render_stats.voice_capacity).
+  The SOURCE page's FREE (the heap) cannot foresee it, so its NEEDS / FREE line can contradict itself: to be fixed in the
+  next release (the owner's order of 2026-12-06, point 3).
+
+### 76.4 tabby-v1.7.4: turning a track on brings its last engine back first (2026-12-07)
+
+The owner's order of 2026-12-06 (after 76.3): find the real limit, make the SOURCE page show it in the terms it refuses by,
+and make the won't-fit message name what to free. On the device (tabby-v1.7.3; each probe ends with the owner's sources
+and workspace put back and read again; scratch probes, results in overnight/v25-cpu/engine-limit*.json):
+
+- Not voices: the device's voice capacity (command 18) moves between 56 and 88 with no relation to the engines loaded.
+- Not a byte budget: PLUCK x 2, PSG x 2, 303 x 2, DX7 x 2 load (82 KB); a blank project's eight engines load when PSG
+  comes before the 303s and do not when it comes last; after PLUCK, 808 x 2, DX7 x 2, 303 x 2 (in that order) no
+  eighth engine of any kind loads on T3 (code 72 = -8; the DX7 try left 2 KB free).
+- The cause: T3's project row held PLUCK (the owner's T3). Turning an OFF (EXT / EMPTY) track on brings its last engine
+  back first (app/track_session.inc; app/instrument.h "its project row remains available for later restoration"),
+  then changes it: for a moment both are in memory. Proof: with the same 34304 bytes free, PSG on T3 (row: PLUCK) code
+  72, PSG on T2 (row: DX7) loads; with 97 KB free PSG on T3 loads.
+- Found with it (tabby-v1.7.3): a refused turn-on left the track on the engine that had come back (EXT became PLUCK).
+- The {19, 8} largest-block probe is not to be trusted: it answers 64 KB while {19, 10} counts 49664 bytes free in all
+  (raw replies [6, 0, 1] and [6, 0, 194, 0, 0], four reads). Not used by the page; left for a later look.
+
+The change (CONTROL-MAP 23.4): the SOURCE page and the NEEDS box count the returning engine (TAKES 34K NEW SOUND, PLUCK
+RETURNS FIRST, ITS SOUND for the track's own last engine; NO ROOM IN ONE PIECE when refused with room enough); the offer
+is the smallest engine that frees enough; a refused turn-on goes back to OFF with the EMPTY mark as it was
+(app/project.c); {19, 9} also returns each track's project-row engine (32 bytes). Two lines that ran off the right edge
+since tabby-v1.7.3 shortened (TAKES 33K NEW SOUND, NOTES: MIDI OUT). Help chapter 00 gained the tabby-v1.7.3 entry it
+lacked. Tests: source-sim 16 checks (4 new); run-source.py v0.2 step 4b on the device.
+
+Audibility of the CPU guard (the owner's order; tools/linux/hw/run-guard-audio.py, 2026-12-06 23:53): the AUDIO4c inputs
+are silent (-180 dBFS on all 8), the SMK-37's own USB audio was recorded (-31 dBFS). Track 1 on the 303: figures
+(cuts, within 100 ms of a T1 chord, median level step at a cut dB, drops over 3 dB, random median dB, random share over
+3 dB, level A dBFS, level B dBFS): 80 71 -0.3 2 -0.08 0.033 -23.7 -23.8. Track 1 on EXT: 0 guard actions. The owner's project put back (T1 on the 303),
+read again and Verify PASS.
+
+### 76.5 A gap in the device test of the sound source (2026-12-07)
+
+run-source.py v0.1/v0.2 went on to steps 3 to 5 (two tracks to EXT, the engine that did not fit loads, HOME and SOURCE
+against the simulator) only when two tracks had taken PLUCK before the memory ran out; on the owner's project (free about
+50 KB) only one does, and the steps were skipped without a FAIL: tabby-v1.7.3 candidates 2 and 3 and tabby-v1.7.4
+candidate 2 report "10 of 10" without them. The simulator test (source-sim.mjs) covered them; the device did not. The
+report of 2026-12-06 said otherwise: corrected. v0.3 frees tracks largest first until the engine loads, builds the
+returning-engine case of 23.4 itself, and fails a step that cannot run. tabby-v1.7.4 is promoted from a candidate that ran
+v0.3.
+
+### 76.6 tabby-v1.7.4 candidate 2: the program test could not open the DIN port (2026-12-07)
+
+Every step passed but one: run-program.py died at its start, snd_rawmidi_open of the H4MIDI DIN port "Device or resource
+busy" (the browser of the step before, the song write, had not yet let go of it; the port was free a minute later). The
+same cause as tabby-v1.3-rc1 on the SMK-37 port, fixed for Link in tabby_link v0.28; the DIN Monitor lacked it. tabby_link
+v0.36: the Monitor asks again for 20 s too. Not a device fault: no command reached the device in that step. Candidate 2 is
+not promoted anyway (76.5); page notes for candidates 1 and 2.
+
+### 76.7 tabby-v1.7.4 candidate 3: the sound-source test's pictures (2026-12-07)
+
+Every step passed but source: after steps 3 and 4 (which passed on the device for the first time) step 5 asked for the
+screen copy (15 bands, about 29 KB) with about 24 KB free: code 72, the test died and 4b did not run. Run alone on the
+same build (after a Full backup) a second fault showed: the copy was read without being frozen (code 71); step 5 had never
+run anywhere but in the simulator. And the put-back ran with the copy still holding its memory, so tracks 1 and 2 stayed
+EXT: put back by hand at once (the copy off, 303 and DX7 set, a Full restore from the backup, Verify PASS 44 items, the
+sources read again over the USB command: 303 DX7 PLUCK EXT EXT EXT EXT 808). run-source.py v0.4: other tracks to EXT
+until the copy fits, freeze before each read, the copy off before the put-back. Run alone again: 18 of 18, among them
+HOME and SOURCE equal to the simulator's in the device's state and 23.4 on the device (PSG on T3, last PLUCK, refused with
+23808 free, 34078 needed, the track stays EXT; loads with 57088 free); Verify PASS. Candidate 4 runs the whole flow.
+
+### 76.8 tabby-v1.7.4 candidate 4: the test computer's USB hub dropped (2026-12-07)
+
+Every step passed (sound source 18 of 18 in the flow, screen 47 of 47, the three soaks, restore and Verify) except
+timing-pages and actions-plays. At 08:59:42, during the 1-line MIXER run, the kernel log shows the GenesysLogic hub on
+port 1-2 disconnecting with everything on it (the SMK-37, the Logitech receiver, the hub on 1-2.4), re-found a second
+later; nothing logged before it (no over-current, no power event). The tool died on the vanished port (errno 19) with
+song 16 playing; the next runs' remote PLAY was refused (op 2 while a song plays: GROOVE_PROJECT_INVALID,
+app/transfer.c), as designed; the soak steps stop the song first and passed. Second tool: the device's own uptime at
+10:53 was 10.64 h (since the candidate 2 install): the device did not restart. Not a device fault. Candidate 5 runs the
+whole flow again on the same build.
+
+### 76.9 tabby-v1.7.4 candidate 5: every device step passed; held by one comparison row (2026-12-07)
+
+All 42 steps PASS (sound source 18 of 18, screen 47 of 47, the three soaks 0 bad, restore and Verify). The comparison
+with tabby-v1.7.3 (candidate 3's run) found one row WORSE: wrongroom-lead-NN fg/late_max_ms, 4 of 19 plays over 2.59 ms
+(1.59 to 6.15 ms; v1.7.3: 0 of 19, max 2.52). Each is a single send (the top bin holds 1 of about 10,200 per play); in
+the same plays the device's own worst send while running was 1.57 to 1.79 ms, no flash, transfer or remote command
+within 30 s; the DIN and USB bands and the 0-bad count are fine. The same build over candidates 2 to 5: 3, 1, 1, 4 = 9 of
+76 plays over 2.59 ms; v1.7.3 over candidates 2 and 3: 1 of 38 (6.83 ms in candidate 2). One-sided Fisher p = 0.09.
+None of the v1.7.4 code runs in that soak (git diff 5f59399 97eae4a -- app/: the SOURCE branch of edit_page_draw, the
+refusal banner, the offer after a source change, {19, 9}); only the code's layout moved. Not promoted: accepting a
+WORSE row is the owner's (compare-accept.json). Asked in the report (5.1) with a recommendation to accept and trace it.
+Addendum (15:45): all sends of the lead soak counted (fg/late_bins, about 194,000 a run): v1.7.4 candidates 2 to 5 and
+v1.7.3 candidates 2 and 3 have the same spread (6.67 to 6.87 % in the upper three bins); in the two highest bins v1.7.4 has
+13 + 3 = 16 sends in four runs (4 a run), v1.7.3 17 + 2 = 19 in two (9.5 a run; 16 of them in its release run). The row
+that held the candidate (plays whose single worst send passed 2.59 ms) turns on one or two sends a play. The step up is
+tabby-v1.7 to tabby-v1.7.3 (0.90 % to 6.7 %: the CARRIED row; the owner's project on the device against a blank one).
+Accepted by the owner on 2026-12-08 (compare-accept.json, the release notes): the row is on EVENT LEAD, off by default,
+inside the soak's limits. Owner's standing rule of the same day: such a row (a feature off by default, inside its limit)
+is accepted, recorded and promoted without asking; stop only when a default got worse, a limit fails or a gate rule
+would change. The cause of the single late sends is looked for in the next release; nothing is held for it.
+
+### 76.10 tabby-v1.7.4 released from candidate 5 (2026-12-08)
+
+The first TABBY_PROMOTE_ONLY run after the acceptance tagged a5b99c1 (the notes commit) and pushed the tag, then make
+promote refused at its suite gate (the suite had passed on 97eae4a, the candidate's commit). The tag is right (the
+candidate's firmware; the commit after it changed docs only, allowed by the device gate) and stays. make suite
+DISPLAY_VERSION=tabby-v1.7.4 passed on a5b99c1; the flow's own last steps were then run by hand as the release session
+(fetch gh-pages, make promote, the gh-pages worktree removed, ../firmware fast-forwarded): the main page, builds/tabby-
+v1.7.4/ and the GitHub release. release-flow.sh v0.8 asks the suite gate before it tags.
+
+### 76.11 The EVENT LEAD soak's late single sends: the ACTIONS page at the stop (2026-12-08)
+
+The owner's order with 76.9: look for the cause in the next release, hold nothing. Found from the data on disk (v1.7.3
+candidates 2 and 3, v1.7.4 candidates 2 to 5: 228 soak plays, lead and plain), no device writes.
+- **Only ACTIONS.** Every send of 4 ms or more in those plays (v1.7.3: 4, v1.7.4: 7) was in a play that showed ACTIONS,
+  with EVENT LEAD on and off alike (plain soak: v1.7.3 3 of 16 ACTIONS plays, v1.7.4 4 of 28; lead: 1 of 6, 3 of 12). The
+  lead row of 76.9 was this page's share falling in the lead soak; EVENT LEAD has nothing to do with it.
+- **Not while playing: at the stop.** run-15 reads the worst-send record while the song plays and the F + G page 0.5 s
+  after its stop; the record's worst send while running was 1.56 to 1.79 ms in every one of those plays, the F + G
+  figure 6 to 7.6 ms. The second tool: the USB capture's clock bytes (the clock goes on after the stop). Clock bytes
+  3 ms or more late: ACTIONS 9 of 36 plays, all within 60 ms of the stop (up to 6.7 ms); every other page 0 of 192;
+  0 while playing on any page.
+- **Cause** (app/diag.c ct_diag_storage_lines): the page's two storage lines are not worked out while the transport
+  runs (tabby-v1.3, 67.5); after a 2-minute song they were 2 s old at the stop, so the first pass after it worked them
+  out "whatever is due" (the 2 s bound), about 6 to 7 ms (the stopped record of the one-page timing runs: 3.49 and 4.22 ms
+  late on ACTIONS, the pass before 6.1 to 6.5 ms earlier; the screen hook's longest call on ACTIONS 9.3 to 11.1 ms in
+  every lead play there, 1.5 to 2.8 ms on the other pages in candidate 5), over the next clock byte. The 6 ms window before a due event was
+  shorter than the read as well.
+- **Fix** (tabby-v1.7.5, released 2026-12-10, 76.12): the time the transport runs does not count as waiting (the stop starts the
+  500 ms wait anew), and the window is the read's own last time plus 1.5 ms (6 ms at least). Nothing changes while a
+  song plays. make check, lint (no new finding) and test-fast pass; the device check is the next release's soaks
+  (the ACTIONS plays: no send of 3 ms or more at the stop).
+
+### 76.12 tabby-v1.7.5 released from candidate 1: the ACTIONS fix on the device (2026-12-10)
+
+Candidate 1 (commit 29437d7, build `8d3244aaa6f64c15`; the fix is 40183ed): suite, candidate page, a Full backup, one
+install by the normal update path (10 s, identity checked), all 42 steps PASS, Verify after the put-back 44 items
+identical. Soaks: plain 40 min 19/19, EVENT LEAD 40 min 19/19, Meridian 9 passes in 30 min, 0 bad.
+- **The device's own figure** (fg, read 0.5 s after each stop, so it holds the stop): EVENT LEAD soak, latest single
+  send 1.92 ms (tabby-v1.7.4: 6.15 ms; plays with a send of 2 ms or more 0 of 19, before 6 of 19); plain soak 2.68 ms
+  (before 2.67), its four plays with a send of 2 ms or more on SONG, ACTIONS (2.68), CLIPS and OVERVIEW, none at 4 ms.
+  The five one-line ACTIONS plays: no send of 2 ms or more (tabby-v1.7.4: one, 2.41 ms).
+- **The second tool** (the USB capture's clock bytes in the 60 ms after the stop, each against a line of the median
+  clock period after the stop): ACTIONS plays with a clock byte 3 ms or more late 0 of 6, the latest 2.61 ms
+  (tabby-v1.7.4 candidate 5, the same soaks: 2 of 6, up to 5.70 ms); every page every play under 3 ms (before, one MIX
+  play at 3.29 ms by this rough line). The one-line timing plays are left out: they save after the stop.
+- **Against tabby-v1.7.4** (compare-runs, 872 rows): 0 rows worse; the EVENT LEAD soak's fg/late_max_ms row, accepted
+  for tabby-v1.7.4 (76.9), now 0 of 19 plays over its line (before 3 of 19). One LOOK, as in tabby-v1.7.4: two bar-line
+  presses at 14.3 and 13.6 ms after the line waited for the next line; between 3 and 24 ms either outcome is right
+  (run-barline v0.5), and the fix does not touch launches. Against tabby-v1.7.3: 0 rows worse.
+- Promoted with TABBY_PROMOTE_ONLY=1: tag tabby-v1.7.5, the main page, builds/tabby-v1.7.5/, the GitHub release.
+
+<!-- classic-tabby/record (the tabby-v1.8 menu and the stock-based layout), merged with the released line on 2026-12-10: its sections 76 and 77 are numbered 77 and 78 here. -->
+
+## 77. tabby-v1.8: INIT PROJECT, DELETE SONG, DELETE PROJECT, the song's name, pad feel, the documents (2026-12-03)
 
 Three requests of the owner while the SMK-37 was away from this computer (it is with him to play; no device or H4MIDI
 work until he says it is back). Built and tested on this computer and in the simulator only.
@@ -8288,7 +8582,7 @@ suite; docs/DEV_CHECKS.md). The guide's page generator learned tables (guide-htm
 
 Image 499652 bytes, margin 19805 (4445 above the reserve).
 
-## 77. tabby-v1.8: the menu; STEP's octave, notes and drums; the pad settings in a Full backup (2026-12-03)
+## 78. tabby-v1.8: the menu; STEP's octave, notes and drums; the pad settings in a Full backup (2026-12-03)
 
 The owner, playing the SMK-37 away from this computer: "The panel is unusable without the guide in hand. Build a real
 menu system." (with the STEP request of the same evening folded in). The tree is CONTROL-MAP 21, written before the code.
