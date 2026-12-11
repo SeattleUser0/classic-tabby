@@ -296,7 +296,7 @@ static unsigned song_select, song_row_page; /* SONG page: selected song, pads = 
  * (the page then shows what the song state says). The page numbers are this file's enum. */
 /* Task 17 Goal 4 (docs/CONTROL-MAP.md): the CLIPS page (TRACK_LAUNCH): the pad bank of 16 clip places, the selected
  * clip per track (SONG_NONE: none), the pad being held (long press = select only) and the page BT returns to. */
-static unsigned clip_bank, clips_return;
+static unsigned clip_bank;
 static unsigned pad_bank_return;   /* tabby-v2.0: the page PAD BANK came from (the PLAY bank); OVERVIEW is 0 */
 static uint8_t clip_select[8] = {SONG_NONE, SONG_NONE, SONG_NONE, SONG_NONE, SONG_NONE, SONG_NONE, SONG_NONE, SONG_NONE};
 static uint8_t clip_hold_pad = 255, clip_hold_queued, clip_hold_track;
@@ -382,6 +382,8 @@ static uint8_t encoder_speed[7];
  * section 7; Bluetooth settings are set from the workbench through transfer command 24).
  * Only the link-loss watch (ble_was_linked) remains of the BLE page state. */
 static unsigned glo_down, glo_used, ble_was_linked;
+/* tabby-v2.0 (docs/CONTROL-MAP.md 22.6): GLOBE held shows the global settings, SEQ held SEQ SETTINGS, each until let go */
+static uint8_t globe_shown, globe_return, globe_seq, seq_used, seq_shown, seq_return, patch_return;
 static int source_result;
 static uint32_t health_output;
 static uint32_t health_at, health_underruns, health_dropped, health_adapted, health_dma;
@@ -969,13 +971,13 @@ static __attribute__((noinline)) void sync_draw(const struct groove_view *v)
         if (peak) { decimal(line + 4, (int)peak, 4); line[8] = ' '; decimal(line + 13, (int)vel, 3); }
         plain_text(4, 172, line);
         dim_text(4, 200, "DEVICE SETTING");
-        dim_text(4, 218, "< BACK  PATCH MENU");
+        dim_text(4, 218, globe_shown ? "> SYNC  LET GO: BACK" : "< BACK  GLOBE MENU");
         return;
     }
     if (seq_page == SEQ_MIDI_TRACK) {
         dim_text(4, 172, "IN: RECEIVE CHANNEL");
         dim_text(4, 190, "OUT: SEND CHANNEL");
-        dim_text(4, 218, "K5 TRACK  SEQ: SYNC");
+        dim_text(4, 218, "K5 TRACK");
         return;
     }
     param_row(166, "K7", "KEY OUT", groove_midi_setting(track, 4) ? "ON" : "OFF", TEXT);
@@ -1051,7 +1053,7 @@ static __attribute__((noinline)) void project_draw(void)
         cache->hint_cache = 1U;
         dim_text(4, 76, "K1 CURSOR K2 LETTER");
         dim_text(4, 126, "K5/K7 CHOOSE SLOT");
-        dim_text(4, 222, "< BACK  PATCH MENU");
+        dim_text(4, 222, "< BACK  GLOBE MENU");
     }
     sig = (unsigned)(project_result + 16) | (project_operation << 16);
     if (cache->row_cache[1] == sig) return;
@@ -1087,7 +1089,7 @@ static __attribute__((noinline)) void preset_draw(void)
     plain_text(4, 152, "> SAVE");
     dim_text(4, 170, "PADS 1-16: LOAD");
     if (project_result) big_text(4, 198, project_result == GROOVE_PROJECT_EMPTY ? "EMPTY SLOT" : "LOAD FAILED", AMBER);
-    else { dim_text(4, 200, "< BACK  PATCH MENU"); dim_text(4, 218, "PATCH + >: UNDO"); }
+    else { dim_text(4, 200, "< BACK  GLOBE MENU"); dim_text(4, 218, "PATCH AGAIN: BACK"); }
 }
 static __attribute__((noinline)) void effects_draw(void)
 {
@@ -1098,7 +1100,7 @@ static __attribute__((noinline)) void effects_draw(void)
         erase(0, 34, 240, 26);
         erase(0, 168, 240, 72);
         big_text(4, 35, effects_page == 2 ? "FX DELAY" : effects_page ? "FX SHARED" : "FX TRACK", ACCENT);
-        plain_text(4, 172, effects_page == 2 ? "SEQ: TAP TEMPO" : effects_page ? "ALL TRACKS" : source_names[frame_views[track].type]);
+        plain_text(4, 172, effects_page == 2 ? "ARP+TAP: TEMPO" : effects_page ? "ALL TRACKS" : source_names[frame_views[track].type]);
         dim_text(0, 196, "K6: TRACK/SHARED/DLY");
         dim_text(4, 214, "K5 TRACK");
     }
@@ -1661,7 +1663,7 @@ static __attribute__((noinline, cold, minsize)) void boot_draw(void)
 static __attribute__((noinline, cold, minsize)) void draw_page_body(const struct fm1_ble_status *ble)
 {
     (void)ble; /* Task 06 (a): the BLE page is gone */
-    unsigned visible = boot_active ? STARTUP : glo_down && glo_used ? MIX : page;
+    unsigned visible = boot_active ? STARTUP : page;
     if (visible != cache->shown_page) {
         memset(cache, 0xff, sizeof *cache);
         cache->shown_page = visible;
@@ -1814,7 +1816,6 @@ static const char *banner_text(void)
 {
     if (boot_active) return NULL;
     if (notice) return notice;
-    if (glo_down && glo_used) return NULL;
     if (page == ACTIONS && action_confirm) return confirm_prompt();
     if (page == SOURCE && source_result) {
         /* tabby-v1.7.3 (docs/CONTROL-MAP.md 23): what the engine needs, what is free, and the track > would switch to EXT */
@@ -1876,9 +1877,9 @@ static void draw_page(const struct fm1_ble_status *ble)
     if (boot_active || (paint_rendering && paint_top >= 32)) return;
     uint32_t since = 0;
     unsigned active = 1;
-    if (glo_down && !glo_used) since = glo_ms;
+    if (glo_down && !glo_used && !globe_shown) since = glo_ms;
     else if (arp_down && !arp_long) since = arp_ms;
-    else if (seq_down) since = seq_ms;
+    else if (seq_down && !seq_used && !seq_shown) since = seq_ms;
     else active = 0;
     unsigned width = active ? (unsigned)clamp((int)(frame_time - since), 0, 600) * 224U / 600U : 0;
     if (cache->hold_cache == width) return;
@@ -1999,7 +2000,7 @@ int ct_screen_shot(unsigned what, unsigned offset, uint8_t *out)
 }
 static void draw(const struct fm1_ble_status *ble)
 {
-    unsigned visible = glo_down && glo_used ? MIX : page;
+    unsigned visible = page;
     frame_time = fm1_millis();
     if (boot_active) {
         boot_phase = (frame_time - boot_started) / 120U;
@@ -2313,10 +2314,11 @@ static const char *const menu_project[] = {"LOAD", "SAVE", "INIT", "DELETE"};
 static const char *const menu_song[] = {"SAVE", "RENAME", "SETTINGS", "NEW", "DELETE"};
 static const char *const menu_sound[] = {"SOUND SOURCE", "DX7 QUICK EDIT", "ARP", "EFFECTS"};
 static const char *const menu_midi[] = {"SYNC / MIDI", "MIDI TRACK", "SEND SETUP", "PLAY FOCUS"};
-static const char *const menu_shortcuts[] = {"KB = KNOB BANK", "BT: CLIPS", "SCALE: CLIPS/SCENES", "SEQ: SYNC / MIDI", "GLOBE: MIXER",
-    "FX ON CLIPS: SETTING", "PARA ON CLIPS: STEP", "SEQ+PARA: ACTIONS", "KB+PAD 1-8: TRACK", "KB+PAD 9-16: MUTE", "CHORD: TO SCENES",
-    "KB+CHORD: ALL SCENES", "KB+SEQ: MIDI TRACK", "KB+PATCH: SOURCE", "KB+NOTE RPT: FOCUS", "KB+REC: QUANTIZE", "KB+OCT STEP: SHIFT",
-    "PATCH+PLAY: STOP ALL", "PATCH+SEQ: TAP BPM", "NOTE RPT: REPEAT", "RPT+PAD 9-12: LOOP", "PARA+K1 SCENE: MOVE",
+static const char *const menu_shortcuts[] = {"KB = KNOB BANK", "KB+FADER: PAD BANK", "SEQ: EDIT THE CLIP", "SEQ HELD: SETTINGS",
+    "GLOBE: MENU", "GLOBE HELD: GLOBAL", "PATCH: PROJECTS", "FX ON CLIPS: SCENES", "KB+FX: TRACK SCENES", "PARA ON CLIPS: STEP",
+    "SEQ+PARA: ACTIONS", "KB+PAD 1-8: TRACK", "KB+PAD 9-16: MUTE", "KB+SEQ: MIDI TRACK", "KB+PATCH: SOURCE",
+    "KB+NOTE RPT: FOCUS", "KB+REC: QUANTIZE", "KB+SCALE STEP: PADS", "KB+CHORD STEP CLEAR", "KB+OCT STEP: SHIFT",
+    "GLOBE+PLAY STOP ALL", "PATCH+SEQ: TAP BPM", "NOTE RPT: REPEAT", "RPT+PAD 9-12: LOOP", "PARA+K1 SCENE: MOVE",
     "FX TWICE: DEL SCENE", "FX+KEY TAKE: ERASE", "SEQ PLAY, SEQ REC"};
 #define MENU_N(a) ((unsigned)(sizeof a / sizeof a[0]))
 static const char *track_sound_name(unsigned t)
@@ -2535,6 +2537,12 @@ static unsigned go_back(void)
     page = music_page = OVERVIEW;
     return 1;
 }
+unsigned ct_screen_remote_enter_ok(void)
+{
+    if (page != MENU) return 0;
+    const struct menu_frame *f = &menu_stack[menu_depth - 1];
+    return f->level != M_ASK && !(f->level == M_SONG && f->sel == 0);
+}
 static void menu_open(void)
 {
     menu_from = (uint8_t)(page == MENU ? OVERVIEW : page);
@@ -2574,7 +2582,41 @@ static void menu_draw(void)
         text(4, y, line, 2, i == f->sel ? ACCENT : TEXT, bg);
     }
     plain_text(4, 200, f->level == M_SHORTCUTS ? "K5 SCROLL" : "K5 SCROLL  > ENTER");
-    dim_text(4, 218, "< BACK  PATCH CLOSE");
+    dim_text(4, 218, "< BACK  GLOBE CLOSE");
+}
+/* tabby-v2.0 (22.5, 22.6 5): the clip editor (DRUM EDIT on a drum track) on the track's clip at a place; may_new makes
+ * a clip on an empty place. Also EDIT on CLIPS. */
+static void clip_editor_open(unsigned place, unsigned may_new, uint32_t now)
+{
+    int r = place < SONG_CLIPS ? song_edit_open(track, place) : SONG_EMPTY;
+    if (r == SONG_EMPTY && place < SONG_CLIPS && may_new) { r = song_clip_new(track, place); if (!r) announce("NEW CLIP", now + 1500U); }
+    if (r == SONG_BUSY) { announce(busy_text(), now + 2500U); r = 0; }
+    if (r == SONG_EDIT_SHARED) announce("CLIP SHARED BY ANOTHER TRACK", now + 2000U);
+    else if (r) announce(r == SONG_EMPTY ? "SELECT A CLIP FIRST" : "BLOCK READ ERROR", now + 2000U);
+    else { page = CLIP_STEPS; step_bar = 0; step_sel = 255; step_cursor = 0; step_pads_toggle = groove_pad_count(track) ? 3 : 0; step_keys = step_entered = step_move = 0; cache->shown_page = ~0U; }
+}
+/* The place SEQ works on: the selected clip, else the one the track plays, else its first clip, else place 1 */
+static unsigned seq_place(void)
+{
+    if (song_loaded() == SONG_NONE) (void)song_load(song_select);
+    struct song_status st; song_status_read(&st);
+    const struct song_model *mdl = song_model_current();
+    if (st.song != song_select || !mdl) return SONG_NONE;
+    unsigned place = clip_select[track] < SONG_CLIPS ? clip_select[track] : song_row_place(track, st.track_row[track]);
+    for (unsigned p = 0; place >= SONG_CLIPS && p < SONG_CLIPS; ++p) if (mdl->clip[track][p]) place = p;
+    return place < SONG_CLIPS ? place : 0U;
+}
+static void seq_settings_open(uint32_t now)
+{
+    struct song_edit_info ei; song_edit_info(&ei);
+    unsigned editing = page == CLIP_STEPS && ei.active;   /* on the STEP page: its clip; elsewhere the selected one, as FX on CLIPS did */
+    unsigned place = editing ? ei.place : seq_place();
+    if (!editing && place < SONG_CLIPS) {
+        int r = song_edit_open(track, place);
+        if (r == SONG_BUSY) announce(busy_text(), now + 2500U);
+        else if (r == SONG_EDIT_SHARED) announce("CLIP SHARED BY ANOTHER TRACK", now + 2000U);
+    }
+    setup_open(place);
 }
 static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                           const struct fm1_ble_status *ble)
@@ -2586,8 +2628,8 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     previous_buttons = controls->buttons;
     previous_keys = controls->keys;
     blocked_keys &= controls->keys;
-    /* tabby-v1.8 (docs/CONTROL-MAP.md 21.1): PATCH is MENU when it is let go and nothing else was pressed or turned while it
-     * was down; held with another control it does only what that combination did before */
+    /* tabby-v2.0 (docs/CONTROL-MAP.md 22.6, 4): PATCH is PROJECTS when it is let go and nothing else was pressed or turned
+     * while it was down (tabby-v1.8: the menu, now GLOBE); held with another control it does only that combination */
     static uint8_t patch_down, patch_used;
     unsigned patch_menu = 0;
     if (pressed & BUTTON(HOME)) { patch_down = 1; patch_used = 0; }
@@ -2616,20 +2658,31 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     if (pressed & BUTTON(ARP)) {
         arp_down = 1; arp_long = 0; arp_ms = now;
     }
-    if (!(controls->buttons & BUTTON(SEQ))) seq_down = 0;
-    if (pressed & BUTTON(SEQ)) {
-        seq_down = 1; seq_ms = now;
+    /* tabby-v2.0 (docs/CONTROL-MAP.md 22.6, 5): SEQ tapped opens the selected track's clip editor; held 0.6 s, SEQ SETTINGS
+     * (the CLIP SETTING page) until it is let go; held with a pad or another button it does only that */
+    if (pressed & BUTTON(SEQ)) { seq_down = 1; seq_ms = now; seq_used = seq_shown = 0; }
+    if (seq_down && (controls->buttons & BUTTON(SEQ)) && ((pressed & ~BUTTON(SEQ)) || key_down)) seq_used = 1;
+    if (seq_down && !(controls->buttons & BUTTON(SEQ))) {
+        seq_down = 0;
+        if (seq_shown) { if (page == CLIP_SETUP) page = seq_return; seq_shown = 0; cache->shown_page = ~0U; goto controls_done; }
+        if (!seq_used && now - seq_ms < 600U && page != CLIP_STEPS) {
+            unsigned place = seq_place();
+            if (place >= SONG_CLIPS) announce("NO SONG - MENU: SONGS", now + 2000U);
+            else { clip_select[track] = (uint8_t)place; clip_editor_open(place, 1, now); }
+            goto controls_done;
+        }
     }
-    if (page == OVERVIEW || page == STEPS) music_page = page;
+    if (seq_down && !seq_used && !seq_shown && now - seq_ms >= 600U) { seq_shown = 1; seq_return = (uint8_t)page; seq_settings_open(now); goto controls_done; }
+    if ((page == OVERVIEW || page == STEPS) && !globe_shown) music_page = page;
     /* Task 12 A2: REC (step and live recording, the REC+K1 seek) left with the step editor;
      * REC only says so (handled below). */
     /* Emergency stop has the same meaning in every modal page. */
-    if ((controls->buttons & (BUTTON(HOME) | BUTTON(LEFT))) && (controls->buttons & BUTTON(PLAY)) && (pressed & (BUTTON(HOME) | BUTTON(LEFT) | BUTTON(PLAY)))) {   /* tabby-v1.8: < held too, as before */
+    if ((controls->buttons & (BUTTON(GLO) | BUTTON(LEFT))) && (controls->buttons & BUTTON(PLAY)) && (pressed & (BUTTON(GLO) | BUTTON(LEFT) | BUTTON(PLAY)))) {   /* tabby-v2.0 (22.6, 7): GLOBE held + SEQ PLAY (was PATCH); < held too */
         blocked_keys |= controls->keys;
         if (!post(0xff, 0, 0, 1)) return 0;
         memset(key_note, 0xff, sizeof key_note); project_keys = 0;
         page = music_page = OVERVIEW;
-        glo_down = glo_used = project_reload = 0;
+        glo_down = glo_used = globe_shown = project_reload = 0;
         arp_down = arp_long = seq_down = 0;
         return 1;
     }
@@ -2666,22 +2719,37 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         page = ACTIONS; action_confirm = 0; seq_down = 0;
         goto controls_done;
     }
-    if (seq_down && page == STEPS && now - seq_ms >= 600U) {
-        page = ACTIONS; action_confirm = 0; seq_down = 0;
-        goto controls_done;
-    }
     if (arp_down && !arp_long && now - arp_ms >= 600U) {
         arp_long = 1; if (page != ARP_EDIT) arp_page = 0; page = ARP_EDIT;
         goto controls_done;
     }
     /* Panel shortcuts precede modal editors. A menu must not swallow a
      * navigation key, transport control or the release of a held gesture. */
+    /* tabby-v2.0 (docs/CONTROL-MAP.md 22.6, 3): GLOBE tapped opens the menu (closes it); held 0.6 s, the global settings
+     * (the PADS page; > SYNC / MIDI) until it is let go; held with a key, the key strip (smk37_screen_globe_key) */
     if (glo_down && !(controls->buttons & BUTTON(GLO))) {
-        unsigned tapped = !glo_used && now - glo_ms < 600U;
+        unsigned tapped = !glo_used && !globe_shown && now - glo_ms < 600U;
         glo_down = 0;
         blocked_keys |= controls->keys;
-        if (tapped) page = page == MIX ? music_page : MIX;
+        if (globe_shown) { page = globe_return; seq_page = globe_seq; globe_shown = 0; cache->shown_page = ~0U; goto controls_done; }
+        if (tapped) { if (page == MENU) page = menu_from; else menu_open(); goto controls_done; }
     }
+    if (pressed & BUTTON(GLO)) { glo_down = 1; glo_used = globe_shown = 0; glo_ms = now; blocked_keys |= old_keys; }
+    if (glo_down) {
+        if (key_down) glo_used = 1;
+        if (!glo_used && !globe_shown && now - glo_ms >= 600U) {
+            globe_return = (uint8_t)page; globe_seq = (uint8_t)seq_page; globe_shown = 1;
+            page = STEPS; seq_page = SEQ_PADS; cache->shown_page = ~0U;
+        }
+        blocked_keys |= controls->keys;   /* GLOBE held: a pad or key plays nothing */
+        if (globe_shown && (pressed & BUTTON(SAVE))) { seq_page = seq_page == SEQ_PADS ? SEQ_SYNC : SEQ_PADS; cache->shown_page = ~0U; }
+        if (!globe_shown) goto controls_done;
+        pressed &= ~BUTTON(SAVE);
+    }
+    /* tabby-v2.0 (docs/CONTROL-MAP.md 22.6, 1): SCALE and CHORD are the stock scale and chord, not built yet. KNOB BANK +
+     * SCALE on the STEP page still changes what the pads do there; KNOB BANK + CHORD is LFO (below). */
+    if ((pressed & BUTTON(SCL)) && !(page == CLIP_STEPS && smk37_shift())) { announce("SCALE: NOT IN TABBY YET", now + 1500U); pressed &= ~BUTTON(SCL); }
+    if (pressed & BUTTON(ENV)) { announce("CHORD: NOT IN TABBY YET", now + 1500U); pressed &= ~BUTTON(ENV); }
     /* Goal 6 (docs/CONTROL-MAP.md 12): EDIT on the CLIPS page opens the STEP page on the track's selected clip (or the
      * one it plays). One clip can be unsaved at a time: with another one unsaved the page opens on that one. */
     /* tabby-v2.0 (docs/CONTROL-MAP.md 22.3): the TRANSPORT pad bank. Upper pads: the track; lower pads as printed. The
@@ -2708,7 +2776,11 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                        announce(jr < 0 ? "NO SUCH SCENE" : !st.playing ? "RESERVED FOR SEQ PLAY" : say, now + 1500U); }
             }
             else if (i == 13 || i == 14) { clip_bank = (unsigned)clamp((int)clip_bank + (i == 13 ? -1 : 1), 0, SONG_CLIPS / 16 - 1); }
-            else { int r = song_edit_undo(); announce(r ? "NOTHING TO UNDO" : "UNDONE", now + 1200U); }
+            else {   /* UNDO; with nothing left to undo it redoes (the take back again), as the STEP page's FX and KNOB BANK + FX did */
+                struct song_edit_info ui; song_edit_info(&ui);
+                unsigned re = !ui.undo && ui.redo; int r = re ? song_edit_redo() : song_edit_undo();
+                announce(r ? "NOTHING TO UNDO" : re ? "REDONE" : "UNDONE", now + 1200U);
+            }
         }
         if ((pressed & BUTTON(PLAY)) && seq_play(now, 255, 0) < 0) return 0;
         if (!(pressed & BUTTON(REC))) goto controls_done;
@@ -2716,13 +2788,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     if (page == TRACK_LAUNCH && (pressed & BUTTON(EDIT))) {
         struct song_status st; song_status_read(&st);
         unsigned place = clip_select[track] < SONG_CLIPS ? clip_select[track] : song_row_place(track, st.track_row[track]);
-        int r = place < SONG_CLIPS ? song_edit_open(track, place) : SONG_EMPTY;
-        /* tabby-v04.10: on a selected empty pad EDIT makes a new clip (one master cycle long) and opens it */
-        if (r == SONG_EMPTY && place < SONG_CLIPS && st.song == song_select) { r = song_clip_new(track, place); if (!r) announce("NEW CLIP", now + 1500U); }
-        if (r == SONG_BUSY) { announce(busy_text(), now + 2500U); r = 0; }
-        if (r == SONG_EDIT_SHARED) announce("CLIP SHARED BY ANOTHER TRACK", now + 2000U);
-        else if (r) announce(r == SONG_EMPTY ? "SELECT A CLIP FIRST" : "BLOCK READ ERROR", now + 2000U);
-        else { page = CLIP_STEPS; step_bar = 0; step_sel = 255; step_cursor = 0; step_pads_toggle = groove_pad_count(track) ? 3 : 0; step_keys = step_entered = step_move = 0; cache->shown_page = ~0U; }
+        clip_editor_open(place, st.song == song_select, now);   /* tabby-v04.10: on a selected empty pad a new clip */
         goto controls_done;
     }
     /* tabby-v04.23 (docs/CONTROL-MAP.md 3.2): the step loop lasts as long as its pad is down, on whatever page. */
@@ -2766,19 +2832,20 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         cache->shown_page = ~0U;
         goto controls_done;
     }
-    /* tabby-v04.10 (docs/CONTROL-MAP.md 14): FX on the CLIPS page opens CLIP SETTING on the track's selected clip (or
-     * the one it plays); without a clip the page shows the song's settings alone. */
+    /* tabby-v2.0 (docs/CONTROL-MAP.md 22.6, 1 and 6): FX on CLIPS sends every track back to the scenes at the cycle (it
+     * was CLIP SETTING, now SEQ held); KNOB BANK + FX the selected track (they were KNOB BANK + CHORD and CHORD) */
     if (page == TRACK_LAUNCH && (pressed & BUTTON(FX))) {
-        struct song_status st; song_status_read(&st);
-        unsigned place = clip_select[track] < SONG_CLIPS ? clip_select[track] : song_row_place(track, st.track_row[track]);
-        int r = place < SONG_CLIPS && st.song == song_select ? song_edit_open(track, place) : SONG_EMPTY;
-        if (r == SONG_BUSY) announce(busy_text(), now + 2500U);
-        else if (r == SONG_EDIT_SHARED) announce("CLIP SHARED BY ANOTHER TRACK", now + 2000U);
-        setup_open(place);
+        if (smk37_shift()) announce(song_track_attach(track) ? "NOT PLAYING" : "TO SCENES AT CYCLE", now + 1500U);
+        else { song_track_attach_all(); announce("ALL TO SCENES AT CYCLE", now + 1500U); }
         goto controls_done;
     }
     /* tabby-v1.8: the menu (docs/CONTROL-MAP.md 21) */
-    if (patch_menu) { if (page == MENU) page = menu_from; else menu_open(); goto controls_done; }
+    if (patch_menu) {
+        if (page == PRESET_BROWSER) page = patch_return;
+        else if (groove_project_dirty()) { menu_open(); menu_ask(ASK_PROJECT_UNSAVED, 0); }   /* as MENU > PROJECT > LOAD */
+        else { preset_refresh(); project_result = 0; menu_left_page = 255; patch_return = (uint8_t)(page == MENU ? OVERVIEW : page); page = PRESET_BROWSER; }
+        goto controls_done;
+    }
     if (page == MENU) { menu_controls(controls, pressed, now); goto controls_done; }
     if (page == CLIP_SETUP) {
         play_handled = 1;
@@ -2846,12 +2913,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                 step_sel = (uint8_t)next; step_bar = (uint8_t)(next / 16U); step_cursor = 0; cache->middle_cache = ~0U;
             }
         }
-        if (pressed & BUTTON(FX)) {
-            unsigned re = smk37_shift(); int r = re ? song_edit_redo() : song_edit_undo();
-            announce(r ? (re ? "NOTHING TO REDO" : "NOTHING TO UNDO") : re ? "REDO" : "UNDO", now + 1500U);
-        }
-        if (pressed & BUTTON(LFO)) { song_edit_discard(); announce("EDITS DISCARDED", now + 2000U); page = TRACK_LAUNCH; goto controls_done; }
-        if (pressed & BUTTON(ENV)) {
+        /* tabby-v2.0 (22.6, 6): FX is the effects here too (it was undo: now the UNDO pad of the TRANSPORT bank) */
+        if (pressed & BUTTON(FX)) { open_subpage(EFFECTS); goto controls_done; }
+        if (pressed & BUTTON(LFO)) {   /* tabby-v2.0: KNOB BANK + CHORD clears the step (it was CHORD; CHORD is the stock chord) */
             if (step_sel == 255) announce("SELECT A STEP FIRST", now + 1500U);
             else announce(song_edit_step_clear(step_sel) ? "STEP IS EMPTY" : "STEP CLEARED", now + 1500U);
             step_cursor = 0;
@@ -2862,6 +2926,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         }
         for (unsigned i = 0; i < 16; ++i)
             if ((key_down & ~blocked_keys) & (1U << white_keys[i])) {
+                if (step_pads_toggle == 1 && (controls->buttons & BUTTON(SEQ)) && i < groove_pad_count(ei.track)) {   /* tabby-v2.0: SEQ + pad in DRUM STEPS: that drum */
+                    step_pitch = (uint8_t)groove_pad_note(ei.track, i); step_sel = 255; cache->middle_cache = ~0U; continue;
+                }
                 if (step_pads_toggle == 3) {   /* tabby-v2.0 (22.5): DRUM EDIT: a tap picks (and plays, smk37_controls.c); the picked pad again: its steps */
                     if (i >= groove_pad_count(ei.track)) continue;
                     unsigned note = groove_pad_note(ei.track, i);
@@ -2897,19 +2964,14 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
     }
     /* Task 06 (c): on the song pages SCL switches SONG and TRACK LAUNCH, ENV sends the
      * selected track back to the song at the next bar, SHIFT+ENV (LFO) every track. */
-    if ((page == SONG || page == TRACK_LAUNCH) && (pressed & (BUTTON(SCL) | BUTTON(ENV) | BUTTON(LFO)))) {
-        if (pressed & BUTTON(SCL)) { page = page == SONG ? TRACK_LAUNCH : SONG; cache->shown_page = ~0U; }
-        else if (pressed & BUTTON(LFO)) { song_track_attach_all(); announce("ALL TO SCENES AT CYCLE", now + 1500U); }
-        else { announce(song_track_attach(track) ? "NOT PLAYING" : "TO SCENES AT CYCLE", now + 1500U); }
+    if ((page == SONG || page == TRACK_LAUNCH) && (pressed & BUTTON(LFO))) {
+        song_track_attach_all(); announce("ALL TO SCENES AT CYCLE", now + 1500U);
         goto controls_done;
     }
-    if (pressed & (BUTTON(LEFT) | BUTTON(SEQ) | BUTTON(FX) | BUTTON(SCL) |
+    if (pressed & (BUTTON(LEFT) | BUTTON(FX) | BUTTON(SCL) |
                    BUTTON(EDIT) | BUTTON(ENV) | BUTTON(LFO))) {
-        glo_down = glo_used = 0;
         if (pressed & BUTTON(LEFT)) {
-            (void)go_back();   /* tabby-v1.8: up a level (docs/CONTROL-MAP.md 21.1); PATCH is the menu */
-        } else if (pressed & BUTTON(SEQ)) {
-            page = STEPS; seq_page = SEQ_SYNC; cache->shown_page = ~0U;   /* Task 12 A2: SYNC / MIDI */
+            (void)go_back();   /* tabby-v1.8: up a level (docs/CONTROL-MAP.md 21.1) */
         } else if (pressed & BUTTON(FX)) {
             if (page != EFFECTS) effects_page = 0;
             open_subpage(EFFECTS);
@@ -2935,7 +2997,6 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         /* Goal 6 (docs/CONTROL-MAP.md 13): REC on the CLIPS and STEP pages records into the track's clip: the one open on
          * the STEP page, else the selected one, else the one the track plays. SHIFT + REC switches input quantize.
          * Elsewhere REC says where it works. */
-        glo_down = 0;
         struct song_edit_info ei; song_edit_info(&ei);
         if (page == SONG) { announce("SEQ REC + PAD - NEW SCENE", now + 2000U); }   /* tabby-v1.4: on SCENES, SEQ REC held with an empty pad stores a scene */
         else if (page != TRACK_LAUNCH && page != CLIP_STEPS && page != TRANSPORT) announce("SEQ REC: ON THE CLIPS OR STEP PAGE", now + 2000U);
@@ -2977,12 +3038,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         glo_down = 0; project_refresh();
         goto controls_done;
     }
-    if (pressed & BUTTON(GLO)) {
-        glo_down = 1; glo_used = 0; glo_ms = now; blocked_keys |= old_keys;
-    }
-    if (glo_down || page == MIX) {
-        if (glo_down && (now - glo_ms >= 600U || key_down || encoder_active(controls->encoders)))
-            glo_used = 1;
+    if (page == MIX) {
         select_track(controls->encoders[0]);
         for (unsigned i = 0; i < 4; ++i)
             if (controls->encoders[2 + i])
@@ -2992,7 +3048,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
                 groove_mix_toggle(i & 7U, i >= 8);
         goto controls_done;
     }
-    if (page == OVERVIEW && !glo_down && controls->encoders[6]) {
+    if (page == OVERVIEW && controls->encoders[6]) {
         int current = preset_loaded ? (int)preset_current_slot : controls->encoders[6] > 0 ? -1 : GROOVE_PROJECT_SLOTS;
         unsigned slot = (unsigned)clamp(current + controls->encoders[6],
                                         0, GROOVE_PROJECT_SLOTS - 1);
@@ -3407,8 +3463,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
 controls_done:
     if (page != MENU && page != menu_left_page) menu_left_page = 255;   /* tabby-v1.8 */
     if (page != old_page) {
-        glo_down = glo_used = action_confirm = project_reload = 0;
-        if (page != STEPS) seq_down = 0;
+        if (!globe_shown) glo_down = glo_used = 0;   /* tabby-v2.0: GLOBE / SEQ held keep their page until let go */
+        action_confirm = project_reload = 0;
+        if (page != STEPS && !seq_shown) seq_down = 0;
     }
     if (page != old_page && page != ARP_EDIT) arp_down = arp_long = 0;
     /* tabby-v2.0 (22.4): on every other page SEQ PLAY plays the song too; it never starts the empty stock pattern
@@ -3799,7 +3856,6 @@ unsigned ct_screen_clips_read(uint8_t *out)
     }
     return 54;
 }
-/* BT (docs/CONTROL-MAP.md 2): opens the CLIPS page from anywhere; from CLIPS back to the page it was opened from. */
 /* tabby-v2.0 (docs/CONTROL-MAP.md 22.3): PAD BANK. From a page outside the banks: CLIPS, remembering that page (the
  * PLAY bank); then SCENES, TRANSPORT and back to it. */
 static void pad_bank_next(uint32_t now)
@@ -3812,15 +3868,6 @@ static void pad_bank_next(uint32_t now)
     else { pad_bank_return = page == MENU || page == STARTUP || page == PROJECT ? OVERVIEW : page; page = TRACK_LAUNCH; bank = 1; }
     if ((page == SONG || page == TRACK_LAUNCH) && song_loaded() == SONG_NONE) (void)song_load(song_select);
     announce(names[bank], now + 1500U);
-}
-static void clips_toggle(void)
-{
-    if (page == TRACK_LAUNCH) page = clips_return == TRACK_LAUNCH ? OVERVIEW : clips_return;
-    else {
-        clips_return = page == SONG || page <= STEPS || page == MIX ? page : OVERVIEW;
-        page = TRACK_LAUNCH;
-        if (song_loaded() == SONG_NONE) (void)song_load(song_select);
-    }
 }
 int smk37_screen_octave(void) { return octave; }
 unsigned smk37_performance_track(unsigned pad)
@@ -3903,7 +3950,11 @@ void smk37_screen_page(unsigned target)
     blocked_keys|=previous_keys;
     glo_down=glo_used=seq_down=arp_down=arp_long=0;
     /* Task 06 (a): the BT button has no page any more; Bluetooth is set from the workbench. */
-    if(target==SMK37_PAGE_BLUETOOTH) {clips_toggle();boot_active=0;cache->shown_page=~0U;return;}   /* Task 17 Goal 4: BT is the CLIPS button */
+    if(target==SMK37_PAGE_BLUETOOTH) {   /* tabby-v2.0 (docs/CONTROL-MAP.md 22.6, 2): BT is Bluetooth only (it opened CLIPS) */
+        struct fm1_ble_status b; fm1_ble_get_status(&b);
+        announce(b.state==FM1_BLE_CONNECTED||b.state==FM1_BLE_READY?"BLUETOOTH LINKED":b.state==FM1_BLE_OFF?"BLUETOOTH OFF":"BLUETOOTH NOT LINKED",fm1_millis()+2000U);
+        return;
+    }
     if(target==SMK37_PAGE_PADBANK) {pad_bank_next(fm1_millis());boot_active=0;cache->shown_page=~0U;return;}   /* tabby-v2.0 */
     page=target==SMK37_PAGE_MIDI?STEPS:SOURCE;
     if(page==STEPS) {music_page=STEPS;seq_page=SEQ_MIDI_TRACK;}   /* Task 12 A2: SHIFT+SEQ = MIDI TRACK */

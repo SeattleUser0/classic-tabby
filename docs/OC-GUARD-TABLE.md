@@ -1,7 +1,7 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 128 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 134 scripts.
 
 ## Makefile targets
 
@@ -114,6 +114,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/page-bundle.mjs` | tests/workbench/page-bundle.mjs:17 |  |
 | `tests/workbench/record-sim.mjs` | tests/workbench/record-sim.mjs:29 |  |
 | `tests/workbench/recover-page.mjs` | tests/workbench/recover-page.mjs:29 |  |
+| `tests/workbench/redesign-sim.mjs` | tests/workbench/redesign-sim.mjs:24 |  |
 | `tests/workbench/rig-lead.mjs` | tests/workbench/rig-lead.mjs:24 |  |
 | `tests/workbench/rig-profile.mjs` | tests/workbench/rig-profile.mjs:22 |  |
 | `tests/workbench/row-events-sim.mjs` | tests/workbench/row-events-sim.mjs:24 |  |
@@ -121,6 +122,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/workbench/seqplay-sim.mjs` | tests/workbench/seqplay-sim.mjs:22 |  |
 | `tests/workbench/setup-sim.mjs` | tests/workbench/setup-sim.mjs:27 |  |
 | `tests/workbench/song-write.mjs` | tests/workbench/song-write.mjs:28 |  |
+| `tests/workbench/source-sim.mjs` | tests/workbench/source-sim.mjs:19 |  |
 | `tests/workbench/stale-phrases.mjs` | tests/workbench/stale-phrases.mjs:21 |  |
 | `tests/workbench/steps-sim.mjs` | tests/workbench/steps-sim.mjs:26 |  |
 | `tests/workbench/transfer-radio.mjs` | tests/workbench/transfer-radio.mjs:28 |  |
@@ -193,10 +195,10 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/package.py` | tools/linux/package.py:36 |  |
 | `tools/linux/pin-sdk-files.py` | tools/linux/pin-sdk-files.py:25 |  |
 | `tools/linux/pin-toolchain.py` | tools/linux/pin-toolchain.py:31 |  |
-| `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:74 | 280, 293 |
+| `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:76 | 282, 295 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
-| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:35 | 78, 82, 87, 97, 106, 110 |
-| `tools/linux/screens.mjs` | tools/linux/screens.mjs:39 |  |
+| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:41 | 86, 90, 95, 106, 115, 122 |
+| `tools/linux/screens.mjs` | tools/linux/screens.mjs:43 |  |
 | `tools/linux/stickers.py` | tools/linux/stickers.py:44 | 467 |
 | `tools/linux/suite-gate.py` | tools/linux/suite-gate.py:26 |  |
 | `tools/linux/timed.sh` | tools/linux/timed.sh:28 |  |

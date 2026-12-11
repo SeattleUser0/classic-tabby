@@ -6,7 +6,7 @@
 //   docs/CONTROL-MAP.md, tested on the simulator wasm with nobody at the panel: every action is a panel
 //   event (sim_smk37: buttons, pads), every check reads the page state the firmware reports
 //   (sim_clips_state: page, track, banks, selected clip, per pad its state code and LED colour) and the
-//   MIDI out (drained every block). Checked: BT opens and leaves the page; pad colours for empty,
+//   MIDI out (drained every block). Checked: PAD BANK opens the page; pad colours for empty,
 //   stopped, playing, queued, stop queued, selected and muted; a launch and a stop land on the next
 //   master cycle (the first note of the launched clip within one block of the boundary, nothing of the
 //   old clip after it); taking a queue back; the long press (select only); a clip no scene uses; mute
@@ -73,7 +73,7 @@ for (const [id, notes] of Object.entries(blocks)) { const b = encodeBlock(notes)
 mem().set(record(), c.sim_file());
 check(c.sim_song_record_write(0) === 0 && c.sim_song_load(0) === 0, 'the scenes song (record version 3) is written and loaded');
 
-const BUTTON = 0, PAD = 3, SHIFT = 0, SCL = 8, ENV = 9, BT = 11, PLAY = 16;
+const BUTTON = 0, PAD = 3, SHIFT = 0, FADER = 1, FX = 14, PLAY = 16;
 const log = []; let block = 0, origin = -1;   /* origin: the block of the song's first note (master time 0) */
 const drain = () => { for (;;) { const w = c.sim_midi_output() >>> 0; if (!w) break; const n = w & 255, port = w >>> 8, d = mem().subarray(c.sim_file(), c.sim_file() + n);
   if (port === 0 && d[0] !== 0xf8) { log.push([d[0], n > 1 ? d[1] : 0, n > 2 ? d[2] : 0, block]); if (origin < 0 && (d[0] & 0xf0) === 0x90 && d[2]) origin = block; } } };
@@ -84,6 +84,9 @@ const shiftPad = (i, blocks = i >= 8 ? 80 : 8) => { c.sim_smk37(BUTTON, SHIFT, 1
 const state = () => { const n = c.sim_clips_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n));
   const pads = Array.from({ length: 16 }, (_, i) => { const p = d[7 + 3 * i] | d[8 + 3 * i] << 7; return { code: d[6 + 3 * i], rgb: ((p >> 10) & 31) << 17 | ((p >> 5) & 31) << 9 | (p & 31) << 1 }; });
   return { page: d[0], track: d[1], bank: d[2], sceneBank: d[3], selected: d[4], pads }; };
+/* tabby-v2.0 (CONTROL-MAP 22.3, 22.6): PAD BANK is KNOB BANK held + FADER BANK (BT was CLIPS, SCALE switched CLIPS and SCENES) */
+const padBank = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); c.sim_smk37(BUTTON, FADER, 1); step(8); c.sim_smk37(BUTTON, FADER, 0); step(4); c.sim_smk37(BUTTON, SHIFT, 0); step(8); };
+const toPage = p => { for (let i = 0; i < 4 && state().page !== p; i++) padBank(); };
 const hex = v => v.toString(16).padStart(6, '0');
 const trackStatus = t => c.sim_song_track_status(t) >>> 0;
 const bar = () => c.sim_song_status(4) & 0xffff;
@@ -98,9 +101,9 @@ c.sim_midi_drain(1); c.sim_midi_capture(1); for (;;) if (!(c.sim_midi_output() >
 
 /* ---- stopped: open the page, colours, select ------------------------------------------- */
 step(20);
-press(BT);
+toPage(20);
 let s = state();
-check(s.page === 20, 'BT opens the CLIPS page (page ' + s.page + ')');
+check(s.page === 20, 'PAD BANK (KNOB BANK + FADER BANK) opens the CLIPS page (page ' + s.page + ')');
 shiftPad(0); s = state();
 check(s.track === 0, 'SHIFT + pad 1 selects track 1');
 check(s.pads[0].code === 1 && s.pads[1].code === 1 && s.pads[2].code === 0, 'T1 stopped: pads 1 and 2 hold clips (stopped), pad 3 is empty (' + s.pads.slice(0, 3).map(p => p.code) + ')');
@@ -190,14 +193,14 @@ check(s.pads[2].code === (2 | 8 | 32) && s.pads[2].rgb === 0x081830 && s.pads[0]
 c.sim_mix_toggle(1, 0); step(80); s = state();
 check(s.pads[2].code === (2 | 8), 'mixer mute off: the pads are green and white again');
 toBar(17, 100);
-press(ENV);
-check((trackStatus(1) >> 2 & 3) === 3, 'ENV queues track 2 back to the scenes');
+c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(FX); c.sim_smk37(BUTTON, SHIFT, 0); step(4);
+check((trackStatus(1) >> 2 & 3) === 3, 'KNOB BANK + FX queues track 2 back to the scenes (tabby-v2.0: it was CHORD)');
 toBar(19, 0); s = state();
 check((trackStatus(1) & 3) === 0 && pitches(18, 1) === '36 38' && s.pads[0].code === 2, 'at the cycle T2 follows the scenes again (bar 19: ' + pitches(18, 1) + ')');
 
 /* ---- the SCENES page: recall ------------------------------------------------------------- */
-press(SCL); s = state();
-check(s.page === 19, 'SCL switches to the SCENES page');
+padBank(); s = state();
+check(s.page === 19, 'PAD BANK switches CLIPS to the SCENES page');
 check(s.pads[2].code === 0 && s.pads[2].rgb === 0 && s.pads.slice(0, 2).every(p => p.code === 1 || p.code === 2) && s.pads.filter(p => p.code === 2).length === 1,
   'scene pads: two scenes, one of them playing, pad 3 off (' + s.pads.slice(0, 3).map(p => p.code) + ')');
 toBar(19, 100);                                /* bar 20 is scene 1 (even bars play scene 1); recall scene 2 instead */
@@ -208,22 +211,22 @@ toBar(19, 100);                                /* bar 20 is scene 1 (even bars p
   check(s.pads[want].code === 2 && s.pads[want].rgb === 0x083008 && [0, 1].every(t => (trackStatus(t) & 3) === 0), 'the recall lands on the cycle: scene ' + (want + 1) + ' plays again, every track follows');
   toBar(21, 0);
   check(pitches(20, 9) === (want ? '44 44' : '42 42 42 42'), 'T1, stopped before, plays the recalled scene\'s clip (' + pitches(20, 9) + ')'); }
-press(BT); check(state().page === 20, 'BT from SCENES opens CLIPS');
-press(BT); check(state().page === 19, 'BT again returns to the page it came from (SCENES)');
+toPage(20); check(state().page === 20, 'PAD BANK from SCENES comes round to CLIPS (TRANSPORT, the page before, CLIPS)');
+padBank(); check(state().page === 19, 'PAD BANK again: SCENES');
 
 /* ---- stop ---------------------------------------------------------------------------------- */
 press(PLAY); step(40);
 check(((c.sim_song_status(0) >>> 8) & 255) === 0, 'PLAY stops the song');
 /* ---- stopped after a performance: nothing plays, nothing is launched (tabby-v04.9.2) ---------------------------- */
-{ press(BT); shiftPad(0); press(PLAY); step(100); pad(1); step(800);          /* play; in the first bar (scene 1) launch clip 2 on track 1; let it land */
+{ toPage(20); shiftPad(0); press(PLAY); step(100); pad(1); step(800);          /* play; in the first bar (scene 1) launch clip 2 on track 1; let it land */
   check((trackStatus(0) & 3) === 1 && state().pads[1].code === (2 | 8), 'a clip is launched and plays');
   press(PLAY); step(60); s = state();
   check((trackStatus(0) & 3) === 0 && s.pads[1].code === (1 | 8) && s.pads[1].rgb === 0x303030 && s.pads[0].code === 1, 'the song stopped: no pad is green, no track is launched (' + s.pads.slice(0, 2).map(p => p.code) + ')');
   pad(1); s = state();
   check(s.pads[1].code === (3 | 8), 'the clip that was launched before the stop can be reserved like any other');
-  pad(1); press(BT); }
+  pad(1); }
 /* ---- a clip reserved while stopped starts with PLAY (MC-707 Reference Manual p. 12) ---------------------------- */
-{ press(BT); shiftPad(0); pad(1); s = state();
+{ toPage(20); shiftPad(0); pad(1); s = state();
   check(s.page === 20 && s.pads[1].code === (3 | 8), 'stopped: pad 2 of track 1 reserved (code ' + s.pads[1].code + ')');
   const before = log.length; origin = -1;
   press(PLAY); while (origin < 0 && block < 400000) step();

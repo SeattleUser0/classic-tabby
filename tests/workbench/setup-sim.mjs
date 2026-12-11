@@ -70,7 +70,7 @@ for (const [id, notes] of Object.entries(blocks)) { const b = encodeBlock(notes)
 mem().set(record(), c.sim_file());
 check(c.sim_song_record_write(0) === 0 && c.sim_song_load(0) === 0, 'the scenes song (record version 3) is written and loaded');
 
-const BUTTON = 0, PAD = 3, SHIFT = 0, SCL = 8, ENV = 9, BT = 11, PLAY = 16;
+const BUTTON = 0, PAD = 3, SHIFT = 0, FADER = 1, SEQB = 15, PLAY = 16;
 const log = []; let block = 0, origin = -1;   /* origin: the block of the song's first note (master time 0) */
 const drain = () => { for (;;) { const w = c.sim_midi_output() >>> 0; if (!w) break; const n = w & 255, port = w >>> 8, d = mem().subarray(c.sim_file(), c.sim_file() + n);
   if (port === 0 && d[0] !== 0xf8) { log.push([d[0], n > 1 ? d[1] : 0, n > 2 ? d[2] : 0, block]); if (origin < 0 && (d[0] & 0xf0) === 0x90 && d[2]) origin = block; } } };
@@ -82,6 +82,16 @@ const state = () => { const n = c.sim_clips_state(), d = Array.from(mem().subarr
   const pads = Array.from({ length: 16 }, (_, i) => { const p = d[7 + 3 * i] | d[8 + 3 * i] << 7; return { code: d[6 + 3 * i], rgb: ((p >> 10) & 31) << 17 | ((p >> 5) & 31) << 9 | (p & 31) << 1 }; });
   return { page: d[0], track: d[1], bank: d[2], sceneBank: d[3], selected: d[4], pads }; };
 const hex = v => v.toString(16).padStart(6, '0');
+/* tabby-v2.0 (CONTROL-MAP 22.3, 22.6): PAD BANK (KNOB BANK + FADER BANK) moves between CLIPS and SCENES (it was BT and SCALE);
+ * CLIP SETTING is SEQ held (it was FX on CLIPS): fx() holds SEQ 0.6 s and more, the next fx() lets it go. On SCENES FX is
+ * still the scene's delete. */
+const padBank = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); c.sim_smk37(BUTTON, FADER, 1); step(8); c.sim_smk37(BUTTON, FADER, 0); step(4); c.sim_smk37(BUTTON, SHIFT, 0); step(8); };
+const toPage = p => { for (let i = 0; i < 4 && state().page !== p; i++) padBank(); };
+let seqHeld = false;
+const fx = () => {
+  if (state().page === 19) { if (seqHeld) { c.sim_smk37(BUTTON, SEQB, 0); step(8); seqHeld = false; } return press(FX); }
+  if (seqHeld) { c.sim_smk37(BUTTON, SEQB, 0); step(8); seqHeld = false; return; }
+  c.sim_smk37(BUTTON, SEQB, 1); step(230); seqHeld = true; };
 const trackStatus = t => c.sim_song_track_status(t) >>> 0;
 const bar = () => c.sim_song_status(4) & 0xffff;
 /* Run to `blocks` after the start of master bar n (bars count from 0 at the song's first note). */
@@ -103,10 +113,10 @@ const setup = () => { const n = c.sim_setup_state(), d = Array.from(mem().subarr
 const stored = () => { c.sim_song_record_read(0); return mem().slice(c.sim_file(), c.sim_file() + 4096); };
 
 step(20);
-press(BT); shiftPad(0); pad(0); pad(0);                       /* CLIPS, track 1, pad 1 selected (reserved and taken back) */
+toPage(20); shiftPad(0); pad(0); pad(0);                       /* CLIPS, track 1, pad 1 selected (reserved and taken back) */
 let s = state();
 check(s.page === 20 && s.selected === 0, 'CLIPS: track 1, clip 1 selected');
-press(FX); let u = setup();
+fx(); let u = setup();
 check(u.page === 22 && u.track === 0 && u.place === 0 && u.steps === 16 && u.row === 0 && u.rows === 27, 'FX opens CLIP SETTING on the selected clip: 16 steps, the first row (page ' + u.page + ', ' + u.steps + ' steps)');
 /* LENGTH */
 knob(K1, 1); knob(K2, 1); u = setup();
@@ -116,29 +126,29 @@ check(u.steps === 16, 'back to 16 steps');
 knob(K1, -8); u = setup();
 check(u.steps === 8, 'K1 -8: 8 steps (the notes on steps 9 and 13 are removed)');
 /* the shorter clip is heard: launched, it plays 42 on steps 1 and 5 of its 8, twice a bar */
-press(FX); pad(0); origin = -1;
+fx(); pad(0); origin = -1;
 press(PLAY); while (origin < 0 && block < 4000) step();
 toBar(2, 0);
 check(pitches(0, 9) === '42 42 42 42' && onsIn(...barBlocks(1), 9).length === 4, 'the 8-step clip loops twice a bar (bar 2: ' + pitches(1, 9) + ')');
 { const o = onsIn(...barBlocks(1), 9).map(m => m[3] - (origin + blockOf(BARU))); check(Math.abs(o[2] - blockOf(8 * 480)) <= 1, 'its second pass starts on step 9 of the bar (block ' + o[2] + ')'); }
 press(PLAY); step(60);
 /* COPY TO PAD */
-press(FX); knob(K5, 7); u = setup();
+fx(); knob(K5, 7); u = setup();
 check(u.row === 7 && u.to === 2, 'K5: the COPY TO PAD row; the first empty pad of the track is offered (pad ' + (u.to + 1) + ')');
 press(SAVE); u = setup();
 check(u.unsaved === 1 && u.place === 2, 'the 4th left button with the clip unsaved: the copy is made all the same and is the open clip (tabby-v1.3; before: THE CLIP IS UNSAVED: SAVE IT FIRST)');
 knob(K5, 1); press(SAVE); u = setup();
 check(u.unsaved === 0, 'on another row the 4th left button saves (stopped)');
-knob(K5, -1); u = setup(); press(FX); s = state();          /* tabby-v1.3: the first press made the copy already; no second one */
+knob(K5, -1); u = setup(); fx(); s = state();          /* tabby-v1.3: the first press made the copy already; no second one */
 check(u.place === 2 && u.unsaved === 0 && u.steps === 8 && s.selected === 2 && (s.pads[2].code & 7) === 1, 'COPY: pad 3 holds the copy (8 steps), open, selected, saved with its source');
 /* the song settings */
-press(FX); knob(K5, 14); knob(K1, 1); knob(K5, 1); knob(K1, 2); knob(K5, 1); knob(K1, 1); knob(K5, 1); knob(K1, -6); knob(K5, 1); knob(K1, 3); u = setup();
+fx(); knob(K5, 14); knob(K1, 1); knob(K5, 1); knob(K1, 2); knob(K5, 1); knob(K1, 1); knob(K5, 1); knob(K1, -6); knob(K5, 1); knob(K1, 3); u = setup();
 check(u.row === 18 && u.countIn === 1 && u.click === 2 && u.out === 1 && u.ch === 3 && u.note === 40, 'COUNT-IN 1 cycle, CLICK ALWAYS, as a MIDI NOTE, channel 4, note 40 (' + [u.countIn, u.click, u.out, u.ch, u.note] + ')');
 press(SAVE); u = setup();
 check(u.unsaved === 0, 'saved');
 { const r = stored(); check(r[20] === 3 && r[44] === (2 | 1 << 2 | 1 << 4) && r[45] === 4 && r[46] === 40 && (r[64 + 4] | r[65 + 4] << 8) > 0, 'the stored record (version 3) holds the settings and the copy in place 3 (bytes ' + [r[44], r[45], r[46]] + ')'); }
 /* the click on MIDI out; the count-in before a take */
-press(FX); pad(2); pad(2);                                     /* CLIPS; the copy stays selected, nothing reserved */
+fx(); pad(2); pad(2);                                     /* CLIPS; the copy stays selected, nothing reserved */
 const mark = log.length; origin = -1;
 press(REC); step(10);
 press(PLAY); step(30); u = setup();
@@ -155,7 +165,7 @@ toBar(1, 0);
   check(clicks.length - before.length >= 4, 'CLICK ALWAYS: it clicks on while the song plays (' + (clicks.length - before.length) + ' in the first bar)'); }
 press(REC); step(10);
 /* a stored scene */
-press(SCL); s = state();
+toPage(state().page === 20 ? 19 : 20); s = state();
 check(s.page === 19 && (s.pads[2].code & 7) === 0, 'SCENES: pads 1 and 2 hold scenes, pad 3 is empty');
 pad(2, 20); u = setup();
 check(u.scenes === 2, 'a short press on the empty pad stores nothing');
@@ -192,8 +202,8 @@ check(c.sim_song_load(0) === 0 && setup().scenes === 3, 'loaded again: three sce
 
 /* ---- tabby-v04.11: the clip chain on the page: clip 1 (8 steps) twice, then clip 2; clip 2 stops the track after 8 steps ---- */
 const chain = () => { const n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n)); return { next: d[13], after: d[14] | d[15] << 8, times: d[16], unsaved: d[11], place: d[3] }; };
-press(SCL); s = state(); if (s.page !== 20) press(SCL);
-pad(0); pad(0); press(FX); knob(K5, 1); knob(K1, 1); let h = chain();
+toPage(state().page === 20 ? 19 : 20); s = state(); if (s.page !== 20) toPage(state().page === 20 ? 19 : 20);
+pad(0); pad(0); fx(); knob(K5, 1); knob(K1, 1); let h = chain();
 check(h.place === 0 && h.next === 1, 'NEXT CLIP, K1 once: STOP');
 knob(K1, 2); h = chain();
 check(h.next === 3, 'twice more: CLIP 1, CLIP 2 (' + h.next + ')');
@@ -201,10 +211,10 @@ knob(K1, 5); h = chain();
 check(h.next === 4, 'K1 further stops at the last pad that holds a clip (CLIP 3; ' + h.next + ')');
 knob(K1, -1); knob(K5, 2); knob(K1, 1); h = chain();
 check(h.next === 3 && h.times === 2 && h.after === 0 && h.unsaved === 1, 'NEXT CLIP 2, TIMES 2, AFTER the clip\'s end; unsaved');
-knob(K5, 5); press(SAVE); press(FX);
-pad(1); pad(1); press(FX); knob(K5, 1); knob(K1, 1); knob(K5, 1); knob(K1, 8); h = chain();
+knob(K5, 5); press(SAVE); fx();
+pad(1); pad(1); fx(); knob(K5, 1); knob(K1, 1); knob(K5, 1); knob(K1, 8); h = chain();
 check(h.place === 1 && h.next === 1 && h.after === 8, 'clip 2: NEXT CLIP STOP, AFTER 8 STEPS');
-knob(K5, 6); press(SAVE); h = chain(); press(FX);
+knob(K5, 6); press(SAVE); h = chain(); fx();
 check(h.unsaved === 0, 'both saved');
 pad(0); origin = -1; const mark2 = log.length;
 press(PLAY);
@@ -219,11 +229,11 @@ check(Math.abs(firstOn(1, 9)) <= 1 && pitches(1, 1) !== '', 'clip 2 starts withi
 press(PLAY); step(60);
 
 /* ---- tabby-v04.13: a clip's program and bank on the page; K1 to K4 on CLIPS send controllers ---- */
-s = state(); if (s.page !== 20) { press(SCL); }
-pad(0); pad(0); press(FX); knob(K5, 4); knob(K1, 6); knob(K5, 1); knob(K1, 3); knob(K5, 1); knob(K1, 7);
+s = state(); if (s.page !== 20) { toPage(state().page === 20 ? 19 : 20); }
+pad(0); pad(0); fx(); knob(K5, 4); knob(K1, 6); knob(K5, 1); knob(K1, 3); knob(K5, 1); knob(K1, 7);
 { const n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n));
   check(d[1] === 6 && d[17] === 5 && d[18] === 2 && d[19] === 7 && d[11] === 1, 'PROGRAM 6, BANK MSB 2, BANK LSB 7 on the clip (stored 0-based: ' + [d[17], d[18], d[19]] + '); unsaved'); }
-knob(K5, 6); press(SAVE); press(FX);
+knob(K5, 6); press(SAVE); fx();
 { const before = log.length; knob(K1, 1); knob(2, -3);
   const cc = log.slice(before).filter(m => (m[0] & 0xf0) === 0xb0);
   check(cc.length === 1 && (cc[0][0] & 0xf0) === 0xb0 && cc[0][1] === 74 && cc[0][2] === 66, 'on CLIPS K1 sends controller 74 on the channel the track\'s keys use, two per click (' + cc.map(m => m.slice(0, 3)).join(' | ') + '); K3 at 0 sends nothing going down'); }
@@ -231,7 +241,7 @@ knob(K5, 6); press(SAVE); press(FX);
 /* ---- tabby-v04.12: the scene chain on SCENES: a start scene reserved while stopped; K1 times, K2 then, K3 hold ---- */
 const scene = () => { const n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n)); return { row: d[23], times: d[24], flags: d[25], steps: d[26], cycle: d[27], hold: d[21], unsaved: d[11] }; };
 const K3 = 2;
-s = state(); if (s.page !== 19) { press(SCL); s = state(); }
+s = state(); if (s.page !== 19) { toPage(state().page === 20 ? 19 : 20); s = state(); }
 pad(1); s = state(); let q = scene();
 check(s.page === 19 && q.row === 1 && (s.pads[1].code & 7) === 3, 'stopped, pad 2 on SCENES: scene 2 is reserved (blinking) and is the scene the knobs work on');
 const times0 = q.times;
@@ -259,8 +269,8 @@ press(PLAY); step(60);
 /* ---- tabby-v04.14: the second page: CLICK LEVEL and the controller numbers of K1 to K4 ---- */
 if (c.sim_song_status(0) >>> 8 & 255) { press(PLAY); step(200); }
 check(!(c.sim_song_status(0) >>> 8 & 255), 'stopped');
-s = state(); if (s.page !== 20) { press(BT); s = state(); }
-pad(0); pad(0); press(FX); knob(K5, 30);
+s = state(); if (s.page !== 20) { toPage(20); s = state(); }
+pad(0); pad(0); fx(); knob(K5, 30);
 /* tabby-v1.8: NAME is the last line: K1 moves the cursor, K2 changes the letter (as the project's name on SAVE PROJECT); the
  * name is the song's, unsaved by the change, and stored with the song */
 { const nameOf = rec => String.fromCharCode(...rec.slice(24, 36));
@@ -297,15 +307,15 @@ check(w.row === 23 && w.knobs[3] === 127, 'K4 CONTROLLER stops at 127');
 knob(K2, -7); knob(K1, -4); press(SAVE); w = more();
 check(w.unsaved === 0 && w.knobs[3] === 11, 'saved');
 { const r = stored(); check(r[44] >> 6 === 2 && r[56] === 8 && r[57] === 0 && r[59] === 12, 'the record: header byte 44 bits 6-7 = 2 (HIGH), byte 56 = 8 (controller 7), byte 57 = 0 (never set), byte 59 = 12 (set to 11) (' + [r[44] >> 6, r[56], r[57], r[59]] + ')'); }
-press(FX);
+fx();
 { const before = log.length; knob(K1, 1); const cc = log.slice(before).filter(m => (m[0] & 0xf0) === 0xb0);
   check(cc.length === 1 && cc[0][1] === 7, 'on CLIPS K1 now sends controller 7 (' + cc.map(m => m.slice(0, 3)).join(' | ') + ')'); }
 check(c.sim_song_load(0) === 0 && more().level === 2 && more().knobs[0] === 7, 'loaded again: the level and the controller are the song\'s');
 
 /* ---- tabby-v04.15: TRANSPOSE and DELETE CLIP on the first page ---- */
 { const tr = () => { const n = c.sim_setup_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n)); return { row: d[1], place: d[3], unsaved: d[11], transpose: d[33] << 24 >> 24 }; };
-  s = state(); if (s.page !== 20) press(BT);
-  pad(0); pad(0); press(FX); knob(K5, 7); const to = setup().to; press(SAVE);            /* a fresh copy of clip 1 in the first empty pad */
+  s = state(); if (s.page !== 20) toPage(20);
+  pad(0); pad(0); fx(); knob(K5, 7); const to = setup().to; press(SAVE);            /* a fresh copy of clip 1 in the first empty pad */
   knob(K5, 1); knob(K1, 5); let x = tr();
   check(x.row === 8 && x.place === to && x.transpose === 5 && x.unsaved === 1, 'TRANSPOSE (line 9) +5 on a new copy of clip 1 in pad ' + (to + 1) + ' (' + [x.row, x.place, x.transpose] + ')');
   knob(K1, 20); x = tr(); check(x.transpose === 12, 'it stops at +12');
@@ -330,22 +340,22 @@ check(c.sim_song_load(0) === 0 && more().level === 2 && more().knobs[0] === 7, '
     knob(K1, 5); f = feel(); check(f.direction === 2, 'K1 right: it stops at FWD THEN REV');
     knob(K1, -5); f = feel(); check(f.direction === 0, 'K1 left: FORWARD');
     knob(K5, -4); check(feel().row === 8, 'back on TRANSPOSE'); }
-  knob(K1, 15); press(FX); pad(to); const markT = log.length;
+  knob(K1, 15); fx(); pad(to); const markT = log.length;
   press(PLAY); const firstT = () => log.slice(markT).find(m => (m[0] & 0xf0) === 0x90 && m[2] && (m[0] & 15) === 9);
   while (!firstT() && block < 3000000) step();
   const t0 = firstT()[3]; step(300);
   const heard = [...new Set(log.slice(markT).filter(m => (m[0] & 0xf0) === 0x90 && m[2] && (m[0] & 15) === 9 && m[3] < t0 + 250).map(m => m[1]))];
   check(heard.length === 1 && heard[0] === 45, 'TRANSPOSE +3: the copy of clip 1 (note 42) plays note 45 and nothing else in its first loops (' + heard + ')');
   press(PLAY); step(400);
-  press(FX); knob(K5, 30); knob(K5, -30); knob(K5, 13); press(SAVE); x = tr(); s = (press(FX), state());
+  fx(); knob(K5, 30); knob(K5, -30); knob(K5, 13); press(SAVE); x = tr(); s = (fx(), state());
   check(x.row === 13 && (s.pads[to].code & 7) !== 0, 'DELETE CLIP (line 14, the last of page 2/3): one press asks, the clip is still there');
-  press(FX); knob(K5, 13); step(900); press(SAVE); step(900); press(SAVE); s = (press(FX), state());
+  fx(); knob(K5, 13); step(900); press(SAVE); step(900); press(SAVE); s = (fx(), state());
   check((s.pads[to].code & 7) !== 0, 'presses more than two seconds apart only ask again');
-  step(900); press(FX); knob(K5, 13); press(SAVE); press(SAVE); s = (press(FX), state());
+  step(900); fx(); knob(K5, 13); press(SAVE); press(SAVE); s = (fx(), state());
   check((s.pads[to].code & 7) === 0 && tr().unsaved === 1, 'two presses delete the copy: the pad is empty, the song is unsaved (code ' + s.pads[to].code + ')');
-  pad(0); pad(0); press(FX); knob(K5, 30); knob(K5, -30); knob(K5, 13); press(SAVE); press(SAVE); s = (press(FX), state());
+  pad(0); pad(0); fx(); knob(K5, 30); knob(K5, -30); knob(K5, 13); press(SAVE); press(SAVE); s = (fx(), state());
   check((s.pads[0].code & 7) !== 0, 'clip 1 is used by a scene: it is not deleted');
-  press(FX); knob(K5, 1); press(SAVE); x = tr(); press(FX);
+  fx(); knob(K5, 1); press(SAVE); x = tr(); fx();
   check(x.unsaved === 0 && c.sim_song_load(0) === 0, 'saved, and the song loads again without the copy');
   s = state(); check((s.pads[to].code & 7) === 0 && (s.pads[0].code & 7) !== 0, 'after loading: the copy\'s pad is empty, clip 1 is there'); }
 
@@ -397,8 +407,8 @@ check(c.sim_song_load(0) === 0 && more().level === 2 && more().knobs[0] === 7, '
 
 /* ---- tabby-v04.16: on SCENES, stopped: EDIT held + K1 moves the selected scene, FX twice deletes it ---- */
 { if (c.sim_song_status(0) >>> 8 & 255) { press(PLAY); step(200); }
-  s = state(); if (s.page !== 20 && s.page !== 19) press(BT);
-  s = state(); if (s.page !== 19) press(SCL);
+  s = state(); if (s.page !== 20 && s.page !== 19) toPage(20);
+  s = state(); if (s.page !== 19) toPage(state().page === 20 ? 19 : 20);
   s = state(); let n0 = setup().scenes;
   if (scene().row !== 1) pad(1);
   let q = scene(); const t1 = q.times;
@@ -411,12 +421,12 @@ check(c.sim_song_load(0) === 0 && more().level === 2 && more().knobs[0] === 7, '
   check(q.row === 0 && q.times === t1 + 2, 'the first scene moves no earlier');
   editKnob(1); q = scene();
   check(q.row === 1 && q.times === t1 + 2, 'EDIT held + K1 right: back to scene 2');
-  press(FX); check(setup().scenes === n0, 'FX once asks (FX AGAIN DELETES SCENE 002): nothing is deleted');
-  step(900); press(FX); check(setup().scenes === n0, 'a second press more than two seconds later only asks again');
-  step(900); press(FX); press(FX); q = scene();
+  fx(); check(setup().scenes === n0, 'FX once asks (FX AGAIN DELETES SCENE 002): nothing is deleted');
+  step(900); fx(); check(setup().scenes === n0, 'a second press more than two seconds later only asks again');
+  step(900); fx(); fx(); q = scene();
   check(setup().scenes === n0 - 1 && q.row === 0 && q.times !== t1 + 2 && q.unsaved === 1, 'FX twice: the scene is deleted; ' + (n0 - 1) + ' left, scene 1 is selected, the song is unsaved');
   s = state(); check(s.page === 19, 'still on SCENES (FX and EDIT open no other page here)');
-  press(PLAY); step(300); press(FX); press(FX); editKnob(1);
+  press(PLAY); step(300); fx(); fx(); editKnob(1);
   check(setup().scenes === n0 - 1, 'while the song plays nothing is deleted or moved (STOP TO DELETE OR MOVE A SCENE)');
   press(PLAY); step(200);
   press(SAVE); step(20);

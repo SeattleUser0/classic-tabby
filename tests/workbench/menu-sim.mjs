@@ -61,10 +61,11 @@ mem().set(record('FIRST SONG', [[0, 0, 1], [7, 0, 2]], [[1, 0, 0, 0, 0, 0, 0, 1]
 mem().set(record('SECOND SONG', [[0, 0, 1]], [[1]]), c.sim_file()); c.sim_song_record_write(1);
 c.sim_song_select(0);
 
-const BUTTON = 0, ENCODER = 4, KEY = 1, SHIFT = 0, OCT_DOWN = 4, OCT_UP = 5, PATCH = 12, LEFT = 2, SAVE = 3, BT = 11, FX = 14, SEQ = 15, PLAY = 16;
+const BUTTON = 0, ENCODER = 4, KEY = 1, SHIFT = 0, FADER = 1, OCT_DOWN = 4, OCT_UP = 5, GLOBE = 10, LEFT = 2, SAVE = 3, FX = 14, SEQ = 15, PLAY = 16;
 const K5 = 4, K6 = 5;
 const step = (n = 1) => { for (let i = 0; i < n; i++) c.sim_render(); };
 const press = (id, b = 8) => { c.sim_smk37(BUTTON, id, 1); step(b); c.sim_smk37(BUTTON, id, 0); step(6); };
+const padBank = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); c.sim_smk37(BUTTON, FADER, 1); step(8); c.sim_smk37(BUTTON, FADER, 0); step(4); c.sim_smk37(BUTTON, SHIFT, 0); step(8); };
 const knob = (id, d) => { c.sim_smk37(ENCODER, id, d); step(6); };
 const key = k => { c.sim_smk37(KEY, k, 100); step(8); c.sim_smk37(KEY, k, 0); step(6); };
 const page = () => mem()[c.sim_state() + 1];
@@ -76,30 +77,30 @@ const pick = n => { knob(K5, -80); if (n) knob(K5, n); };
 const menu = (...path) => { c.sim_open(MENU); step(6); for (const n of path) { pick(n); press(SAVE); } };   /* the main menu, fresh (PATCH itself is checked above) */
 step(30);
 
-/* ---- PATCH ---------------------------------------------------------------------------------------------------------------- */
+/* ---- GLOBE (tabby-v2.0, CONTROL-MAP 22.6: the menu moved from PATCH to GLOBE) ----------------------------------------------- */
 check(page() === OVERVIEW, 'the overview at the start');
-press(BT); check(page() === CLIPS, 'BT: CLIPS');
-press(PATCH); check(page() === MENU, 'PATCH let go alone: the menu');
-press(PATCH); check(page() === CLIPS, 'PATCH again: back to CLIPS, where the menu was opened');
-press(PATCH); press(LEFT); check(page() === CLIPS, '< on the main menu: back to CLIPS too');
-c.sim_smk37(BUTTON, PATCH, 1); step(4); press(PLAY); c.sim_smk37(BUTTON, PATCH, 0); step(8);
-check(page() === OVERVIEW, 'PATCH held with SEQ PLAY: stop all sound, the overview, as before; no menu', 'page ' + page());
+padBank(); check(page() === CLIPS, 'PAD BANK: CLIPS');
+press(GLOBE); check(page() === MENU, 'GLOBE tapped: the menu');
+press(GLOBE); check(page() === CLIPS, 'GLOBE again: back to CLIPS, where the menu was opened');
+press(GLOBE); press(LEFT); check(page() === CLIPS, '< on the main menu: back to CLIPS too');
+c.sim_smk37(BUTTON, GLOBE, 1); step(4); press(PLAY); c.sim_smk37(BUTTON, GLOBE, 0); step(8);
+check(page() === OVERVIEW, 'GLOBE held with SEQ PLAY: stop all sound, the overview; no menu', 'page ' + page());
 
 /* ---- every main line ------------------------------------------------------------------------------------------------------- */
 const leads = [[0, OVERVIEW, 'TRACKS'], [3, SONG, 'SCENES'], [5, MIX, 'MIXER'], [9, STEPS, 'PADS'], [11, ACTIONS, 'SETTINGS']];
 for (const [n, want, name] of leads) {
   menu(n); const got = page(); press(LEFT); const back = page();
   check(got === want && back === MENU, 'MENU > ' + name + ' opens its page; < comes back to the menu', JSON.stringify([got, back]));
-  press(PATCH);
+  press(GLOBE);
 }
-{ menu(6); const a = page(); press(LEFT); const b = page(); press(LEFT); const c2 = page(); press(PATCH);
+{ menu(6); const a = page(); press(LEFT); const b = page(); press(LEFT); const c2 = page(); press(GLOBE);
   check(a === MENU && b === MENU && c2 !== MENU, 'MENU > PROJECT is a list; < up to the main menu, < again closes the menu', JSON.stringify([a, b, c2])); }
-{ menu(6, 0); const p = page(); press(LEFT); check(p === 16 && page() === MENU, 'MENU > PROJECT > LOAD: the project list (page 16); < back to the PROJECT list', JSON.stringify([p, page()])); press(PATCH); }
-{ menu(6, 1); const p = page(); press(LEFT); check(p === 8 && page() === MENU, 'MENU > PROJECT > SAVE: SAVE PROJECT (page 8); < back to the list', JSON.stringify([p, page()])); press(PATCH); }
-{ menu(7, 1); const p = page(); press(LEFT); check(p === SETTING && page() === MENU, 'MENU > SONG > RENAME: CLIP SETTING (on NAME); < back', JSON.stringify([p, page()])); press(PATCH); }
-{ menu(8, 2); const p = page(); press(LEFT); check(p === 17 && page() === MENU, 'MENU > SOUND > ARP: the ARP page (17); < back', JSON.stringify([p, page()])); press(PATCH); }
-{ menu(10, 1); const p = page(); press(LEFT); check(p === STEPS && page() === MENU, 'MENU > MIDI / SYNC > MIDI TRACK; < back', JSON.stringify([p, page()])); press(PATCH); }
-{ menu(12); pick(30); const p = page(); press(SAVE); check(p === MENU && page() === MENU, 'MENU > SHORTCUTS: a list that scrolls; > does nothing there'); press(PATCH); }
+{ menu(6, 0); const p = page(); press(LEFT); check(p === 16 && page() === MENU, 'MENU > PROJECT > LOAD: the project list (page 16); < back to the PROJECT list', JSON.stringify([p, page()])); press(GLOBE); }
+{ menu(6, 1); const p = page(); press(LEFT); check(p === 8 && page() === MENU, 'MENU > PROJECT > SAVE: SAVE PROJECT (page 8); < back to the list', JSON.stringify([p, page()])); press(GLOBE); }
+{ menu(7, 1); const p = page(); press(LEFT); check(p === SETTING && page() === MENU, 'MENU > SONG > RENAME: CLIP SETTING (on NAME); < back', JSON.stringify([p, page()])); press(GLOBE); }
+{ menu(8, 2); const p = page(); press(LEFT); check(p === 17 && page() === MENU, 'MENU > SOUND > ARP: the ARP page (17); < back', JSON.stringify([p, page()])); press(GLOBE); }
+{ menu(10, 1); const p = page(); press(LEFT); check(p === STEPS && page() === MENU, 'MENU > MIDI / SYNC > MIDI TRACK; < back', JSON.stringify([p, page()])); press(GLOBE); }
+{ menu(12); pick(30); const p = page(); press(SAVE); check(p === MENU && page() === MENU, 'MENU > SHORTCUTS: a list that scrolls; > does nothing there'); press(GLOBE); }
 
 /* ---- CLIPS and EDIT STEPS, step by step ----------------------------------------------------------------------------------- */
 menu(1, 7);

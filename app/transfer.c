@@ -4,6 +4,7 @@
  *
  * Classic Tabby revision log (the upstream file had no header; earlier Classic Tabby changes are
  * marked "Task NN" where they are)
+ *   v0.12 2026-12-10  tabby-v2.0: command 29 op 6 may press > (physical 3) on the MENU page (not a question, not SONG > SAVE).
  *   v0.11 2026-11-16  Command 25 takes request 11 (the flash part page, app/diag.c v0.8) in every build.
  *   v0.10 2026-11-14  Task 17 Goal 3: capability flag bit 4 (song record version 3).
  *   v0.9  2026-11-14  Task 17: transfer kind 9 (one block as stored, with its format byte; download only); capability
@@ -173,7 +174,8 @@ static void put32(uint8_t *p, uint32_t value)
  *                      are separate calls; a held control is released by itself 5 s after the last
  *                      remote call (the watchdog in groove_remote_poll). Physical button 3 is the
  *                      firmware's SAVE (4th button in the left group): refused (code -7), because the
- *                      button writes flash and it also confirms the ACTIONS erase
+ *                      button writes flash and it also confirms the ACTIONS erase; tabby-v2.0: allowed on the
+ *                      MENU page only, not on a question nor on SONG > SAVE, where it only moves through the menu
  *   {7}                release everything this command holds
  *   {9, track, row}    Task 17: launch that row's pattern on the track at the next master cycle
  *   {10, track}        stop the track at the next master cycle
@@ -241,7 +243,9 @@ static int remote(const uint8_t *data, unsigned n, uint8_t *out, unsigned *count
     else if (op == 6 && n == 4) {
         unsigned kind = data[1], id = data[2];
         int v = kind == SMK37_ENCODER ? (int)(int8_t)data[3] : (int)data[3];
-        if (kind == SMK37_BUTTON && id < 18 && id != 3) {
+        /* tabby-v2.0: > (physical 3) only on the MENU page and never on a question or SONG > SAVE (ct_screen_remote_enter_ok):
+         * there it only moves through the menu (the workflows of docs/WORKFLOWS.md); elsewhere it writes flash or confirms */
+        if (kind == SMK37_BUTTON && id < 18 && (id != 3 || (v ? ct_screen_remote_enter_ok() : (remote_buttons >> 3) & 1U))) {
             if (v) remote_buttons |= 1U << id; else remote_buttons &= ~(1U << id);
             remote_event(SMK37_BUTTON, id, v ? 1 : 0);
         } else if (kind == SMK37_KEY && id < 37) {

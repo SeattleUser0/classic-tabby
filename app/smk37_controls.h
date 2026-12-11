@@ -43,6 +43,7 @@ void smk37_screen_arp_key(unsigned key);   /* tabby-v2.0: ARP held + key (docs/C
 void smk37_screen_globe_key(unsigned key);   /* tabby-v2.0: GLOBE held + key (docs/CONTROL-MAP.md 22.2) */
 /* Task 16 (remote control, app/transfer.c command 29): the screen state the status reply reports. */
 unsigned ct_screen_page(void);
+unsigned ct_screen_remote_enter_ok(void);   /* tabby-v2.0: an injected > only moves through the menu (app/transfer.c command 29 op 6) */
 uint32_t ct_screen_source_state(void);   /* tabby-v1.7.3: the SOURCE page's state (tests) */
 uint32_t ct_heap_free(void);   /* tabby-v1.7.3: the heap's free bytes in blocks of 256 bytes and more (app/screen.c) */
 unsigned ct_screen_track_muted(unsigned track);   /* Task 17 Goal 4: the song's mute of a track (mixer mute, or the MIDI-only mute of an OFF track) */

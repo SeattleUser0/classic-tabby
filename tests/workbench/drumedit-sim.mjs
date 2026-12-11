@@ -54,7 +54,7 @@ put(0, 1, [[0, 60], [8, 62]]); put(0, 2, [[0, 36], [16, 38]]);
 mem().set(record('DRUM SONG', [[0, 0, 1], [7, 0, 2]], [[1, 0, 0, 0, 0, 0, 0, 1]], 32), c.sim_file()); c.sim_song_record_write(0);
 c.sim_song_select(0);
 
-const BUTTON = 0, KEY = 1, PAD = 3, ENCODER = 4, LEFT = 2, SAVE = 3, SCL = 8;
+const BUTTON = 0, KEY = 1, PAD = 3, ENCODER = 4, LEFT = 2, SAVE = 3, SCL = 8, SHIFT = 0;
 const K5 = 4;
 const ons = [];
 const drain = () => { for (;;) { const w = c.sim_midi_output() >>> 0; if (!w) break; const n = w & 255, d = mem().subarray(c.sim_file(), c.sim_file() + n);
@@ -101,11 +101,13 @@ check(page() === MENU, '< in DRUM EDIT: up to the menu\'s clip list, as before',
 
 /* ---- SCALE: the pad modes --------------------------------------------------------------------------------------------------- */
 menu(2, 7, 0);
-const drumModes = []; for (let i = 0; i < 4; i++) { press(SCL); drumModes.push(sstate().toggle); }
+/* tabby-v2.0: KNOB BANK + SCALE (SCALE alone is the stock scale) */
+const kbScale = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(SCL); c.sim_smk37(BUTTON, SHIFT, 0); step(4); };
+const drumModes = []; for (let i = 0; i < 4; i++) { kbScale(); drumModes.push(sstate().toggle); }
 check(drumModes.join() === '0,1,2,3', 'SCALE on a drum track: SELECT, TOGGLE, INPUT, DRUM EDIT and round', drumModes.join());
 menu(2, 0, 0);
 e = sstate();
-const melodic = [e.toggle]; for (let i = 0; i < 3; i++) { press(SCL); melodic.push(sstate().toggle); }
+const melodic = [e.toggle]; for (let i = 0; i < 3; i++) { kbScale(); melodic.push(sstate().toggle); }
 check(e.track === 0 && melodic.join() === '0,1,2,0', 'a melodic track opens in SELECT; SCALE goes round three modes, never DRUM EDIT', melodic.join());
 
 console.log(failed ? failed + ' check(s) FAILED' : 'all ' + passed + ' checks passed');

@@ -88,7 +88,7 @@ const fail = why => { console.log('FAIL ' + why); process.exit(1); };
 const deviceState = device && device.state ? device.state : null;
 if (deviceState) {
   const load = (name, apply) => { const f = join(out, deviceState[name]); if (!deviceState[name] || !existsSync(f)) return null; const b = readFileSync(f); mem().set(b, c.sim_file()); return apply(b.length); };
-  const rs = load('settings', () => c.sim_settings_import());
+  const rs = load('settings', n => c.sim_settings_import(n));   /* the length as read: 44 (version 2) or 40 (version 1) */
   if (rs !== null && rs !== 0) fail('the simulator refused the device\'s settings (code ' + rs + ')');
   step(10);
   const rw = load('workspace', n => c.sim_import(n));

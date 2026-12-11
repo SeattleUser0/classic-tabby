@@ -91,11 +91,12 @@ function play(theSong, lead) {
   if (c.sim_song_load(SLOT) !== 0) return null;
   const step = n => { for (let i = 0; i < n; i++) c.sim_render(); };
   let leadSeen = null;
-  if (lead) {                                        /* the panel: BT (CLIPS), FX (CLIP SETTING), K5 to the last line, K1 */
+  if (lead) {                                        /* the panel: PAD BANK (CLIPS), SEQ held (CLIP SETTING), K5 to the last line, K1 */
     const press = id => { c.sim_smk37(0, id, 1); step(8); c.sim_smk37(0, id, 0); step(4); };
     /* tabby-v1.7: EVENT LEAD is the last line but one (SCENE CH follows it): K5 to the end, then one back. Until then this
      * walked to the last line; with SCENE CH there it set a scene channel, and every scene entry sent one message more. */
-    step(40); press(11); step(20); press(14); step(10); c.sim_smk37(4, 4, 40); step(8); c.sim_smk37(4, 4, -2); step(8);   /* tabby-v1.8: NAME and SCENE CH follow EVENT LEAD */ c.sim_smk37(4, 0, lead); step(8);
+    step(40); c.sim_smk37(0, 0, 1); step(4); press(1); c.sim_smk37(0, 0, 0); step(20); c.sim_smk37(0, 15, 1); step(230);   /* tabby-v2.0: PAD BANK (CLIPS), SEQ held (CLIP SETTING) */
+    c.sim_smk37(4, 4, 40); step(8); c.sim_smk37(4, 4, -2); step(8);   /* tabby-v1.8: NAME and SCENE CH follow EVENT LEAD */ c.sim_smk37(4, 0, lead); step(8);
     const n = c.sim_setup_state(), d = mem().subarray(c.sim_file(), c.sim_file() + n); leadSeen = n > 38 ? d[38] : -1;
   }
   c.sim_midi_drain(1); c.sim_midi_capture(1);

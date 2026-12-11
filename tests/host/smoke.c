@@ -1286,8 +1286,9 @@ int main(void)
         /* Physical ids (app/smk37_controls.c): button 0 SHIFT, 15 SEQ, 17 REC; encoders 0-3 = K1-K4,
          * 6 = PRESETS. */
         #define PRESS(id) do { sim_smk37(SMK37_BUTTON, id, 1); settle(); sim_smk37(SMK37_BUTTON, id, 0); settle(); } while (0)
-        PRESS(15);
-        CHECK(sim_state()[1] == 1, "SEQ opens page 1, SYNC / MIDI (page %u)", sim_state()[1]);
+        /* tabby-v2.0 (CONTROL-MAP 22.6, 3 and 5): SEQ is the clip editor; SYNC / MIDI is MENU (GLOBE) > MIDI / SYNC > SYNC / MIDI */
+        PRESS(10); sim_smk37(SMK37_ENCODER, 4, 10); settle(); PRESS(3); PRESS(3);
+        CHECK(sim_state()[1] == 1, "MENU > MIDI / SYNC opens page 1, SYNC / MIDI (page %u)", sim_state()[1]);
         unsigned swing = groove_sequence_setting(0), seq_out = sim_midi_setting(0, 9), key_out = sim_midi_setting(0, 4);
         sim_smk37(SMK37_ENCODER, 2, 2); settle();
         CHECK(groove_sequence_setting(0) != swing, "SYNC / MIDI K3 changes SWING (%u -> %u)", swing, groove_sequence_setting(0));
@@ -1548,7 +1549,11 @@ int main(void)
          * mode follows, the device keeps running (a hang here would stop this test), and A2 is untouched. */
         { void groove_clock_set(unsigned mode); unsigned groove_clock_mode(void);
           (void)sim_open(0); settle();
-          n = RCMD(29, 6, 0, 15, 1); n = RCMD(29, 6, 0, 15, 0); settle();
+          /* tabby-v2.0: GLOBE (MENU), K5 to MIDI / SYNC, >, > (an injected > is taken on the MENU page only) */
+          n = RCMD(29, 6, 0, 10, 1); n = RCMD(29, 6, 0, 10, 0); settle(); n = RCMD(29, 6, 4, 4, (uint8_t)-20); settle(); n = RCMD(29, 6, 4, 4, 10); settle();   /* the menu keeps its line: to the top first */
+          n = RCMD(29, 6, 0, 3, 1); n = RCMD(29, 6, 0, 3, 0); settle(); n = RCMD(29, 6, 0, 3, 1); n = RCMD(29, 6, 0, 3, 0); settle();
+          n = RCMD(29, 0); CHECK(reply[2] == 1, "remote: GLOBE, K5, >, > opens SYNC / MIDI (page %u)", reply[2]);
+          n = RCMD(29, 6, 0, 3, 1); CHECK(n < 0 || reply[0] != 0, "remote: > on SYNC / MIDI (not the menu) is refused (%d)", n);
           /* The hang of 2026-11-11 22:53 (BUILD 33.3, 34): the settings save 1.5 s after the CLOCK change, with notes
            * waiting for A2 passes. The hook plays the audio interrupt inside every flash operation. */
           { extern uint32_t sim_test_flash_unguarded, sim_test_flash_ops, sim_test_control_requests;
@@ -1565,7 +1570,7 @@ int main(void)
             CHECK(PG32(pg, 12) > skipped0, "flash guard: the A2 page counts the skipped blocks (%u)", (unsigned)(PG32(pg, 12) - skipped0));
             extern volatile uint8_t ct_flash_busy;
             CHECK(ct_flash_busy == 0, "flash guard: the flag is clear after the save"); }
-          CHECK(groove_clock_mode() == 1 && ct_a2_get(), "remote: SEQ then K1 up sets CLOCK = MIDI (mode %u), A2 still on", groove_clock_mode());
+          CHECK(groove_clock_mode() == 1 && ct_a2_get(), "remote: MENU > MIDI / SYNC then K1 up sets CLOCK = MIDI (mode %u), A2 still on", groove_clock_mode());
           n = RCMD(29, 0); CHECK(n == 15 && reply[0] == 0, "remote: the status still answers with CLOCK = MIDI");
           /* Task 16 had a USB pusher here (0xF9 after a USB write); Task 17 removed it (BUILD 36.5): nothing is added. */
           { unsigned f9[3] = {0, 0, 0}, nm; struct message m[64];

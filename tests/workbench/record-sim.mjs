@@ -72,7 +72,7 @@ for (const [id, notes] of Object.entries(blocks)) { const b = encodeBlock(notes)
 mem().set(record(), c.sim_file());
 check(c.sim_song_record_write(0) === 0 && c.sim_song_load(0) === 0, 'the scenes song (record version 3) is written and loaded');
 
-const BUTTON = 0, PAD = 3, SHIFT = 0, SCL = 8, ENV = 9, BT = 11, PLAY = 16;
+const BUTTON = 0, PAD = 3, SHIFT = 0, FADER = 1, PLAY = 16;
 const log = []; let block = 0, origin = -1;   /* origin: the block of the song's first note (master time 0) */
 const drain = () => { for (;;) { const w = c.sim_midi_output() >>> 0; if (!w) break; const n = w & 255, port = w >>> 8, d = mem().subarray(c.sim_file(), c.sim_file() + n);
   if (port === 0 && d[0] !== 0xf8) { log.push([d[0], n > 1 ? d[1] : 0, n > 2 ? d[2] : 0, block]); if (origin < 0 && (d[0] & 0xf0) === 0x90 && d[2]) origin = block; } } };
@@ -83,6 +83,12 @@ const shiftPad = (i, blocks = i >= 8 ? 80 : 8) => { c.sim_smk37(BUTTON, SHIFT, 1
 const state = () => { const n = c.sim_clips_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n));
   const pads = Array.from({ length: 16 }, (_, i) => { const p = d[7 + 3 * i] | d[8 + 3 * i] << 7; return { code: d[6 + 3 * i], rgb: ((p >> 10) & 31) << 17 | ((p >> 5) & 31) << 9 | (p & 31) << 1 }; });
   return { page: d[0], track: d[1], bank: d[2], sceneBank: d[3], selected: d[4], pads }; };
+/* tabby-v2.0 (CONTROL-MAP 22.3, 22.6): PAD BANK (KNOB BANK + FADER BANK) moves between CLIPS and SCENES (it was BT and SCALE);
+ * undo is the UNDO pad (lower pad 8) of the TRANSPORT bank (it was FX on the STEP page; with nothing to undo it redoes).
+ * From the STEP page: CLIPS, SCENES, TRANSPORT, UNDO, back to the STEP page. */
+const padBank = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); c.sim_smk37(BUTTON, FADER, 1); step(8); c.sim_smk37(BUTTON, FADER, 0); step(4); c.sim_smk37(BUTTON, SHIFT, 0); step(8); };
+const toPage = p => { for (let i = 0; i < 4 && state().page !== p; i++) padBank(); };
+const undo = () => { padBank(); padBank(); padBank(); pad(15); padBank(); };
 const hex = v => v.toString(16).padStart(6, '0');
 const trackStatus = t => c.sim_song_track_status(t) >>> 0;
 const bar = () => c.sim_song_status(4) & 0xffff;
@@ -118,7 +124,7 @@ c.sim_midi_drain(1); c.sim_midi_capture(1); for (;;) if (!(c.sim_midi_output() >
 step(20);
 
 /* ---- REC while stopped arms; PLAY starts the take ------------------------------------------- */
-press(BT); shiftPad(0); pad(1); pad(1);                         /* CLIPS, track 1, clip 2 selected */
+toPage(20); shiftPad(0); pad(1); pad(1);                       /* CLIPS, track 1, clip 2 selected */
 press(REC);
 let r = rstate();
 check(r.recording === 1 && (trackStatus(0) >> 2 & 3) === 1, 'REC while stopped: armed, and the clip is reserved for PLAY (state ' + r.recording + ')');
@@ -175,10 +181,10 @@ const eventsAfter = rstate().events;
 press(REC); r = rstate();
 check(r.recording === 0 && r.undo === 1 && r.dirty === 1 && eventsAfter === 2 + 3 + 4 + 1, 'REC stops the take: ' + eventsAfter + ' events (2 before, 3 notes, 4 controller values, 1 bend), unsaved, one undo level');
 press(EDIT); check(rstate().page === 21, 'EDIT: the STEP page on the recorded clip');
-press(FX); r = rstate();
-check(r.events === 2 && r.undo === 0 && r.redo === 1, 'FX undoes the whole take');
-c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(FX); c.sim_smk37(BUTTON, SHIFT, 0); step(4);
-check(rstate().events === eventsAfter, 'SHIFT + FX brings it back');
+undo(); r = rstate();
+check(r.events === 2 && r.undo === 0 && r.redo === 1 && r.page === 21, 'UNDO (TRANSPORT bank) undoes the whole take; PAD BANK comes back to the STEP page');
+undo();
+check(rstate().events === eventsAfter, 'UNDO again with nothing left to undo brings it back (redo)');
 
 /* ---- no undo during a take; an empty take ------------------------------------------------------------- */
 press(REC); step(30); r = rstate();
@@ -246,8 +252,8 @@ check(noted() === '2 10' && rstate().dirty === 1 && sstate().bar === 0, 'KNOB BA
 shifted(OCT_DOWN); shifted(OCT_DOWN);
 check(noted() === '8 16' && rstate().events === 2, 'KNOB BANK + OCTAVE- twice: one step earlier than at first, the first note round the end to step 16 (' + noted() + ')');
 check(rstate().undo === undo0 + 1, 'a run of shifts is one undo level');
-press(FX);
-check(noted() === '1 9', 'FX undoes the run (' + noted() + ')');
+undo();
+check(noted() === '1 9', 'UNDO undoes the run (' + noted() + ')');
 
 /* ---- tabby-v04.21: during a take FX held with a key clears that key's notes as the clip passes them ---- */
 press(REC); r = rstate();
@@ -270,8 +276,8 @@ key(12); step(20);
 check(rstate().events === 1 && note(60), 'with FX up a key is recorded again');
 press(PLAY); step(60); r = rstate();
 check(r.recording === 0, 'PLAY stops the song and the take');
-press(FX);
-check(noted() === '1 9' && rstate().events === 2, 'FX undoes the take: both notes are back (' + noted() + ')');
+undo();
+check(noted() === '1 9' && rstate().events === 2, 'UNDO undoes the take: both notes are back (' + noted() + ')');
 c.sim_edit(2, 0, 0); step(20);
 
 /* ---- tabby-v04.21: ACTIONS, NEW SONG ---- */
@@ -281,7 +287,7 @@ actions();
 check(state().page === 12, 'SEQ + PARA: the ACTIONS page; K1 to NEW SONG');
 press(SAVE); press(SAVE); step(10);
 check(songNow() === 0 && state().page === 12, 'NEW SONG on slot 1, which holds a song: refused (SLOT HOLDS A SONG), the song stays loaded');
-press(2); press(BT); press(SCL); knob(4, 3); step(10);            /* PATCH, CLIPS, SCENES; K5 to slot 4 */
+press(2); toPage(19); knob(4, 3); step(10);                    /* <, SCENES (PAD BANK); K5 to slot 4 */
 check(state().page === 19 && songNow() === 255, 'SCENES: K5 selects slot 4, which is empty (NO SONG)');
 actions();
 press(SAVE); step(4);
@@ -323,7 +329,7 @@ press(2); step(10);                                              /* PATCH: the o
   check(f1 === 1 && f2 === 0, 'KNOB BANK + NOTE REPEAT switches the focus to the pads and back (' + f1 + ', ' + f2 + ')'); }
 
 /* ---- tabby-v04.23: the step loop: NOTE REPEAT + pad 9 to 12 on CLIPS ---- */
-press(BT); step(10); press(SCL); knob(4, -3); step(10); press(SCL); step(10); shiftPad(0);   /* CLIPS, SCENES: K5 back to song 1, CLIPS, track 1 */
+toPage(19); knob(4, -3); step(10); toPage(20); shiftPad(0);   /* SCENES: K5 back to song 1, CLIPS, track 1 */
 check(state().page === 20 && (c.sim_song_status(0) & 255) === 0, 'the CLIPS page on song 1');
 c.sim_smk37(BUTTON, NR, 1); step(6); pad(10, 20); c.sim_smk37(BUTTON, NR, 0); step(8);
 check((trackStatus(0) >> 2 & 3) === 0 && !(c.sim_song_status(0) >>> 8 & 255), 'stopped: NOTE REPEAT + a pad queues nothing and loops nothing (STEP LOOP: THE SONG MUST PLAY)');

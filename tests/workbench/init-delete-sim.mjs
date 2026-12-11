@@ -60,7 +60,7 @@ check(c.sim_song_record_write(0) === 0, 'song 1 (two scenes) is written');
 mem().set(record('SECOND SONG', [[0, 0, 1]], [[1]]), c.sim_file());
 check(c.sim_song_record_write(1) === 0 && c.sim_song_select(0) === 0, 'song 2 (one scene) is written; song 1 is loaded');
 
-const BUTTON = 0, ENCODER = 4, SAVE = 3, BT = 11, PLAY = 16, K1 = 0, K2 = 1, K5 = 4;
+const BUTTON = 0, ENCODER = 4, SAVE = 3, SHIFT = 0, FADER = 1, PLAY = 16, K1 = 0, K2 = 1, K5 = 4;
 const step = (n = 1) => { for (let i = 0; i < n; i++) c.sim_render(); };
 const press = (id, blocks = 8) => { c.sim_smk37(BUTTON, id, 1); step(blocks); c.sim_smk37(BUTTON, id, 0); step(4); };
 const knob = (id, delta) => { c.sim_smk37(ENCODER, id, delta); step(6); };
@@ -84,7 +84,8 @@ const entry = which => { c.sim_open(MENU_PAGE); step(6);
   else { go(6); press(SAVE); go(3); press(SAVE); } };
 const INIT = 2, DEL_SONG = 1, DEL_PROJECT = 0;
 const page = () => mem()[c.sim_state() + 1];
-const toClips = () => { for (let i = 0; i < 4 && page() !== 20; i++) { press(BT); step(6); } };
+const padBank = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); c.sim_smk37(BUTTON, FADER, 1); step(8); c.sim_smk37(BUTTON, FADER, 0); step(4); c.sim_smk37(BUTTON, SHIFT, 0); step(8); };   /* tabby-v2.0: PAD BANK (BT was CLIPS) */
+const toClips = () => { for (let i = 0; i < 4 && page() !== 20; i++) { padBank(); step(6); } };
 const playing = () => ((c.sim_song_status(0) >>> 8) & 255) !== 0;   /* the song's own word: playing or stopping */
 const loadedSong = () => c.sim_song_status(0) & 255;
 const play = () => { toClips(); if (!playing()) { press(PLAY); step(60); } };
@@ -97,7 +98,7 @@ check(projectName() === 'UNTITLED    ' && c.sim_project_dirty() === 0, 'at power
 /* ---- INIT PROJECT -------------------------------------------------------------------------------------------- */
 c.sim_track_level(0, 40); c.sim_track_level(3, 90); c.sim_mix_toggle(1, 0); step(10);
 check(!same(project(), clean), 'two levels changed and track 2 muted: the project in memory is no longer the clean one');
-press(BT); step(10);
+toClips(); step(10);
 check(pads().slice(0, 2).every(p => p !== 0) && setup().scenes === 2, 'song 1 on CLIPS: track 1 has two clips, the song two scenes');
 let f0 = flash(), rev0 = c.sim_flash_revision();
 entry(INIT); press(SAVE);
@@ -105,7 +106,7 @@ check(!same(project(), clean) && setup().scenes === 2, 'MENU > PROJECT > INIT, t
 press(SAVE); step(10);
 check(same(project(), clean), 'the > button again: the project in memory is byte for byte the one of a new device');
 check(c.sim_project_dirty() === 1, 'the project counts as changed (it is not saved)');
-press(BT); step(10);
+toClips(); step(10);
 check(pads().every(p => p === 0) && setup().scenes === 1 && setup().unsaved === 1, 'the loaded song is an empty one: no clip on track 1, one scene, unsaved', JSON.stringify([pads().filter(p => p).length, setup().scenes, setup().unsaved]));
 check(c.sim_flash_revision() === rev0 && changed(f0, flash()).length === 0, 'not one byte of flash has changed');
 step(700);
@@ -114,7 +115,7 @@ check(nameOf(stored(0)) === 'FIRST SONG  ' && stored(0)[40] === 2, 'the stored s
 c.sim_song_select(1); step(10); c.sim_song_select(0); step(10);
 check(changed(f0, flash()).length === 0 && setup().scenes === 2, 'another song chosen and song 1 chosen again: nothing was written, and song 1 is back with its two scenes');
 /* again, and this time saved */
-entry(INIT); press(SAVE); press(SAVE); step(10); press(BT); step(10);
+entry(INIT); press(SAVE); press(SAVE); step(10); toClips(); step(10);
 f0 = flash(); press(SAVE); step(40);
 { const ch = changed(f0, flash()), r = stored(0);
   check(ch.length >= 1 && r && r[40] === 1 && nameOf(r) === 'NEW SONG    ' && setup().unsaved === 0, 'INIT PROJECT again, then the > button on CLIPS: the new song is stored in slot 1 (one scene, NEW SONG), nothing unsaved', 'sectors ' + ch);

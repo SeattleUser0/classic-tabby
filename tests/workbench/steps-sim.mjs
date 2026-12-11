@@ -69,7 +69,7 @@ for (const [id, notes] of Object.entries(blocks)) { const b = encodeBlock(notes)
 mem().set(record(), c.sim_file());
 check(c.sim_song_record_write(0) === 0 && c.sim_song_load(0) === 0, 'the scenes song (record version 3) is written and loaded');
 
-const BUTTON = 0, PAD = 3, SHIFT = 0, SCL = 8, ENV = 9, BT = 11, PLAY = 16;
+const BUTTON = 0, PAD = 3, SHIFT = 0, FADER = 1, SCL = 8, ENV = 9, PLAY = 16;
 const log = []; let block = 0, origin = -1;   /* origin: the block of the song's first note (master time 0) */
 const drain = () => { for (;;) { const w = c.sim_midi_output() >>> 0; if (!w) break; const n = w & 255, port = w >>> 8, d = mem().subarray(c.sim_file(), c.sim_file() + n);
   if (port === 0 && d[0] !== 0xf8) { log.push([d[0], n > 1 ? d[1] : 0, n > 2 ? d[2] : 0, block]); if (origin < 0 && (d[0] & 0xf0) === 0x90 && d[2]) origin = block; } } };
@@ -80,6 +80,13 @@ const shiftPad = (i, blocks = i >= 8 ? 80 : 8) => { c.sim_smk37(BUTTON, SHIFT, 1
 const state = () => { const n = c.sim_clips_state(), d = Array.from(mem().subarray(c.sim_file(), c.sim_file() + n));
   const pads = Array.from({ length: 16 }, (_, i) => { const p = d[7 + 3 * i] | d[8 + 3 * i] << 7; return { code: d[6 + 3 * i], rgb: ((p >> 10) & 31) << 17 | ((p >> 5) & 31) << 9 | (p & 31) << 1 }; });
   return { page: d[0], track: d[1], bank: d[2], sceneBank: d[3], selected: d[4], pads }; };
+/* tabby-v2.0 (CONTROL-MAP 22.3, 22.6): PAD BANK (KNOB BANK + FADER BANK) is the way to CLIPS (BT was); undo is the TRANSPORT
+ * bank's UNDO pad (FX was; with nothing to undo it redoes); the STEP page's pad modes and the step clear are KNOB BANK +
+ * SCALE and KNOB BANK + CHORD (SCALE and CHORD alone are the stock scale and chord) */
+const padBank = () => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); c.sim_smk37(BUTTON, FADER, 1); step(8); c.sim_smk37(BUTTON, FADER, 0); step(4); c.sim_smk37(BUTTON, SHIFT, 0); step(8); };
+const toPage = p => { for (let i = 0; i < 4 && state().page !== p; i++) padBank(); };
+const undo = () => { padBank(); padBank(); padBank(); pad(15); padBank(); };
+const kbPress = id => { c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(id); c.sim_smk37(BUTTON, SHIFT, 0); step(4); };
 const hex = v => v.toString(16).padStart(6, '0');
 const trackStatus = t => c.sim_song_track_status(t) >>> 0;
 const bar = () => c.sim_song_status(4) & 0xffff;
@@ -104,7 +111,7 @@ c.sim_midi_drain(1); c.sim_midi_capture(1); for (;;) if (!(c.sim_midi_output() >
 step(20);
 
 /* ---- open ------------------------------------------------------------------------------- */
-press(BT); shiftPad(0); pad(1); pad(1);                       /* CLIPS, track 1, clip 2 selected (reserved, taken back) */
+toPage(20); shiftPad(0); pad(1); pad(1);                       /* CLIPS, track 1, clip 2 selected (reserved, taken back) */
 check(state().selected === 1, 'clip 2 of track 1 is selected on the CLIPS page');
 press(EDIT);
 let e = sstate();
@@ -122,15 +129,12 @@ key(16); e = sstate();
 check(e.count === 2 && e.events === 4 && e.undo === 2, 'a second key adds a second note to the step (a chord)');
 key(16); e = sstate();
 check(e.count === 1 && e.events === 3 && e.undo === 3, 'the same key again removes its note');
-press(FX); e = sstate();
-check(e.count === 2 && e.undo === 2 && e.redo === 1, 'FX undoes: the note is back');
-c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(FX); c.sim_smk37(BUTTON, SHIFT, 0); step(4); e = sstate();
-check(e.count === 1 && e.undo === 3 && e.redo === 0, 'SHIFT + FX redoes: it is gone again');
-press(FX); press(FX); press(FX); e = sstate();
-check(e.events === 2 && e.undo === 0 && e.redo === 3, 'three more undos: the clip as it was opened');
-press(FX); check(sstate().undo === 0 && sstate().events === 2, 'a fourth undo finds nothing');
-c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(FX); c.sim_smk37(BUTTON, SHIFT, 0); step(4); e = sstate();
-check(e.events === 3 && e.count === 1 && e.notes[0].pitch === 60, 'redo once: C4 on step 5 again');
+undo(); e = sstate();
+check(e.page === 21 && e.count === 2 && e.undo === 2 && e.redo === 1, 'UNDO (TRANSPORT bank) undoes: the note is back; PAD BANK comes back to the STEP page');
+undo(); undo(); e = sstate();
+check(e.events === 2 && e.undo === 0 && e.redo === 3, 'two more undos: the clip as it was opened');
+undo(); e = sstate();
+check(e.events === 3 && e.count === 1 && e.notes[0].pitch === 60 && e.redo === 2, 'UNDO with nothing left to undo redoes once: C4 on step 5 again');
 
 /* ---- the knobs --------------------------------------------------------------------------------- */
 knob(1, 5); knob(1, 3); e = sstate();
@@ -153,11 +157,11 @@ pad(4);                                        /* select step 5 again for what f
 /* ---- toggle mode --------------------------------------------------------------------------------- */
 pad(4); key(14); e = sstate();
 check(e.selected === 255 && e.note === 62 && e.events === 3, 'with no step selected a key only becomes the current note (D4)');
-press(SCL); pad(6); e = sstate();
-check(e.toggle === 1 && e.pads[6] === (1 | 2 | 4) && e.events === 4, 'SCL: pads toggle; pad 7 puts D4 on step 7');
+kbPress(SCL); pad(6); e = sstate();
+check(e.toggle === 1 && e.pads[6] === (1 | 2 | 4) && e.events === 4, 'KNOB BANK + SCALE: pads toggle; pad 7 puts D4 on step 7');
 pad(6); check(sstate().events === 3, 'pad 7 again takes it off');
 pad(6); check(sstate().events === 4 && (c.sim_pad_color(5) >>> 0) === 0, 'and on again');
-press(SCL);
+kbPress(SCL);
 { const want = [[0, 44], [4 * 480 + 30, 60], [6 * 480, 62], [8 * 480, 44]], got = clipNotes().map(n => [n[0], n[1]]);
   check(JSON.stringify(got) === JSON.stringify(want), 'the clip now: 44, C4 (30 late), D4, 44 in time order (' + JSON.stringify(got) + ')'); }
 
@@ -194,11 +198,12 @@ check(c.sim_song_load(0) === 0, 'the song loads again');
 
 /* ---- clear, discard, the save by itself ---------------------------------------------------------- */
 check(c.sim_edit(3, 0, 1) === 0 && sstate().page === 21 && sstate().events === 5, 'the editor opens on the saved clip');
-pad(12); press(ENV); e = sstate();
-check(e.events === 4 && e.count === 0 && e.dirty === 1, 'ENV clears the selected step');
-c.sim_smk37(BUTTON, SHIFT, 1); step(4); press(ENV); c.sim_smk37(BUTTON, SHIFT, 0); step(4);
-check(state().page === 20 && c.sim_edit(3, 0, 1) === 0 && sstate().events === 5 && sstate().dirty === 0, 'SHIFT + ENV discards the edit: the stored clip is back');
-pad(12); press(ENV);
+pad(12); kbPress(ENV); e = sstate();
+check(e.events === 4 && e.count === 0 && e.dirty === 1, 'KNOB BANK + CHORD clears the selected step (tabby-v2.0: it was CHORD)');
+press(ENV); check(sstate().events === 4, 'CHORD alone: the stock chord, not in Tabby yet: nothing changes');
+c.sim_edit(2, 0, 0); step(20);   /* the remote discard ({16, 2}): KNOB BANK + CHORD is the step clear now */
+check(c.sim_edit(3, 0, 1) === 0 && sstate().events === 5 && sstate().dirty === 0, 'the edit discarded: the stored clip is back');
+pad(12); kbPress(ENV);
 check(sstate().dirty === 1, 'cleared again, unsaved');
 step(3100); check(sstate().dirty === 1, 'nine seconds after the change it is still unsaved');
 step(600); check(sstate().dirty === 0, 'ten seconds after the change, with the song stopped, it is saved by itself');
