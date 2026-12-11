@@ -4,7 +4,7 @@
     "statements the change makes false and fix them in the same release; tests/workbench/stale-phrases.mjs fails the suite on",
     "the known ones. Add the phrase here in the same commit that makes it false. A sentence is exempt only when it states the",
     "change itself: it contains 'until tabby-v', 'before tabby-v', 'from tabby-v' or '(was '. Phrases are matched without",
-    "regard to case, a word-start phrase only at a word start. Version 0.1, 2026-12-03 (tabby-v1.8)."
+    "regard to case, a word-start phrase only at a word start. Version 0.2, 2026-12-10 (tabby-v2.0: the seven changes of CONTROL-MAP 22.6); 0.1, 2026-12-03 (tabby-v1.8)."
   ],
   "phrases": [
     {
@@ -182,6 +182,46 @@
     {
       "phrase": "PATCH goes back",
       "why": "tabby-v1.8: < goes back"
+    },
+    {
+      "phrase": "Press FX on CLIPS",
+      "why": "tabby-v2.0: CLIP SETTING is SEQ held (SEQ SETTINGS)"
+    },
+    {
+      "phrase": "Tap GLOBE for the mixer",
+      "why": "tabby-v2.0: GLOBE is the menu; the mixer is MENU > MIXER"
+    },
+    {
+      "phrase": "PATCH for the menu",
+      "why": "tabby-v2.0: GLOBE is the menu, PATCH the projects"
+    },
+    {
+      "phrase": "PATCH (the menu)",
+      "why": "tabby-v2.0: GLOBE is the menu, PATCH the projects"
+    },
+    {
+      "phrase": "BT opens the CLIPS",
+      "why": "tabby-v2.0: BT is Bluetooth; CLIPS is PAD BANK"
+    },
+    {
+      "phrase": "Press BT",
+      "why": "tabby-v2.0: BT shows the Bluetooth link; CLIPS is PAD BANK"
+    },
+    {
+      "phrase": "SCALE for SCENES",
+      "why": "tabby-v2.0: SCALE is the stock scale; SCENES is PAD BANK"
+    },
+    {
+      "phrase": "Press SEQ: CLOCK",
+      "why": "tabby-v2.0: SEQ is the clip editor; SYNC / MIDI is GLOBE held + >"
+    },
+    {
+      "phrase": "Press SEQ on any page",
+      "why": "tabby-v2.0: SEQ is the clip editor; SYNC / MIDI is GLOBE held + >"
+    },
+    {
+      "phrase": "press SEQ)",
+      "why": "tabby-v2.0: SYNC / MIDI is GLOBE held + >"
     }
   ]
 }

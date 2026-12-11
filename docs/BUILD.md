@@ -8614,3 +8614,36 @@ won 544 bytes; size attributes on the menu code made it larger (undone). By the 
 the report first") nothing is built further toward a release: the report says so first. The cut is not made yet:
 it changes the DX7 voices a saved project can name (65 to 128) and the bank knob, so the report asks the owner before.
 
+
+## 79. tabby-v2.0-preview: the stock-based layout on the device (2026-12-10)
+
+The owner, 2026-12-10: "The browser panel doesn't work for me. It makes no sound, and judging an instrument from screen
+pictures isn't how I work. Drop it as the review step ... Build the redesign firmware now, from CONTROL-MAP 22.6 and
+everything I asked for, as a preview build": its own builds/ page only (the main page stays on tabby-v1.7.5); installed
+by the normal update after a Full backup, the DUB120 project restored and checked after; every device test and soak, and
+every workflow of docs/WORKFLOWS.md on the device by panel-key injection with the screen read back at each step; a
+one-page try-this sheet; the way back to tabby-v1.7.5.
+
+### 79.1 The branch and the code
+
+- classic-tabby/record (tabby-v1.8 and 22.2 to 22.5, never released) merged with the released line (tabby-v1.7.2 to
+  v1.7.5, classic-tabby/sound-source): commit c7178e2. Conflicts: the SOURCE page's bottom line (`> APPLY  < BACK`: an
+  EXT / EMPTY track applies since tabby-v1.7.4, the record branch's `K2 ENABLES` was stale); documents that said PATCH
+  goes back (the stale-phrase test found four); BUILD.md's record sections 76 / 77 are 77 / 78 here; the Help re-pinned.
+  The simulator's settings wrappers came from the released line with 40 bytes; the record line's settings are version 2
+  (44 bytes): tests/workbench/source-sim.mjs found it (import -7); the import now takes the length read.
+- The seven changes of CONTROL-MAP 22.6 (fac8035 and after; 22.8 has the table of what is built and what is not).
+  Found on the way by the simulator tests: SEQ held on CLIPS opened the settings of the clip still open in the editor,
+  not the selected one (setup-sim); a held GLOBE or SEQ page lost its hold on the page change (controls_done cleared
+  glo_down / seq_down: the tour's clips-playing picture showed SETTING); PATCH again went back to the PADS view left by an
+  earlier GLOBE hold (music_page, redesign-sim).
+- Remote command 29 may press > on the MENU page (not on a question, not SONG > SAVE), so the menu can be walked by the
+  device tests (app/transfer.c v0.12).
+- Tests: tests/workbench/redesign-sim.mjs (29 checks); clips, setup, record, steps, menu, init-delete, drumedit,
+  wrong-room-loop and source sim tests and the host smoke moved to the new controls; tabby_link.py v0.37 and the device
+  tools (run-chain, -launch, -record, -setup, -sceneedit, -scenepc, -program, -stepall, -stepinput, -steps, -takeedit,
+  -stop, -repeat, -remote, -catchup, -follow, -scenechain, -guard, panel-state); the screen tour v1.0;
+  tools/linux/hw/workflows-tour.json (W1 to W9, 47 pictures) for run-screen.py --tour and screens.mjs TABBY_TOUR.
+- Documents: CONTROL-MAP 1 (the button table), 22.8; the guide 7.0 (4.0a, 3.2 the preview and the way back, every
+  instruction that named the old buttons); the Help; the stage checklist 1.3; docs/WORKFLOWS.md 0.2; the stale-phrase
+  list +10.

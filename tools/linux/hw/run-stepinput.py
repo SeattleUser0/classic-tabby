@@ -73,7 +73,7 @@ def main():
         for _ in range(3):
             if st()["toggle"] == want:
                 return True
-            l.press("SCL"); idle(0.3)
+            l.kb_press("SCL"); idle(0.3)
         return st()["toggle"] == want
 
     def select(step):
@@ -109,7 +109,7 @@ def main():
             if s["pads"][k] & 1:
                 if st()["selected"] != k:
                     l.pad(k); idle(0.25)
-                l.press("ENV"); idle(0.3)
+                l.kb_press("ENV"); idle(0.3)   # tabby-v2.0: KNOB BANK + CHORD clears the step
         if st()["selected"] != 255:
             l.pad(st()["selected"]); idle(0.25)
         s = st()
@@ -118,8 +118,8 @@ def main():
         # 1. SCALE goes round
         seen = []
         for _ in range(3):
-            l.press("SCL"); idle(0.3); seen.append(st()["toggle"])
-        check(seen == [1, 2, 0], "SCALE three times from PADS SELECT: TOGGLE, INPUT, SELECT", seen)
+            l.kb_press("SCL"); idle(0.3); seen.append(st()["toggle"])
+        check(seen == [1, 2, 0], "KNOB BANK + SCALE three times from PADS SELECT: TOGGLE, INPUT, SELECT", seen)
 
         # 2. eight keys, eight steps
         ok = mode(2) and select(0)

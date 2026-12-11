@@ -125,7 +125,7 @@ def main():
         l.show_page("overview")
         l.select_song(a.song - 1); idle(0.3)
         h0 = l.health()
-        l.press("BLUETOOTH"); idle(0.4)
+        l.to_page("CLIPS"); idle(0.4)
         c = l.clips_state()
         if c["track"] != 0:
             l.shift_pad(0); idle(0.3); c = l.clips_state()
@@ -136,17 +136,17 @@ def main():
         l.pad(empty); idle(0.3); l.press("EDIT"); idle(0.4); s = l.steps_state()
         check(s["page_name"] == "STEP" and s["place"] == empty and s["steps"] == 16 and s["events"] == 0 and s["dirty"], "EDIT on the empty pad: a new clip of 16 steps, open on the STEP page, unsaved", (s["page_name"], s["steps"], s["events"]))
         if s["toggle"]:
-            l.press("SCL"); idle(0.2)
+            l.kb_press("SCL"); idle(0.2)
         l.pad(0); idle(0.2); l.play_key(12, 0.1); idle(0.3); s = l.steps_state()
         pitch = s["notes"][0]["pitch"] if s["notes"] else None
         check(s["events"] == 1 and pitch is not None, "a key puts a note on step 1", s["notes"])
         l.press("EDIT"); idle(0.3)
         # ---- CLIP SETTING: LENGTH ----
-        l.press("FX"); idle(0.4); u = l.setup_state()
+        l.setting(); idle(0.4); u = l.setup_state()
         check(u["page_name"] == "SETTING" and u["place"] == empty and u["steps"] == 16 and u["row"] == 0, "FX on CLIPS opens CLIP SETTING on the clip", (u["page_name"], u["place"], u["steps"]))
         l.knob(K1, -8); idle(0.3); u = l.setup_state()
         check(u["steps"] == 8, "K1: LENGTH 8 steps", u["steps"])
-        l.press("FX"); idle(0.3); l.pad(empty); idle(0.3)
+        l.setting(); idle(0.3); l.pad(empty); idle(0.3)
         mark = T.now_ns()
         l.press("PLAY"); idle(6.5)
         ch = None
@@ -161,7 +161,7 @@ def main():
         check(ok, "the 8-step clip loops twice a cycle: its note every half cycle (%.2f ms by the device's MIDI clock)" % ((cycle or 0) / 2), ["%.2f" % g for g in gaps[:6]])
         measured["cycle_ms"] = round(cycle or 0, 3); measured["clock_ratio"] = round((cycle or 0) / 2000.0, 6)
         # ---- a stored scene ----
-        l.press("SCL"); idle(0.4); c = l.clips_state(); before = l.setup_state()["scenes"]
+        l.to_page("SONG"); idle(0.4); c = l.clips_state(); before = l.setup_state()["scenes"]
         free = next((i for i, q in enumerate(c["pads"]) if (q["code"] & 7) == 0), None)
         if check(c["page_name"] == "SONG" and free is not None, "SCENES: an empty scene pad", (c["page_name"], free)):
             l.pad(free, hold=0.15); idle(0.3)
@@ -193,36 +193,36 @@ def main():
         l.edit_save(); idle(0.6); u = l.setup_state()
         check(not u["unsaved"], "stopped: the clip and the song are saved")
         # ---- COPY TO PAD ----
-        l.press("SCL"); idle(0.3)
+        l.to_page("SONG"); idle(0.3)
         c = l.clips_state()
         if c["selected"] != empty:
             l.pad(empty); idle(0.2); l.pad(empty); idle(0.2)
-        l.press("FX"); idle(0.4); row(7); u = l.setup_state()
+        l.setting(); idle(0.4); row(7); u = l.setup_state()
         target = u["to"]
-        l.setup_do(); idle(0.4); u2 = l.setup_state(); l.press("FX"); idle(0.3); c = l.clips_state()
+        l.setup_do(); idle(0.4); u2 = l.setup_state(); l.setting(); idle(0.3); c = l.clips_state()
         check(u["row"] == 7 and target != empty and u2["place"] == target and u2["steps"] == 8 and u2["unsaved"] and (c["pads"][target % 16]["code"] & 7) == 1,
               "COPY TO PAD %d: the copy is there (8 steps), open and unsaved" % (target + 1), (u2["place"], u2["steps"], u2["unsaved"]))
         l.edit_save(); idle(0.6)
         check(not l.setup_state()["unsaved"], "the copy is saved")
         # ---- tabby-v04.15: TRANSPOSE on the copy, heard; DELETE CLIP ----
         if l.setup_state().get("transpose") is not None:
-            l.press("FX"); idle(0.4); l.knob(K5, 8 - l.setup_state()["row"]); idle(0.3)   # line 9, TRANSPOSE, follows COPY TO PAD
+            l.setting(); idle(0.4); l.knob(K5, 8 - l.setup_state()["row"]); idle(0.3)   # line 9, TRANSPOSE, follows COPY TO PAD
             l.knob(K1, 3); idle(0.3); u = l.setup_state()
-            l.press("FX"); idle(0.3); l.pad(target % 16); idle(0.3)
+            l.setting(); idle(0.3); l.pad(target % 16); idle(0.3)
             mark = T.now_ns()
             l.press("PLAY"); idle(4.5)
             ups = [m[1] for _, m in since(mark, lambda m: len(m) == 3 and (m[0] & 0xF0) == 0x90 and m[2] and (m[0] & 15) == ch)]
             l.press("PLAY"); idle(0.8)
             check(u["transpose"] == 3 and u["place"] == target and ups and all(x == pitch + 3 for x in ups), "TRANSPOSE +3 on the copy: its note plays three semitones up", (u["transpose"], pitch, ups[:6]))
             # FX opens the page on its first line each time (v0.8: the first device run turned LENGTH instead)
-            l.press("FX"); idle(0.4); l.knob(K5, 8 - l.setup_state()["row"]); idle(0.3); l.knob(K1, -3); idle(0.3)
+            l.setting(); idle(0.4); l.knob(K5, 8 - l.setup_state()["row"]); idle(0.3); l.knob(K1, -3); idle(0.3)
             check(l.setup_state()["row"] == 8 and l.setup_state()["transpose"] == 0, "TRANSPOSE back to 0")
             l.edit_save(); idle(0.6)
             # ---- tabby-v04.17: SHUFFLE and PLAY QUANTIZE on the copy, heard: a second note on step 2, 150 units late ----
             if l.setup_state().get("shuffle") is not None:
-                l.press("FX"); idle(0.3); l.press("EDIT"); idle(0.4); s = l.steps_state()
+                l.setting(); idle(0.3); l.press("EDIT"); idle(0.4); s = l.steps_state()
                 if s["toggle"]:
-                    l.press("SCL"); idle(0.2)
+                    l.to_page("SONG"); idle(0.2)
                 l.pad(1); idle(0.2); l.play_key(14, 0.1); idle(0.3); l.knob(2, 15); idle(0.3); s = l.steps_state()
                 second = s["notes"][0] if s["notes"] else {}
                 check(s["page_name"] == "STEP" and s["place"] == target and second.get("start") == 150 and second.get("pitch") not in (None, pitch),
@@ -240,7 +240,7 @@ def main():
                     return sorted(d)[len(d) // 2] if len(d) >= 3 else -1.0
 
                 def feel(shuffle, quantize):
-                    l.press("FX"); idle(0.4); l.knob(K5, 9 - l.setup_state()["row"]); idle(0.3)
+                    l.setting(); idle(0.4); l.knob(K5, 9 - l.setup_state()["row"]); idle(0.3)
                     d = shuffle - l.setup_state()["shuffle"]
                     if d:
                         l.knob(K1, d); idle(0.3)
@@ -248,7 +248,7 @@ def main():
                     d = quantize - l.setup_state()["quantize"]
                     if d:
                         l.knob(K1, d); idle(0.3)
-                    u = l.setup_state(); l.press("FX"); idle(0.3)
+                    u = l.setup_state(); l.setting(); idle(0.3)
                     return u
 
                 g0 = gap()
@@ -264,13 +264,13 @@ def main():
                 # ---- tabby-v04.19: STEP SIZE 1/8: the 8-step copy plays 16 sixteenths; 630 units become 1260 (328.1 ms) ----
                 if l.setup_state().get("scale") is not None:
                     def size(want):
-                        l.press("FX"); idle(0.4); l.knob(K5, 11 - l.setup_state()["row"]); idle(0.3)
+                        l.setting(); idle(0.4); l.knob(K5, 11 - l.setup_state()["row"]); idle(0.3)
                         for _ in range(5):
                             now = l.setup_state()["scale"]
                             if now == want:
                                 break
                             l.knob(K1, 1 if want > now else -1); idle(0.3)
-                        u = l.setup_state(); l.press("FX"); idle(0.3)
+                        u = l.setup_state(); l.setting(); idle(0.3)
                         return u
                     u4 = size(1); g4 = gap(8.5)
                     u5 = size(0)
@@ -281,11 +281,11 @@ def main():
                 # comes before the first (step 1); from the first to the next second note it is 3510 units (914.1 ms) ----
                 if l.setup_state().get("direction") is not None:
                     def direction(want):
-                        l.press("FX"); idle(0.4); l.knob(K5, 12 - l.setup_state()["row"]); idle(0.3)
+                        l.setting(); idle(0.4); l.knob(K5, 12 - l.setup_state()["row"]); idle(0.3)
                         d = want - l.setup_state()["direction"]
                         if d:
                             l.knob(K1, d); idle(0.3)
-                        u = l.setup_state(); l.press("FX"); idle(0.3)
+                        u = l.setup_state(); l.setting(); idle(0.3)
                         return u
                     u6 = direction(1); g6 = gap(6.5)
                     u7 = direction(0)
@@ -293,17 +293,17 @@ def main():
                     check(u6["row"] == 12 and u6["direction"] == 1 and abs(g6 - 914.1) <= 3.0, "DIRECTION REVERSE: the clip plays backwards: from the first note to the second 914 ms (164 forwards)", (u6["direction"], "%.2f ms" % g6))
                     check(u7["direction"] == 0, "DIRECTION back to FORWARD", u7["direction"])
                 l.edit_save(); idle(0.6)
-                l.press("FX"); idle(0.4)
+                l.setting(); idle(0.4)
             _s = l.setup_state(); D = _s["rows"] - 1 - _s.get("song_lines", 10)        # v0.10: DELETE CLIP is the last line before the song's lines
             l.knob(K5, D - l.setup_state()["row"]); idle(0.3)                          # DELETE CLIP
-            l.setup_do(); idle(0.4); l.press("FX"); idle(0.3); c1 = l.clips_state()
-            l.press("FX"); idle(0.4); l.knob(K5, D - l.setup_state()["row"]); idle(2.4)   # more than two seconds after the first press
-            l.setup_do(); idle(0.3); l.setup_do(); idle(0.4); l.press("FX"); idle(0.3); c2 = l.clips_state()
+            l.setup_do(); idle(0.4); l.setting(); idle(0.3); c1 = l.clips_state()
+            l.setting(); idle(0.4); l.knob(K5, D - l.setup_state()["row"]); idle(2.4)   # more than two seconds after the first press
+            l.setup_do(); idle(0.3); l.setup_do(); idle(0.4); l.setting(); idle(0.3); c2 = l.clips_state()
             check((c1["pads"][target % 16]["code"] & 7) != 0 and (c2["pads"][target % 16]["code"] & 7) == 0 and l.setup_state()["unsaved"],
                   "DELETE CLIP: one press only asks, two presses delete the copy; the song is unsaved", (c1["pads"][target % 16]["code"], c2["pads"][target % 16]["code"]))
             l.pad(0); idle(0.2); l.pad(0); idle(0.2)                                     # clip 1 is used by scene 1
-            l.press("FX"); idle(0.4); l.knob(K5, D - l.setup_state()["row"]); idle(0.3)
-            l.setup_do(); idle(0.3); l.setup_do(); idle(0.4); l.press("FX"); idle(0.3); c3 = l.clips_state()
+            l.setting(); idle(0.4); l.knob(K5, D - l.setup_state()["row"]); idle(0.3)
+            l.setup_do(); idle(0.3); l.setup_do(); idle(0.4); l.setting(); idle(0.3); c3 = l.clips_state()
             check((c3["pads"][0]["code"] & 7) != 0, "a clip a scene uses is not deleted", c3["pads"][0]["code"])
             l.edit_save(); idle(0.6)
             check(not l.setup_state()["unsaved"], "saved without the copy")
@@ -313,11 +313,11 @@ def main():
             if l.clips_state()["selected"] != empty or (l.clips_state()["pads"][empty % 16]["code"] & 7) == 3:
                 l.pad(empty % 16); idle(0.2)
         # ---- the click as a MIDI note, and the count-in ----
-        l.press("FX"); idle(0.4)
+        l.setting(); idle(0.4)
         ok = setting(8, "count_in", 1) and setting(9, "click", 2) and setting(10, "click_out", 1) and setting(11, "click_ch", 15)
         u = l.setup_state()
         check(ok and u["click_note"] == 37, "the song's settings: COUNT-IN 1 cycle, CLICK ALWAYS, MIDI NOTE, channel 16 (note 37)", (u["count_in"], u["click"], u["click_out"], u["click_ch"], u["click_note"]))
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         l.press("REC"); idle(0.4)
         fg_before = l.fg()
         mark = T.now_ns()
@@ -348,9 +348,9 @@ def main():
         l.press("REC"); idle(0.3)
         l.press("PLAY"); idle(0.8)
         # ---- the internal click on the audio output ----
-        l.press("FX"); idle(0.4)
+        l.setting(); idle(0.4)
         ok = setting(10, "click_out", 0)
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         if not a.no_audio:
             import subprocess, wave
 
@@ -408,22 +408,22 @@ def main():
             check(ok and len(onsets) >= 4 and all(abs(g - beat) <= 6 for g in first4), "the internal click: bursts on the audio output a quarter note apart during the count-in", "read from %s; onsets at ms %s; %s" % (capture.reader, onsets[:8], capture.detail))
             measured["internal_click_gaps_ms"] = gaps[:6]
             # ---- tabby-v04.14: CLICK LEVEL: LOW, MID (a song never set), HIGH, each twice the one before ----
-            l.press("FX"); idle(0.4)
+            l.setting(); idle(0.4)
             u = l.setup_state()
             was_mid = u.get("click_level") == 1
-            ok_low = setting(13, "click_level", 0); l.press("FX"); idle(0.3)
+            ok_low = setting(13, "click_level", 0); l.setting(); idle(0.3)
             _, low = capture("click-low.wav")
-            l.press("FX"); idle(0.4); ok_high = setting(13, "click_level", 2); l.press("FX"); idle(0.3)
+            l.setting(); idle(0.4); ok_high = setting(13, "click_level", 2); l.setting(); idle(0.3)
             _, high = capture("click-high.wav")
             r1, r2 = (mid / low if low else 0), (high / mid if mid else 0)
             check(was_mid and ok_low and ok_high and 1.6 <= r1 <= 2.5 and 1.6 <= r2 <= 2.5, "CLICK LEVEL: a song never set is on MID; LOW, MID and HIGH are each about twice the one before",
                   "read from %s; peaks %d, %d, %d (x%.2f, x%.2f)" % (capture.reader, low, mid, high, r1, r2))
             measured["click_peaks_low_mid_high"] = [low, mid, high]; measured["click_read_from"] = capture.reader
-            l.press("FX"); idle(0.4); setting(13, "click_level", 1); l.press("FX"); idle(0.3)
+            l.setting(); idle(0.4); setting(13, "click_level", 1); l.setting(); idle(0.3)
         else:
             l.press("REC"); idle(0.2); l.press("REC"); idle(0.2)
         # ---- tabby-v04.14: the controller number of K1 on CLIPS is the song's ----
-        l.press("FX"); idle(0.4)
+        l.setting(); idle(0.4)
         row(14)
         for _ in range(140):
             v = l.setup_state()["knobs"][0]
@@ -432,12 +432,12 @@ def main():
             l.knob(K1, 1 if v < 7 else -1) if abs(v - 7) < 16 else l.knob(K2, 1 if v < 7 else -1)
             idle(0.06)
         u = l.setup_state()
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         l.knob(K1, -4); idle(0.4)                      # v0.9: the knob's value is kept while the power is on; leave the top first
         mark = T.now_ns(); l.knob(K1, 1); idle(0.4)
         cc = [m for _, m in since(mark, lambda m: len(m) == 3 and (m[0] & 0xF0) == 0xB0)]
         check(u["knobs"][0] == 7 and len(cc) == 1 and cc[0][1] == 7, "K1 CONTROLLER set to 7 on the second page: K1 on CLIPS sends controller 7", (u["knobs"], [list(m) for m in cc]))
-        l.press("FX"); idle(0.4); row(14)
+        l.setting(); idle(0.4); row(14)
         for _ in range(140):
             v = l.setup_state()["knobs"][0]
             if v == 74:
@@ -456,13 +456,13 @@ def main():
             l.knob(K1, 9); idle(0.3); top = l.setup_state()["event_lead"]
             l.knob(K1, -9); idle(0.3); back = l.setup_state()["event_lead"]
             check(two == 2 and top == 4 and back == 0, "K1: OFF, 1/32, 1/16 (two clicks), up to 1/4 and no further, and back to OFF", (two, top, back))
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         # ---- everything off again, and saved ----
-        l.press("FX"); idle(0.4)
+        l.setting(); idle(0.4)
         ok = setting(9, "click", 0) and setting(8, "count_in", 0)
         l.setup_do(); idle(0.6); u = l.setup_state()
         check(ok and u["click"] == 0 and u["count_in"] == 0 and not u["unsaved"], "the click and the count-in are off again and the song is saved", (u["click"], u["count_in"], u["unsaved"]))
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         l.edit_discard()
         l.show_page("overview")
         h = l.health()

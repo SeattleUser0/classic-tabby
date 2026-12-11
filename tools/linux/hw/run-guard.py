@@ -81,7 +81,7 @@ def main():
         if not want or "internal sounds muted" in want:
             # every internal sound muted on the mixer (GLOBE, pads 1 to 8): the song's notes still go out on MIDI. Only
             # the tracks that were not muted are touched, and they are unmuted again.
-            l.show_page("overview"); l.press("BLUETOOTH"); time.sleep(0.4)
+            l.show_page("overview"); l.to_page("CLIPS"); time.sleep(0.4)
             l.key(0, 0, 1); time.sleep(0.25); pads = l.clips_state()["pads"]; l.key(0, 0, 0); time.sleep(0.2)
             on = [t for t in range(8) if pads[8 + t]["rgb"] not in (0x301008, 0x081030)]
             l.show_page("mixer")

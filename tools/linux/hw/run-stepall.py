@@ -85,12 +85,12 @@ def main():
         for _ in range(3):                                           # PADS SELECT
             if l.steps_state()["toggle"] == 0:
                 break
-            l.press("SCL"); idle(0.3)
+            l.kb_press("SCL"); idle(0.3)   # tabby-v2.0: KNOB BANK + SCALE
         for k in range(16):                                          # the first bar empty
             if s["pads"][k] & 1:
                 if l.steps_state()["selected"] != k:
                     l.pad(k); idle(0.25)
-                l.press("ENV"); idle(0.3)
+                l.kb_press("ENV"); idle(0.3)   # tabby-v2.0: KNOB BANK + CHORD clears the step
         if l.steps_state()["selected"] != 0:
             if l.steps_state()["selected"] != 255:
                 l.pad(l.steps_state()["selected"]); idle(0.25)
@@ -115,8 +115,8 @@ def main():
         turn(K2, 127); n5 = notes()
         check(len(n5) == 3 and all(v[0] == 127 for v in n5.values()), "ALL, K2 +127: every velocity is 127", n5)
         # 6. one undo for the turn
-        l.press("FX"); idle(0.4); n6 = notes()
-        check(n6 == n4, "FX once: the velocities are what they were before that turn", (n4, n6))
+        l.undo(); idle(0.4); n6 = notes()
+        check(n6 == n4, "UNDO (the TRANSPORT bank) once: the velocities are what they were before that turn", (n4, n6))
         # 7. back to a single note
         turn(K1, -1); turn(K2, -4); n7 = notes()
         changed = [p_ for p_ in n6 if n7.get(p_) != n6[p_]]

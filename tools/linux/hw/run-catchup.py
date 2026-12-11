@@ -167,7 +167,7 @@ def main():
                 return out
             row["bars_before_against_master_ms"] = against(b0); row["bars_after_against_master_ms"] = against(b1)
             row["master_pulses_late"] = sum(1 for i in range(p0, len(pulses)) if late(i))
-            l.press("HOME"); l.press("SEQ"); l.key(4, 0, 255); time.sleep(0.3); l.press("HOME"); r.pump(0.3)   # CLOCK INT again
+            l.show_page("steps"); l.key(4, 0, 255); time.sleep(0.3); l.show_page("overview"); r.pump(0.3)   # CLOCK INT again (tabby-v2.0: SYNC / MIDI through the menu)
             row["clock_setting_after"] = r.status().get("clock")
         if not catch_up:
             row["catch_up_restored"] = l.audio_skips(catch_up=True)["catch_up"]

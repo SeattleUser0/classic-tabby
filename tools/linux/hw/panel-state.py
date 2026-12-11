@@ -63,7 +63,7 @@ def read(l):
         pass
     l.release_all(); l.stop_song(); time.sleep(0.4)
     page = l.remote_status().get("page_name")     # v0.2: the page the test left the device on (it goes back to the overview)
-    l.show_page("overview"); l.press("BLUETOOTH"); time.sleep(0.4)
+    l.show_page("overview"); l.to_page("CLIPS"); time.sleep(0.4)
     l.key(0, 0, 1); time.sleep(0.25)
     cs = l.clips_state(); pads = cs["pads"]
     l.key(0, 0, 0); time.sleep(0.2)
@@ -100,7 +100,7 @@ def main():
             want = json.loads(a.baseline)["mutes"]
             changed = [t for t in range(8) if s["mutes"][t] != want[t] and "internal" not in (s["mutes"][t], want[t])]
             if changed:
-                l.press("BLUETOOTH"); time.sleep(0.4)
+                l.to_page("CLIPS"); time.sleep(0.4)
                 for t in changed:
                     l.shift_pad(8 + t); time.sleep(0.3)
                 s = read(l); s["restored"] = [t + 1 for t in changed]

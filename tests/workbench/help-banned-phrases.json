@@ -11,7 +11,8 @@
     "v0.2 (Task 14, second pass): the factory-restore sector numbers of the old layout and the CLK IN DIN choice.",
     "The demo-sample line stays: the simulator still builds the synthesized bank for its SAMPLER source (BUILD 28.4).",
     "v0.3 (Task 14, English only): the Chinese phrases and allow fragments are gone; the CJK check is in the test itself.",
-    "allow_exact also holds the Samples.js stub's error text. The workbench's own block step editor stays."
+    "allow_exact also holds the Samples.js stub's error text. The workbench's own block step editor stays.",
+    "tabby-v2.0 (2026-12-10): 'hold SEQ', 'holding SEQ', 'SEQ held', 'SEQ: tap / hold' and 'SEQ for about 0.6 s' are taken out: SEQ held is SEQ SETTINGS again (CONTROL-MAP 22.6, 5); 'hold for ACTIONS' stays."
   ],
   "en": [
     "STEP DETAILS",
@@ -66,12 +67,7 @@
     "(AUTO, USB, BLE, DIN)",
     "AUTO / USB / BLE / DIN",
     "no wired MIDI input",
-    "hold SEQ",
-    "holding SEQ",
-    "SEQ held",
-    "hold for ACTIONS",
-    "SEQ: tap / hold",
-    "SEQ for about 0.6 s"
+    "hold for ACTIONS"
   ],
   "allow": [
     "data-removed-ok",

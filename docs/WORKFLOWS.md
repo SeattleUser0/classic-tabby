@@ -1,6 +1,7 @@
 # Classic Tabby workflows: what a musician does, press by press
 
-Version: 0.1 (2026-12-03). The owner's order of 2026-12-03: "Write the workflows first ... List the exact presses for
+Version: 0.2 (2026-12-10): the presses as tabby-v2.0-preview does them (CONTROL-MAP 22.8); walked on the device by
+panel-key injection (tools/linux/hw/workflows-tour.json, the section at the end). 0.1 (2026-12-03). The owner's order of 2026-12-03: "Write the workflows first ... List the exact presses for
 each and count them." Written before the pages (docs/CONTROL-MAP.md 22) and before any firmware. Every workflow is
 walked in the browser panel (docs/manual/panel/, published at /panel/ on the site) with its screens in the report.
 
@@ -14,7 +15,7 @@ The controls these workflows use, from the stock SMK-37 Pro (M-VAVE's manual, pa
 | --- | --- | --- |
 | SEQ | enter the sequencer; held: its settings | the clip editor of the selected track (DRUM EDIT or NOTE EDIT); held: SEQ SETTINGS |
 | SEQ PLAY | play / stop | play / stop what the screen shows: the edited clip loops, or the song |
-| SEQ REC | step recording | stopped: step recording; playing: a live take, quantized |
+| SEQ REC | step recording | a live take, quantized; stopped it arms the take (it starts with SEQ PLAY). The preview has no stock step recording: step input is KNOB BANK + SCALE on the STEP page (INPUT) |
 | pads | drum tracks / steps (sequencer), notes (play) | the same |
 | < > | previous / next page | the same (bars of steps, clip banks, menu pages) |
 | OCTAVE- / + | octave of the keys | the same, everywhere |
@@ -51,8 +52,8 @@ Start: DRUM EDIT on T8 (W1 step 2).
 | 2 | SEQ REC | `REC` (red) at the top: a take; hits land on the nearest 16th (input quantize, the default) |
 | 3- | play the pads | each hit sounds and is written; it plays back from the next loop |
 | + | NOTE REPEAT held + pad 11 | hats repeat at the NOTE REPEAT rate (1/16) and are recorded |
-| + | NOTE REPEAT held + K4 | the rate (1/8, 1/16, 1/32, triplets), shown while held |
-| + | UNDO (PAD BANK: TRANSPORT, lower pad 8) | the take back |
+| + | NOTE REPEAT held + K1 | the rate (1/4, 1/8, 1/16, 1/32), shown while held |
+| + | UNDO (PAD BANK three times to TRANSPORT, lower pad 8, PAD BANK back to the editor) | the take back; with nothing left to undo it redoes |
 | n | SEQ REC | the take ends; `REC STOPPED`; the clip loops on |
 | + | pad (in DRUM STEPS) while it plays | tap hits in and out while it loops |
 
@@ -74,8 +75,9 @@ Start: any page; the bass is T2.
 | (remove) | pad 5 held + key D# again | D#2 39 off step 5 |
 | 12 | SEQ PLAY | the clip loops |
 
-Step recording instead (stock "automatic step recording"): SEQ REC (stopped) flashes; each key is written to the
-current step and the step moves on (a key held with another: a chord); SEQ REC again stops. Count for 16 notes: 18.
+Step recording instead: KNOB BANK + SCALE twice (the pads in INPUT, `PADS: STEP INPUT`), pad 1 (the first step); each
+key is written to the step and the step moves on (keys held together: a chord); KNOB BANK + SCALE again leaves it.
+Count for 16 notes: 21. (The stock SEQ REC while stopped is not built in the preview: SEQ REC arms a take there.)
 
 ## W4. Build scenes
 
@@ -122,9 +124,9 @@ GLOBE (MENU), K5 to SONGS, >, K5 to the song, >: SCENES with that song. 5 presse
 
 | Action | Press | Count |
 | --- | --- | --- |
-| Save the song | SEQ held: SEQ SETTINGS page 2 K7 SAVE (stock), or MENU > SONG > SAVE | 2 or 4 |
-| Save the project (sounds) | PATCH held + K8 SAVE (stock), the slot with K1..K4 | 3 |
-| Load a project | PATCH held + K1..K4 (bank A..D, stock) | 2 |
+| Save the song | SEQ held (SEQ SETTINGS) + > (stopped), or GLOBE (MENU) > SONG > SAVE | 3 or 4 |
+| Save the project (sounds) | PATCH (PROJECTS), > (SAVE PROJECT), K5 the slot, > | 4 |
+| Load a project | PATCH (PROJECTS), the slot's pad 1..16 | 2 |
 | Load a song | W7 | 5 |
 
 ## W9. Start fresh
@@ -132,7 +134,7 @@ GLOBE (MENU), K5 to SONGS, >, K5 to the song, >: SCENES with that song. 5 presse
 GLOBE (MENU) > PROJECT > INIT > > (yes): 5 presses. Nothing is stored until a save. A song: MENU > SONG > NEW, the
 slot, > : 6. Delete: MENU > SONG > DELETE, the slot, > (yes): 6.
 
-## What fails today (tabby-v1.7 / the menu of tabby-v1.8), measured against these
+## What failed in tabby-v1.7 / the menu of tabby-v1.8, measured against these (all three are fixed in tabby-v2.0-preview)
 
 - W1: there is no DRUM EDIT; STEP shows pads as steps of one note, the drum is chosen with K5 or a key; an empty
   place needs a hold or the menu; SEQ PLAY then plays the song, in which the new clip is in no scene: silence.

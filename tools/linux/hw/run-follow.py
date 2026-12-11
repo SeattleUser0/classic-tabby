@@ -183,12 +183,12 @@ class Rig:
 
 
 def arm(r, song):
-    """CLOCK = MIDI by the panel (SEQ, K1), the song selected and armed by remote commands."""
+    """CLOCK = MIDI by the panel (SYNC / MIDI: tabby-v2.0 through the menu, GLOBE, K5, >; then K1), the song selected and armed by remote commands."""
     l = r.l
     l.release_all()
     l.stop_song()
-    st = l.press("SEQ")
-    r.say("SEQ pressed: page %s" % st["page_name"])
+    st = l.show_page("steps")
+    r.say("SYNC / MIDI opened: page %s" % st["page_name"])
     l.key(4, 0, 1); time.sleep(0.2)          # K1: one detent up = CLOCK MIDI (read back below by arming)
     for attempt in range(8):                  # v0.2: the device may be busy for seconds after the CLOCK change
         try:
@@ -384,9 +384,9 @@ def main():
     finally:
         try:
             r.l.stop_song(); time.sleep(0.4)
-            r.l.press("HOME"); r.l.press("SEQ")      # back on SYNC / MIDI: K1 one detent down = CLOCK INT again (the device is left as it was)
+            r.l.show_page("steps")                    # back on SYNC / MIDI: K1 one detent down = CLOCK INT again (the device is left as it was)
             r.l.key(4, 0, 255); time.sleep(0.3)
-            r.l.press("HOME")
+            r.l.show_page("overview")
         except Exception:
             pass
         r.close()

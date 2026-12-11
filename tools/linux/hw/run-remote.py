@@ -119,8 +119,17 @@ def main():
             check("the 4th button in the left group (SAVE) is refused", True, "code %d" % e.code)
         s = l.press("HOME"); settle(l, 0.3)
         s = l.press("SEQ"); settle(l, 0.4); s = l.remote_status()
-        check("SEQ alone: not ACTIONS (SYNC / MIDI)", s["page_name"] != "ACTIONS", s["page_name"])
-        s = l.press("HOME"); settle(l, 0.3)
+        check("SEQ alone: not ACTIONS (tabby-v2.0: the clip editor)", s["page_name"] != "ACTIONS", s["page_name"])
+        l.show_page("overview")
+        # tabby-v2.0: GLOBE is the menu; there an injected > is taken (it only moves through the menu)
+        s = l.press("GLO"); settle(l, 0.4); s = l.remote_status()
+        check("GLOBE: the menu", s["page_name"] == "MENU", s["page_name"])
+        try:
+            l.knob(4, -40); settle(l, 0.2); l.key(0, 3, 1); l.key(0, 3, 0); settle(l, 0.4); ok = True
+        except T.DeviceError:
+            ok = False
+        s = l.remote_status(); check("> on the MENU page is taken: MENU > TRACKS, the overview", ok and s["page_name"] == "OVERVIEW", s["page_name"])
+        l.show_page("overview")
         # SHIFT watchdog
         l.key(0, 0, 1); s = l.remote_status(); check("SHIFT held (remote)", s["shift"] == 1)
         time.sleep(6.0); s = l.remote_status(); check("the 5 s watchdog releases SHIFT", s["shift"] == 0)

@@ -1,6 +1,6 @@
 # Classic Tabby stage checklist
 
-Version 1.2 (2026-11-19). For tabby-v1.1 to tabby-v1.7 (v1.2: the words of the new screen; v1.1: EVENT LEAD under "If the timing feels off"). One page: print it and keep it with the SMK-37. The same text is section 9 of
+Version 1.3 (2026-12-10). For tabby-v2.0-preview (v1.3: SYNC / MIDI is GLOBE held + >, SCENES is PAD BANK, stop all sound is GLOBE + SEQ PLAY; for tabby-v1.1 to v1.7.5 version 1.2 holds). v1.2: the words of the new screen; v1.1: EVENT LEAD under "If the timing feels off"). One page: print it and keep it with the SMK-37. The same text is section 9 of
 the manual (docs/TESTING-GUIDE.md, the manual PDF); tests/workbench/guide.mjs fails when the two differ. Section
 numbers in brackets are the manual's.
 
@@ -21,8 +21,8 @@ numbers in brackets are the manual's.
 
 1. The boot screen shows SMK37, OFFICIAL OPEN and the version you rehearsed with.
 2. No OLD DATA or STORAGE ERROR in large amber letters on the SCENES or CLIPS page. If one shows, do not erase anything at the venue: the songs may not load; use the backup plan you rehearsed.
-3. Press SEQ: CLOCK says INT (K1), SEQ OUT says ON (K4). Press <.
-4. Press BT, then SCALE: the SCENES page shows your song's number. Turn K5 if it is another song.
+3. Hold GLOBE and press the > button (SYNC / MIDI, tabby-v2.0): CLOCK says INT (K1), SEQ OUT says ON (K4). Let GLOBE go.
+4. Hold KNOB BANK and press FADER BANK twice (PAD BANK: CLIPS, SCENES): the SCENES page shows your song's number. Turn K5 if it is another song.
 5. Press SEQ and PARA together, choose SEND SETUP, press the > button: SETUP SENT - ROW 1 EVENTS. Every synth is now on its first sound.
 6. Play one key on each track (KNOB BANK and pad 1 to 8 choose the track): every synth answers.
 
@@ -31,15 +31,15 @@ numbers in brackets are the manual's.
 
 1. Hold KNOB BANK and look at the lower pad row: an orange pad is a muted track. Keep it pressed for a moment to unmute (a brushed pad does nothing).
 2. Hold KNOB BANK and press SEQ: the track's OUT CH (K2) is the synth's channel, SEQ (K3) is BOTH or MIDI, OUT PORT (K4) is ALL.
-3. Press SEQ: SEQ OUT is ON. KEY OUT (K7) is ON if the keys should reach it.
+3. Hold GLOBE and press >: SEQ OUT is ON. KEY OUT (K7) is ON if the keys should reach it.
 4. The cable, and the H4MIDI's route for that channel (MIDI guide, section 14). Swap the cable before anything else.
 5. Wrong sound but it plays: SEND SETUP again (song stopped).
-6. A note hangs: PATCH and SEQ PLAY together stop all sound.
+6. A note hangs: GLOBE and SEQ PLAY together stop all sound.
 
 
 ## If the timing feels off
 
-1. Press SEQ: CLOCK must say INT, unless you mean to follow another clock. With CLOCK on MIDI the SMK-37 waits for that clock.
+1. Hold GLOBE and press > (SYNC / MIDI): CLOCK must say INT, unless you mean to follow another clock. With CLOCK on MIDI the SMK-37 waits for that clock.
 2. Use cables. Bluetooth MIDI adds delay.
 3. The SCENES page shows LT and a number (LATE on CLIPS) when a scene's program changes did not finish before its bar. Give that scene fewer changes, or a pre-roll (5.2).
 4. On one DIN cable a scene's program changes pass ahead of its first notes. EVENT LEAD on CLIP SETTING (4.11) sends them before the downbeat; the sound then changes that much early. Decide this at rehearsal, not at the show.

@@ -70,7 +70,7 @@ check(incomplete.length === 0, 'every test has Set up, a numbered step, You shou
 const bad = [];
 lines.forEach((l, i) => {
   if (/\bSAVE button\b|\bpress SAVE\b|\bpress the SAVE\b/i.test(l)) bad.push(`line ${i + 1}: SAVE used as a button name`);
-  if (/\bhold(ing)? SEQ\b/i.test(l) && !/alone|does not open|Do not|HOLD SEQ: ACTIONS/.test(l)) bad.push(`line ${i + 1}: hold SEQ`);
+  if (/\bhold(ing)? SEQ\b/i.test(l) && !/alone|does not open|Do not|HOLD SEQ: ACTIONS|SEQ SETTINGS/.test(l)) bad.push(`line ${i + 1}: hold SEQ`);   /* tabby-v2.0: SEQ held is SEQ SETTINGS */
   if (/\bSHIFT\b[^.]*\bpress(es)? HOME\b(?! \/ SRC)(?!.*left group)/i.test(l) && /SOURCE|TRACK role|role/i.test(l)) bad.push(`line ${i + 1}: SHIFT + HOME for the source page`);
 });
 check(bad.length === 0, 'control names follow SPEC 17.4 and 17.8', bad.join('; '));
@@ -95,7 +95,7 @@ if (r.status === 0) {
 const help = readFileSync('sdk/Update.html.in', 'utf8');
 const links = (help.match(/https:\/\/seattleuser0\.github\.io\/classic-tabby\/guide\//g) || []).length;
 check(links >= 2, 'Help links to the guide from the Help heading and from chapter 00', `${links} links`);
-check(/manual-guide-link/.test(help) && /The page you are on is tabby-v1\.8\./.test(help), 'chapter 00 names the page version');
+check(/manual-guide-link/.test(help) && /The page you are on is tabby-v2\.0-preview /.test(help), 'chapter 00 names the page version');
 
 // ---- tabby-v1.0: the stage checklist is one text in two places (docs/STAGE-CHECKLIST.md and section 9 of the guide)
 {

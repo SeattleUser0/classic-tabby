@@ -160,9 +160,11 @@ def main():
 
         # ---- 1. Stop latency ----
         stop_case("SEQ PLAY")
-        pages = ["BLUETOOTH", "HOME"]
-        def page_change():
-            l.key(0, l.PANEL[pages[0]], 1); l.key(0, l.PANEL[pages[0]], 0); pages.reverse()
+        pages = [0]
+        def page_change():   # tabby-v2.0: PAD BANK to CLIPS (BT was), < back to the overview
+            if pages[0] == 0: l.key(0, 0, 1); l.key(0, 1, 1); l.key(0, 1, 0); l.key(0, 0, 0)
+            else: l.key(0, l.PANEL["HOME"], 1); l.key(0, l.PANEL["HOME"], 0)
+            pages[0] ^= 1
         # a page change: the pass that draws the new page whole (not interruptible; 12 ms measured) reads the stop after it
         stop_case("a page change (the page key, then SEQ PLAY at once)", before=page_change)
         l.show_page("overview"); pump(0.3)

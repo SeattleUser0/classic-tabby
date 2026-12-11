@@ -971,7 +971,7 @@ static __attribute__((noinline)) void sync_draw(const struct groove_view *v)
         if (peak) { decimal(line + 4, (int)peak, 4); line[8] = ' '; decimal(line + 13, (int)vel, 3); }
         plain_text(4, 172, line);
         dim_text(4, 200, "DEVICE SETTING");
-        dim_text(4, 218, globe_shown ? "> SYNC  LET GO: BACK" : "< BACK  GLOBE MENU");
+        dim_text(4, 218, globe_shown ? "> SYNC LET GO: BACK" : "< BACK  GLOBE MENU");
         return;
     }
     if (seq_page == SEQ_MIDI_TRACK) {

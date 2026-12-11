@@ -91,10 +91,9 @@ def main():
         l.knob(1, 10); idle(0.2); l.knob(2, 3); idle(0.2); l.knob(3, 2); idle(0.3); s = l.steps_state()
         n = s["notes"][0] if s["notes"] else {}
         check(n.get("velocity") == min(127, v0 + 10) and n.get("start") == 30 and n.get("length") == 600 and s["undo"] == 4, "K2 velocity +10, K3 start +30, K4 length 600; four undo levels", (n, s["undo"]))
-        l.press("FX"); idle(0.3); u = l.steps_state()
-        l.hold(["SHIFT", "FX"], 0.1); idle(0.3); r = l.steps_state()
-        check(u["notes"] and u["notes"][0]["length"] == 480 and u["redo"] == 1 and r["notes"] and r["notes"][0]["length"] == 600 and r["redo"] == 0, "FX undoes the last change, SHIFT + FX redoes it",
-              (u["notes"], r["notes"]))
+        l.undo(); idle(0.3); u = l.steps_state()   # tabby-v2.0: the TRANSPORT bank's UNDO pad (FX was; KNOB BANK + FX redid)
+        check(u["notes"] and u["notes"][0]["length"] == 480 and u["redo"] == 1 and u["page_name"] == "STEP", "UNDO undoes the last change; PAD BANK comes back to the STEP page",
+              (u["notes"][:1], u["redo"], u["page_name"]))
         # ---- the unsaved edit in the song ----
         armed = T.now_ns()
         l.press("PLAY"); idle(2 * CYCLE_MS / 1000.0 + 0.9)
@@ -136,8 +135,8 @@ def main():
         check(not s["dirty"] and s["events"] == 4, "stopped: saved, 4 events", (s["dirty"], s["events"]))
         l.edit_discard(); l.edit_open(0, 1); idle(0.3); s = l.steps_state()
         check(s["events"] == 4 and not s["dirty"], "after a discard and a reopen the saved clip is there", s["events"])
-        l.pad(12); idle(0.2); l.press("ENV"); idle(0.3); s = l.steps_state()
-        check(s["events"] == 3 and s["dirty"], "ENV clears the selected step", (s["events"], s["dirty"]))
+        l.pad(12); idle(0.2); l.kb_press("ENV"); idle(0.3); s = l.steps_state()
+        check(s["events"] == 3 and s["dirty"], "KNOB BANK + CHORD clears the selected step", (s["events"], s["dirty"]))
         idle(11.5); s = l.steps_state()
         check(not s["dirty"], "ten seconds after the change, stopped, the clip is saved by itself", s["dirty"])
         # the stored clip plays after a reload of the song

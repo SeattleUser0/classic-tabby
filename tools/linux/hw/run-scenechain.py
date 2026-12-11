@@ -77,7 +77,7 @@ def main():
         l.show_page("overview")
         l.select_song(a.song - 1); idle(0.3)
         h0 = l.health()
-        l.press("BLUETOOTH"); idle(0.4); l.press("SCL"); idle(0.4)
+        l.to_page("SONG"); idle(0.4)   # tabby-v2.0: PAD BANK (BT, SCALE before)
         c = l.clips_state(); u = l.setup_state()
         check(c["page_name"] == "SONG" and u["scene"] == 0 and u["hold"] == 0, "SCENES; stopped, the knobs work on scene 1", (c["page_name"], u["scene"]))
         l.pad(1); idle(0.3); c = l.clips_state(); u = l.setup_state()

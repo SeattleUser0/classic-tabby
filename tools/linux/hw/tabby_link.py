@@ -25,9 +25,12 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.36
+Version: 0.37
 
 Revision log
+    v0.37 2026-12-10  tabby-v2.0 (CONTROL-MAP 22.6): show_page() by PAD BANK and the menu (BT, SCALE, GLOBE and SEQ do other
+                      things now); pad_bank(), to_page(), setting() (SEQ held: CLIP SETTING), undo() (the TRANSPORT bank's UNDO
+                      pad), kb_press(); the PAGES MENU and TRANSPORT; > (SAVE) is taken on the MENU page only.
     v0.25 2026-11-19  now_ns() is THE clock of the device tools: every tool takes its marks ("notes since now") from it and not
                       from time.monotonic_ns(). Receive times have been on the raw clock since v0.23; a mark from the
                       steered clock can lie tens of ms off them after a few minutes (the time service slews it by up
@@ -426,10 +429,11 @@ class Link:
     # ---- remote control, command 29 (v0.8) -----------------------------------------------------
     PAGES = {0: "OVERVIEW", 1: "STEPS", 2: "FM_EDIT", 3: "FM_ENV", 4: "FM_LFO", 5: "TONE_EDIT", 6: "MIX", 7: "BLE",
              8: "PROJECT", 9: "NAME", 10: "EFFECTS", 11: "SOURCE", 12: "ACTIONS", 13: "STEP_EDIT", 14: "RHYTHM",
-             15: "FM_QUICK", 16: "PRESET_BROWSER", 17: "ARP_EDIT", 18: "STARTUP", 19: "SONG", 20: "CLIPS", 21: "STEP", 22: "SETTING"}
-    # Physical button ids (app/smk37_controls.c button_map) by the firmware's names. SAVE (physical 3) is
-    # refused by the device on purpose. HOME has two physical ids (2 and 12); 12 is HOME / SRC.
-    PANEL = {"SHIFT": 0, "FADER_BANK": 1, "HOME": 2, "OCT_DOWN": 4, "OCT_UP": 5, "ARP": 6, "PAD_STEP": 7, "SCL": 8,
+             15: "FM_QUICK", 16: "PRESET_BROWSER", 17: "ARP_EDIT", 18: "STARTUP", 19: "SONG", 20: "CLIPS", 21: "STEP", 22: "SETTING",
+             23: "MENU", 24: "TRANSPORT"}
+    # Physical button ids (app/smk37_controls.c button_map) by the firmware's names. SAVE (physical 3, >) is
+    # refused by the device on purpose except on the MENU page (tabby-v2.0). HOME is < (physical 2); 12 is PATCH (SRC).
+    PANEL = {"SHIFT": 0, "FADER_BANK": 1, "HOME": 2, "SAVE": 3, "OCT_DOWN": 4, "OCT_UP": 5, "ARP": 6, "PAD_STEP": 7, "SCL": 8,
              "ENV": 9, "GLO": 10, "BLUETOOTH": 11, "SRC": 12, "EDIT": 13, "FX": 14, "SEQ": 15, "PLAY": 16, "REC": 17}
 
     def remote(self, *ops):
@@ -562,29 +566,90 @@ class Link:
         return self.key(4, index, detents)
 
     def show_page(self, name):
-        """v0.10: bring the device to a page by remote panel keys: "overview", "steps" (SYNC / MIDI, SEQ) or
-        "actions" (SEQ + EDIT); v0.23: "clips" (BT), "scenes" (BT, SCALE), "mixer" (GLOBE). Returns the status; raises if
-        the page did not come."""
+        """v0.10: bring the device to a page by remote panel keys: "overview", "steps" (SYNC / MIDI), "actions" (SEQ + EDIT),
+        "clips", "scenes", "mixer". v0.37 (tabby-v2.0): SYNC / MIDI and the mixer through the menu (GLOBE, K5, >), CLIPS and
+        SCENES by PAD BANK. Returns the status; raises if the page did not come."""
         want = {"overview": "OVERVIEW", "steps": "STEPS", "actions": "ACTIONS", "clips": "CLIPS", "scenes": "SONG", "mixer": "MIX"}[name]
-        for _ in range(4):                                  # HOME from the overview opens the project list: press until it is the overview
+        for _ in range(6):                                  # < until it is the overview (the menu: one level at a time)
             s = self.remote_status()
             if s["page_name"] == "OVERVIEW":
                 break
             self.press("HOME"); time.sleep(0.3)
         if name == "steps":
-            self.press("SEQ"); time.sleep(0.4)
+            self.menu(10, 0)
         elif name == "actions":
             self.hold(["SEQ", "EDIT"], 0.15); time.sleep(0.4)
         elif name in ("clips", "scenes"):
-            self.press("BLUETOOTH"); time.sleep(0.4)
-            if name == "scenes":
-                self.press("SCL"); time.sleep(0.4)
+            self.to_page(want)
         elif name == "mixer":
-            self.press("GLO"); time.sleep(0.4)
+            self.menu(5)
         s = self.remote_status()
         if s["page_name"] != want:
             raise RuntimeError("page %s wanted, the device shows %s" % (want, s["page_name"]))
         return s
+
+    def menu(self, *path):
+        """v0.37: GLOBE (the menu), then for each number: K5 to the top, K5 to that line, > (taken on the MENU page)."""
+        self.press("GLO"); time.sleep(0.4)
+        for n in path:
+            self.knob(4, -40); time.sleep(0.15)
+            if n:
+                self.knob(4, n); time.sleep(0.15)
+            self.press("SAVE"); time.sleep(0.4)
+        return self.remote_status()
+
+    def pad_bank(self):
+        """v0.37: PAD BANK, KNOB BANK held + FADER BANK: CLIPS, SCENES, TRANSPORT, back to the page before."""
+        self.key(0, self.PANEL["SHIFT"], 1); time.sleep(0.05)
+        self.press("FADER_BANK"); time.sleep(0.05)
+        self.key(0, self.PANEL["SHIFT"], 0); time.sleep(0.4)
+
+    def to_page(self, page_name):
+        """v0.37: PAD BANK until the page shows ("CLIPS", "SONG" (SCENES) or "TRANSPORT"); at most four presses."""
+        for _ in range(4):
+            if self.remote_status()["page_name"] == page_name:
+                break
+            self.pad_bank()
+        return self.remote_status()
+
+    def kb_press(self, name):
+        """v0.37: KNOB BANK held + a button (KNOB BANK + SCALE: the STEP page's pad modes; + CHORD: clear the step; + FX on
+        CLIPS: the selected track back to the scenes)."""
+        self.key(0, self.PANEL["SHIFT"], 1); time.sleep(0.05)
+        self.press(name); time.sleep(0.05)
+        r = self.key(0, self.PANEL["SHIFT"], 0); time.sleep(0.2)
+        return r
+
+    _seq_held = False
+
+    def setting(self):
+        """v0.37: CLIP SETTING is SEQ held (it was FX on CLIPS): the first call holds SEQ 0.8 s (the page opens on the
+        selected clip and stays while SEQ is down), the next lets it go (back to the page before). On SCENES it is FX as
+        before (FX twice deletes a scene). The device lets a remote hold go after 30 s: keep a visit shorter."""
+        if self.remote_status()["page_name"] == "SONG" and not self._seq_held:
+            return self.press("FX")
+        if self._seq_held:
+            self._seq_held = False
+            r = self.key(0, self.PANEL["SEQ"], 0); time.sleep(0.3)
+            return r
+        self.key(0, self.PANEL["SEQ"], 1); time.sleep(0.8)
+        self._seq_held = True
+        return self.remote_status()
+
+    def undo(self):
+        """v0.37: undo is the TRANSPORT bank's UNDO pad (lower pad 8; it was FX on the STEP page): PAD BANK to TRANSPORT,
+        the pad, PAD BANK back to the page before. With nothing to undo it redoes."""
+        start = self.remote_status()["page_name"]
+        for _ in range(4):
+            if self.remote_status()["page_name"] == "TRANSPORT":
+                break
+            self.pad_bank()
+        self.key(3, 15, 100); time.sleep(0.05); self.key(3, 15, 0); time.sleep(0.3)
+        for _ in range(4):
+            self.pad_bank()
+            if self.remote_status()["page_name"] == start:
+                break
+        return self.remote_status()
 
     def remote_status(self):
         return self.remote(0)

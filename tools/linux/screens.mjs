@@ -28,9 +28,11 @@
 //                                               lets the song run on while a picture is "read"), for testing --match
 //                                               without a device (tests/workbench: make workbench-test).
 //
-// Version: 0.5
+// Version: 0.6
 //
 // Revision log
+//   v0.6  2026-12-10  TABBY_TOUR: another tour (tools/linux/hw/workflows-tour.json, the workflows of docs/WORKFLOWS.md);
+//                     the settings import takes the length read (44 bytes: version 2, tabby-v1.8).
 //   v0.5  2026-12-06  The device's free memory (run-screen.py v0.3, state.free): the simulator's engine limit is what
 //                     its engines use plus that, so the SOURCE page shows the device's USED and FREE.
 //   v0.4  2026-12-06  The device's own settings and project (kinds 8 and 3, read only) and each track's source (EXT,
@@ -70,7 +72,7 @@ if (mode === 'adopt') {
 if (!out) { console.error('usage: node tools/linux/screens.mjs OUT | --check DIR | --match DEV'); process.exit(2); }
 if (mode === 'write' || mode === 'pretend') mkdirSync(out, { recursive: true });
 const pretend = mode === 'pretend', fakeLog = [];
-const tour = JSON.parse(readFileSync(join(root, 'tools/linux/hw/screen-tour.json'), 'utf8'));
+const tour = JSON.parse(readFileSync(process.env.TABBY_TOUR || join(root, 'tools/linux/hw/screen-tour.json'), 'utf8'));   /* TABBY_TOUR: another tour (run-screen.py --tour) */
 /* --check on a folder of device pictures follows the device's tour as --match does (the same places in the song), so
  * that the simulator's frames are the ones the device's pictures were proven against; no pixels are compared then. */
 const following = mode === 'check' && existsSync(join(out, 'device.json')) && existsSync(join(out, 'device-shots.json'));

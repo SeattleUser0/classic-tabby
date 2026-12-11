@@ -201,14 +201,14 @@ def main():
         # ---- stop, undo ----
         l.press("REC"); idle(0.3); s = l.steps_state()
         check(s["recording"] == 0 and s["undo"] == 1 and s["dirty"], "REC stops the take; it is one undo level", (s["recording"], s["undo"]))
-        l.press("FX"); idle(0.3); s = l.steps_state()
-        check(s["events"] == 2 and s["redo"] == 1, "FX undoes the whole take", s["events"])
+        l.undo(); idle(0.3); s = l.steps_state()
+        check(s["events"] == 2 and s["redo"] == 1, "UNDO (the TRANSPORT bank) undoes the whole take", s["events"])
         l.press("PLAY"); idle(0.8)
         l.hold(["SHIFT", "REC"], 0.1); idle(0.3)       # input quantize on again, as at power-up
         check(l.steps_state()["quantize"] == 1, "input quantize is on again")
         l.edit_discard()
         # ---- v0.3 (tabby-v04.10): REC on an empty pad records a new clip ----
-        l.show_page("overview"); l.press("BLUETOOTH"); idle(0.4)
+        l.show_page("overview"); l.to_page("CLIPS"); idle(0.4)
         c = l.clips_state()
         if c["track"] != 0:
             l.shift_pad(0); idle(0.3); c = l.clips_state()

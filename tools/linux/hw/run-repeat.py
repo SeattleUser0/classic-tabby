@@ -147,9 +147,7 @@ def main():
         l.hold([SHIFT, NOTE_REPEAT], 0.15); idle(0.4); s = panel()
         check(s["focus"] == s0["focus"], "and back", s["focus"])
         # ---- the step loop (tabby-v04.23) ----
-        l.press("BLUETOOTH"); idle(0.4)
-        if l.clips_state()["page_name"] != "CLIPS":
-            l.press("BLUETOOTH"); idle(0.4)
+        l.to_page("CLIPS"); idle(0.4)
         l.shift_pad(0); idle(0.3)
         c = l.clips_state()
         l.key(0, NOTE_REPEAT, 1); idle(0.2); l.pad(8, hold=0.3); idle(0.2); l.key(0, NOTE_REPEAT, 0); idle(0.3)

@@ -171,7 +171,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-sceneedit.py` | tools/linux/hw/run-sceneedit.py:26 |  |
 | `tools/linux/hw/run-scenepc.py` | tools/linux/hw/run-scenepc.py:42 |  |
 | `tools/linux/hw/run-scenes.py` | tools/linux/hw/run-scenes.py:25 |  |
-| `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:30 |  |
+| `tools/linux/hw/run-screen.py` | tools/linux/hw/run-screen.py:32 |  |
 | `tools/linux/hw/run-setup.py` | tools/linux/hw/run-setup.py:60 |  |
 | `tools/linux/hw/run-soak.py` | tools/linux/hw/run-soak.py:43 | 85, 86 |
 | `tools/linux/hw/run-songsoak.py` | tools/linux/hw/run-songsoak.py:26 | 57 |
@@ -182,7 +182,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/hw/run-stop.py` | tools/linux/hw/run-stop.py:37 |  |
 | `tools/linux/hw/run-takeedit.py` | tools/linux/hw/run-takeedit.py:31 |  |
 | `tools/linux/hw/source-pages.mjs` | tools/linux/hw/source-pages.mjs:20 |  |
-| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:84 | 244, 294, 307, 308, 929 |
+| `tools/linux/hw/tabby_link.py` | tools/linux/hw/tabby_link.py:87 | 247, 297, 310, 311, 994 |
 | `tools/linux/hw/usb-readback.py` | tools/linux/hw/usb-readback.py:61 |  |
 | `tools/linux/hw/workbench.mjs` | tools/linux/hw/workbench.mjs:51 | 69 |
 | `tools/linux/install-host-packages.sh` | tools/linux/install-host-packages.sh:30 |  |
@@ -198,7 +198,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:76 | 282, 295 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
 | `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:41 | 86, 90, 95, 106, 115, 122 |
-| `tools/linux/screens.mjs` | tools/linux/screens.mjs:43 |  |
+| `tools/linux/screens.mjs` | tools/linux/screens.mjs:45 |  |
 | `tools/linux/stickers.py` | tools/linux/stickers.py:44 | 467 |
 | `tools/linux/suite-gate.py` | tools/linux/suite-gate.py:26 |  |
 | `tools/linux/timed.sh` | tools/linux/timed.sh:28 |  |

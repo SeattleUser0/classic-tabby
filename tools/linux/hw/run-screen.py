@@ -17,9 +17,11 @@ Purpose
 
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-screen.py --out OUT --song wrong-room-song.json [--build ID]
 
-Version: 0.3
+Version: 0.4
 
 Revision log
+    v0.4  2026-12-10  --tour FILE: another tour in the same step language (tools/linux/hw/workflows-tour.json: the
+                      workflows of docs/WORKFLOWS.md, tabby-v2.0); screens.mjs takes it as TABBY_TOUR.
     v0.3  2026-12-06  The heap's free bytes with the copy on ({19, 10}): the SOURCE page shows them (tabby-v1.7.3-rc2
                       failed SOURCE: the simulator showed its own 3072K).
     v0.2  2026-12-06  The device's own project and settings (kinds 3 and 8, read only) and each track's source and EDIT
@@ -105,9 +107,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--song", required=True, help="the file name (inside OUT) of the song JSON that was written to slot 6")
     ap.add_argument("--build", default="")
+    ap.add_argument("--tour", default=str(HW / "screen-tour.json"), help="v0.4: the tour (default tools/linux/hw/screen-tour.json)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    tour = json.loads((HW / "screen-tour.json").read_text())
+    tour = json.loads(Path(a.tour).read_text())
     l = T.Link(); time.sleep(0.3)
     s = Shot(l)
     log, started = [], time.time()

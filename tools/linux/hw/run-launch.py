@@ -119,9 +119,9 @@ def main():
         l.select_song(a.song - 1); idle(0.3)
         h0 = l.health()
         # ---- stopped ----
-        l.press("BLUETOOTH"); idle(0.3)
+        l.to_page("CLIPS"); idle(0.3)
         s = l.clips_state()
-        check(s["page_name"] == "CLIPS", "BT opens the CLIPS page", s["page_name"])
+        check(s["page_name"] == "CLIPS", "PAD BANK opens the CLIPS page", s["page_name"])
         l.shift_pad(0); idle(0.3); s = l.clips_state()
         check(s["track"] == 0, "SHIFT + pad 1 selects track 1", s["track"])
         c = [x["code"] & 7 for x in s["pads"]]
@@ -264,7 +264,7 @@ def main():
                 break
             idle(0.01)
         t_env = T.now_ns()
-        l.press("ENV"); idle(0.1)
+        l.kb_press("FX"); idle(0.1)   # tabby-v2.0: KNOB BANK + FX (it was CHORD)
         # v0.10: counted from the press itself. Until v0.9 the count began 0.15 s after it, and a press 45 to 80 ms before a
         # cycle (where the test's mute step, which now holds its pad, put it) landed on that cycle with its note, which
         # the count then missed: "first note on clock byte 48" in rc1 and rc2 of tabby-v1.5. The device was right.
@@ -274,13 +274,13 @@ def main():
         # pressed, and every note of track 1 from the press on with its clock byte
         phase_env = ((t_env - t0) / 1e6) % CYCLE_MS
         heard = ["%.0f ms after ENV: %d at %s" % ((t - t_env) / 1e6, pitch, said(t, 96)) for t, pitch in ons(0, t_env)[:6]]
-        check(bool(got) and on_beat(got[0][0], 96), "ENV: track 1 follows the scenes again from the next cycle",
+        check(bool(got) and on_beat(got[0][0], 96), "KNOB BANK + FX: track 1 follows the scenes again from the next cycle",
               "first note %s ms from the clock byte of its cycle%s; ENV pressed %.0f ms after a cycle; pads of track 1 before it %s; heard: %s" % (
                   said(got[0][0], 96) if got else "none", own(), phase_env, before_env, "; ".join(heard)))
         # ---- SCENES ----
-        l.press("SCL"); idle(0.3); s = l.clips_state()
+        l.pad_bank(); idle(0.3); s = l.clips_state()
         codes = [x["code"] for x in s["pads"]]
-        check(s["page_name"] == "SONG" and codes[4] == 0 and sorted(codes[:4]).count(2) == 1, "SCL: the SCENES page; four scene pads, one playing", codes[:6])
+        check(s["page_name"] == "SONG" and codes[4] == 0 and sorted(codes[:4]).count(2) == 1, "PAD BANK: the SCENES page; four scene pads, one playing", codes[:6])
         want = [i for i in range(4) if codes[i] == 2][0]        # the scene that plays now: recalled, it plays again instead of its neighbour
         tc = T.now_ns()
         l.pad(want); idle(0.1); q = l.clips_state()["pads"][want]["code"]
@@ -291,14 +291,14 @@ def main():
         expect = [60, 60, 60, 60] if want % 2 == 0 else [72, 72]
         s = l.clips_state()
         check(q == 3 and got[:len(expect)] == expect, "a scene pad recalls its scene at the next cycle (scene %d again)" % (want + 1), "queued %d, now %d, track 1 played %s" % (q, s["pads"][want]["code"], got))
-        l.press("BLUETOOTH"); idle(0.3); p1 = l.clips_state()["page_name"]
-        l.press("BLUETOOTH"); idle(0.3); p2 = l.clips_state()["page_name"]
-        check(p1 == "CLIPS" and p2 == "SONG", "BT from SCENES opens CLIPS; BT again returns", "%s then %s" % (p1, p2))
+        l.to_page("CLIPS"); idle(0.3); p1 = l.clips_state()["page_name"]
+        l.pad_bank(); idle(0.3); p2 = l.clips_state()["page_name"]
+        check(p1 == "CLIPS" and p2 == "SONG", "PAD BANK from SCENES comes round to CLIPS; again: SCENES", "%s then %s" % (p1, p2))
         l.press("PLAY"); idle(0.8)
         st = l.remote_status()
         check(st["song_state"] == 0, "PLAY stops the song", st["song_state"])
         # v0.4 (tabby-v04.7.1): a clip reserved while stopped starts with PLAY (MC-707 Reference Manual p. 12)
-        l.press("BLUETOOTH"); idle(0.3); l.shift_pad(0); idle(0.2)
+        l.to_page("CLIPS"); idle(0.3); l.shift_pad(0); idle(0.2)
         l.pad(1); idle(0.2); r1 = l.clips_state()["pads"][1]["code"]
         armed = T.now_ns()
         l.press("PLAY"); idle(2 * CYCLE_MS / 1000.0 + 0.3)

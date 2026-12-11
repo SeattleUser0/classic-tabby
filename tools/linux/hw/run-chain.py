@@ -81,12 +81,12 @@ def main():
     def open_setting(place):
         c = l.clips_state()
         if c["page_name"] != "CLIPS":
-            l.show_page("overview"); l.press("BLUETOOTH"); idle(0.4); c = l.clips_state()
+            l.show_page("overview"); l.to_page("CLIPS"); idle(0.4); c = l.clips_state()
         if c["track"] != 0:
             l.shift_pad(0); idle(0.3)
         if l.clips_state()["selected"] != place:
             l.pad(place); idle(0.2); l.pad(place); idle(0.2)          # stopped: reserved, then taken back: selected
-        l.press("FX"); idle(0.4)
+        l.setting(); idle(0.4)
         return l.setup_state()
 
     try:
@@ -107,16 +107,16 @@ def main():
         check(ok and u["unsaved"], "NEXT CLIP: STAY, STOP, CLIP 1, CLIP 2 with K1; TIMES 2; the clip is unsaved", (u["next"], u["times"]))
         l.setup_do(); idle(0.6); u = l.setup_state()
         check(not u["unsaved"], "saved (the 4th left button, stopped)")
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         # ---- clip 2: NEXT STOP, AFTER 8 STEPS ----
         u = open_setting(1)
         ok = setting("next", 1) and setting("after", 8); u = l.setup_state()
         check(ok and u["place"] == 1 and u["next"] == 1 and u["after"] == 8, "clip 2: NEXT CLIP STOP, AFTER 8 STEPS", (u["place"], u["next"], u["after"]))
         l.setup_do(); idle(0.6)
-        l.press("FX"); idle(0.3)
+        l.setting(); idle(0.3)
         l.select_song(a.song - 1); idle(0.4)                            # from storage again
-        u = open_setting(0); n1 = (u["next"], u["times"]); l.press("FX"); idle(0.3)
-        u = open_setting(1); n2 = (u["next"], u["after"]); l.press("FX"); idle(0.3)
+        u = open_setting(0); n1 = (u["next"], u["times"]); l.setting(); idle(0.3)
+        u = open_setting(1); n2 = (u["next"], u["after"]); l.setting(); idle(0.3)
         check(n1 == (3, 2) and n2 == (1, 8), "read back from storage: both chains are stored with their clips", (n1, n2))
         # ---- play: clip 1 reserved, PLAY ----
         l.edit_discard()

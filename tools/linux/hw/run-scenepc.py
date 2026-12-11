@@ -87,13 +87,13 @@ def main():
 
     def scene_ch(value):
         """Set SCENE CH on CLIP SETTING (the last line) by K1; returns what the page then says."""
-        l.show_page("clips"); idle(0.3); l.press("FX"); idle(0.4)
+        l.show_page("clips"); idle(0.3); l.setting(); idle(0.4)
         u = l.setup_state()
         l.knob(K5, u["rows"] - 1 - u["row"]); idle(0.3)
         u = l.setup_state()
         if u["scene_ch"] is not None and u["scene_ch"] != value:
             l.knob(K1, value - u["scene_ch"]); idle(0.3)
-        u = l.setup_state(); l.press("FX"); idle(0.3)
+        u = l.setup_state(); l.setting(); idle(0.3)
         return u
 
     def pitch_at_next_line(t_after):
@@ -116,8 +116,8 @@ def main():
         l.select_song(a.song - 1); idle(0.3)
         h0 = l.health()
         # 1. the line, OFF
-        l.show_page("clips"); idle(0.3); l.press("FX"); idle(0.4); u = l.setup_state()
-        l.knob(K5, u["rows"] - 1 - u["row"]); idle(0.3); u = l.setup_state(); l.press("FX"); idle(0.3)
+        l.show_page("clips"); idle(0.3); l.setting(); idle(0.4); u = l.setup_state()
+        l.knob(K5, u["rows"] - 1 - u["row"]); idle(0.3); u = l.setup_state(); l.setting(); idle(0.3)
         check(u.get("scene_ch") == 0 and u["row"] == u["rows"] - 1, "SCENE CH is the last line of CLIP SETTING and reads OFF in a song that never set it", (u.get("scene_ch"), u["row"], u["rows"]))
         cycle = 2.0
         # 2. OFF: nothing is sent
