@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-10T02:56:43Z",
+  "updated": "2026-12-15T06:52:21Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1220,7 +1220,7 @@
       "page": "builds/tabby-v1.7.1-rc2/",
       "published": "2026-12-03",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.1-rc2.zip",
-      "note": "Not promoted yet: the Help brought up to tabby-v1.7, in American spelling (the firmware's code is that of tabby-v1.7). Not installed or tested on a device yet."
+      "note": "Not promoted: the Help brought up to tabby-v1.7, in American spelling; tabby-v1.8 carries it with its new features. Never installed on a device."
     },
     {
       "tag": "tabby-v1.7.2-rc2",
@@ -1381,6 +1381,16 @@
       "published": "2026-12-10",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v1.7.5.zip",
       "note": ""
+    },
+    {
+      "tag": "tabby-v2.0-preview-rc1",
+      "build": "04b42258b5bdf5e43c68738c7fbc71f5b1e8df9b47d82deaf762aede3eacb34a",
+      "loader": "ota-SMK3704b42258b5bdf5e4",
+      "version": "tabby-v2.0-preview",
+      "page": "builds/tabby-v2.0-preview-rc1/",
+      "published": "2026-12-15",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v2.0-preview-rc1.zip",
+      "note": "A preview of the stock-based layout (docs/CONTROL-MAP.md 22), not a release: for trying the new controls. The main page stays on tabby-v1.7.5. To go back, install tabby-v1.7.5 from its page by the normal update; songs, projects and settings stay."
     }
   ]
 }
