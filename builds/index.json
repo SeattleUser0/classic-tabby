@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15T06:52:21Z",
+  "updated": "2026-12-15T10:35:45Z",
   "builds": [
     {
       "tag": "tabby-v03.2",
@@ -1390,6 +1390,16 @@
       "page": "builds/tabby-v2.0-preview-rc1/",
       "published": "2026-12-15",
       "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v2.0-preview-rc1.zip",
+      "note": "Superseded by tabby-v2.0-preview-rc2: the menu was painted again on every pass for as long as it was open (the screen never stood still; the screen step failed). Three other device steps failed on test tools not yet moved to the new controls; every soak and timing step passed. A preview, not a release: the main page stays on tabby-v1.7.5."
+    },
+    {
+      "tag": "tabby-v2.0-preview-rc2",
+      "build": "c02551e379cd15ebee4ac6e243ec5b380af5649c6631dae0ad6292b2913d4d07",
+      "loader": "ota-SMK37c02551e379cd15eb",
+      "version": "tabby-v2.0-preview",
+      "page": "builds/tabby-v2.0-preview-rc2/",
+      "published": "2026-12-15",
+      "source": "https://github.com/SeattleUser0/classic-tabby/archive/refs/tags/tabby-v2.0-preview-rc2.zip",
       "note": "A preview of the stock-based layout (docs/CONTROL-MAP.md 22), not a release: for trying the new controls. The main page stays on tabby-v1.7.5. To go back, install tabby-v1.7.5 from its page by the normal update; songs, projects and settings stay."
     }
   ]
