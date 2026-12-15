@@ -1590,3 +1590,16 @@ page's K7 and K6 go round within 64 (banks A and B). Projects carry their own pa
 (4285 above the reserve). tests/host/smoke.c checks every packed voice against the raw table, the repeat from 65 and
 four names.
 
+
+## 56. tabby-v2.0-preview over the reserve, by the owner's word (2026-12-10)
+
+classic-tabby/record (tabby-v1.8 and the stock-based layout, last measured 503780 bytes, margin 15677) merged with the
+released line (tabby-v1.7.2 to v1.7.5: the sound source, EXT / EMPTY, the ACTIONS stop fix): 506084 bytes, margin 13373.
+The seven changes of CONTROL-MAP 22.6: +928 bytes: image 507012, **margin 12445: 2915 bytes under the reserve of 15360**.
+What could be taken without a player noticing was looked at again (the largest functions, edit_page_draw 11.5 KB and
+apply_controls 12.7 KB in app/screen.c, which the toolchain cannot build with LTO; the strings of screen.c, 8.3 KB):
+a few hundred bytes, not 2.9 KB. The factory DX7 voices (64, 4631 bytes) are the owner's.
+
+Asked (2026-12-14): publish the preview over the reserve, cut the voices to 32, or hold the preview. **The owner: publish
+the preview over the reserve**; the reserve is settled before tabby-v2.0 is released, when its final code is known. The
+preview is on its own builds/ page only; the main page stays on tabby-v1.7.5 (margin as released).

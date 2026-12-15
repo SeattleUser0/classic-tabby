@@ -8647,3 +8647,8 @@ one-page try-this sheet; the way back to tabby-v1.7.5.
 - Documents: CONTROL-MAP 1 (the button table), 22.8; the guide 7.0 (4.0a, 3.2 the preview and the way back, every
   instruction that named the old buttons); the Help; the stage checklist 1.3; docs/WORKFLOWS.md 0.2; the stale-phrase
   list +10.
+
+### 79.2 The flash reserve (2026-12-14)
+
+The preview's image is 507012 bytes: margin 12445, 2915 under the reserve. The owner, asked: publish the preview over the
+reserve; settle it before tabby-v2.0 is released (FLASH-BUDGET 56).
