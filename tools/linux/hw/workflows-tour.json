@@ -1,6 +1,6 @@
 {
  "about": "Classic Tabby tabby-v2.0: the workflows of docs/WORKFLOWS.md (W1 to W9) as panel presses, with a picture of the screen after every step that changes it. The same step language as screen-tour.json: the device runs it with tools/linux/hw/run-screen.py --tour (remote panel keys, the screen copy read back), the simulator with TABBY_TOUR=tools/linux/hw/workflows-tour.json node tools/linux/screens.mjs (--match compares every pixel). The song is the tour's song in slot 6 (Wrong Room); the walk edits it (drum steps, a take, a bass line, a scene), never the owner's songs. Not pressed, by design: > outside the menu (it writes flash; the device refuses it by remote command): saving a song or a project; a project load (it would replace the project the device runs); the yes of INIT PROJECT and NEW SONG (the question is the picture, < answers no). W7 chooses the walk's own song (slot 6): another song would load one of the owner's songs, which the simulator does not hold; the unsaved question is covered by tests/workbench/menu-sim.mjs. W9 shows the INIT PROJECT question; NEW SONG's slot list is the owner's (not compared).",
- "version": "0.2 (2026-12-15: the pitch mask where tabby-v1.8 draws the note); 0.1 (2026-12-10, tabby-v2.0: W1 to W9 of docs/WORKFLOWS.md 0.2)",
+ "version": "0.3 (2026-12-15: W8: PATCH with the project unsaved asks first (PROJECT NOT SAVED; the device's project carries its unsaved mark, and the simulator is given the device's project): the picture is what PATCH shows, then < and home, which ends on the overview either way; rc2's walk pressed PATCH again and > off the menu, refused. W2: the take is stopped at a bar line as the other playing pictures are (at 4 3): without it the simulator could not find the device's moment); 0.2 (2026-12-15: the pitch mask where tabby-v1.8 draws the note); 0.1 (2026-12-10, tabby-v2.0: W1 to W9 of docs/WORKFLOWS.md 0.2)",
  "masks": {
   "meters": [[40, 70, 96, 3, "level meter of track 1: follows the audio"], [40, 93, 96, 3, "level meter 2"], [40, 116, 96, 3, "level meter 3"], [40, 139, 96, 3, "level meter 4"], [40, 162, 96, 3, "level meter 5"], [40, 185, 96, 3, "level meter 6"]],
   "pitch": [[84, 138, 156, 14, "the note the last key gave (name and number, from x 84)"]],
@@ -27,7 +27,7 @@
   ["press", "PLAY"], ["at", 4, 1], ["press", "REC"], ["wait_ms", 150], ["shot", "w2-02-rec-take", {"now": true}],
   ["pad", 1], ["wait_ms", 200], ["pad", 1], ["wait_ms", 300],
   ["down", "NR"], ["pad", 10, 900], ["up", "NR"],
-  ["press", "REC"], ["wait_ms", 150], ["shot", "w2-09-rec-stopped", {"now": true}],
+  ["at", 4, 3], ["press", "REC"], ["wait_ms", 150], ["shot", "w2-09-rec-stopped", {"now": true}],
   ["press", "PLAY"], ["settle"], ["shot", "w2-10-stopped"],
   ["down", "KB"], ["press", "FADER"], ["up", "KB"], ["down", "KB"], ["press", "FADER"], ["up", "KB"], ["down", "KB"], ["press", "FADER"], ["up", "KB"], ["settle"], ["shot", "w2-11-transport"],
   ["pad", 15], ["wait_ms", 150], ["shot", "w2-12-undo"],
@@ -77,7 +77,7 @@
   ["home"], ["settle"],
   ["down", "SEQ"], ["wait_ms", 900], ["shot", "w8-01-seq-held-settings"], ["up", "SEQ"], ["settle"],
   ["press", "PATCH"], ["settle"], ["shot", "w8-03-patch-projects", {"masks": "preset"}],
-  ["press", "PATCH"], ["settle"],
+  ["press", "LEFT"], ["settle"], ["home"], ["settle"],
   ["press", "GLOBE"], ["settle"], ["knob", 4, -40], ["knob", 4, 6], ["press", "SAVE"], ["settle"], ["knob", 4, -40], ["knob", 4, 1], ["press", "SAVE"], ["settle"], ["shot", "w8-05-save-project", {"masks": "stored"}],
   ["press", "LEFT"], ["settle"], ["press", "GLOBE"], ["settle"],
   ["down", "GLOBE"], ["wait_ms", 900], ["shot", "w8-07-globe-held-settings"], ["up", "GLOBE"], ["settle"],
