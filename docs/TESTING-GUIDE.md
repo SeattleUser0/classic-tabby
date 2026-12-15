@@ -193,7 +193,7 @@ Release candidates: a page whose address ends in -rc1, -rc2 and so on, with a re
 
 The preview of the stock-based layout (tabby-v2.0-preview, 4.0a) and the way back to tabby-v1.7.5:
 
-- The preview has its own page, https://seattleuser0.github.io/classic-tabby/builds/tabby-v2.0-preview-rc1/ . The main page stays on tabby-v1.7.5. Install it from that page as above (Full backup first; Start update; never Force flash).
+- The preview has its own page, https://seattleuser0.github.io/classic-tabby/builds/tabby-v2.0-preview-rc2/ . The main page stays on tabby-v1.7.5. Install it from that page as above (Full backup first; Start update; never Force flash).
 - Your songs, projects and device settings stay on the SMK-37 when you install the preview and when you go back: storage does not move, and tabby-v1.7.5 reads everything the preview stores (the preview's pad settings sit after what tabby-v1.7.5 reads; it ignores them).
 - To go back: open https://seattleuser0.github.io/classic-tabby/builds/tabby-v1.7.5/ in Chrome (or the main page while it shows tabby-v1.7.5). Device update tab, Connect device, check the identity line (SMK-37 Pro_8000001), tick the backup box, Start update. When it says done the SMK-37 restarts and the boot screen shows tabby-v1.7.5. Nothing else is needed.
 - A Full backup made on the preview carries the pad settings (device settings, version 2): the tabby-v1.7.5 page refuses it as a whole before writing anything (Invalid device settings length). If you need a restore after going back, use a Full backup made on tabby-v1.7.5 (the one made before the preview was installed). Songs you made on the preview are on the device and stay there.

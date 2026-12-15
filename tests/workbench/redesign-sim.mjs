@@ -134,5 +134,13 @@ check(page() === OVERVIEW, 'GLOBE held + SEQ PLAY: stop all sound, the overview;
 down(PATCH); press(PLAY); up(PATCH); step(40);
 check(page() !== OVERVIEW || !playing(), 'PATCH + SEQ PLAY is no longer stop all sound: SEQ PLAY does what it does (here: stops the song)', JSON.stringify([page(), playing()]));
 
+/* tabby-v2.0-preview-rc2: the menu stands still once drawn (rc1: it was painted again on every pass, 13 bands 30 times a
+ * second; the device's screen copy never froze). Every page the redesign added or changed, idle: no band painted. */
+{ const quiet = () => { step(200); c.sim_frame_changes(); const r0 = c.sim_frame_revision(); step(300); return c.sim_frame_revision() - r0; };
+  while (page() !== OVERVIEW) { const was = page(); press(LEFT); if (page() === was) break; }
+  press(GLOBE); const onMenu = page() === MENU, menuIdle = quiet();
+  c.sim_smk37(ENCODER, 0, 2); step(10); const scrolled = quiet(); press(GLOBE);
+  down(KB); press(FADER); up(KB); const transportish = quiet();
+  check(onMenu && menuIdle === 0 && scrolled === 0 && transportish === 0, 'the menu (and PAD BANK\'s page) paint nothing while nothing changes (' + [onMenu, menuIdle, scrolled, transportish] + ')'); }
 console.log('redesign-sim: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

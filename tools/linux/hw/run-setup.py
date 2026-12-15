@@ -19,9 +19,12 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-setup.py --song N --out DIR
 
-Version: 0.18
+Version: 0.19
 
 Revision log
+    v0.19 2026-12-15  tabby-v2.0: CLIP SETTING by SEQ held (FX on SCENES), CLIPS and SCENES by PAD BANK, the pads' mode on STEP by
+                      KNOB BANK + SCALE; COPY TO PAD from CLIPS (tabby-v2.0-preview-rc1 went to SCENES and stopped: the remote
+                      COPY was refused off the page); EVENT LEAD is the last line but two from tabby-v1.8 (NAME).
     v0.18 2026-12-01  A second reader of the click (tabby-v1.7-rc3: since the test computer's power failure the audio
                       interface delivers digital silence on all 8 inputs, not even their noise; the SMK-37's click
                       was there): every capture is also recorded from the SMK-37's own USB audio (hw:Open), and
@@ -193,7 +196,7 @@ def main():
         l.edit_save(); idle(0.6); u = l.setup_state()
         check(not u["unsaved"], "stopped: the clip and the song are saved")
         # ---- COPY TO PAD ----
-        l.to_page("SONG"); idle(0.3)
+        l.to_page("CLIPS"); idle(0.3)   # v0.19: back to CLIPS (SCL toggled SCENES to CLIPS here; v0.18 went to SCENES and FX there is the scene)
         c = l.clips_state()
         if c["selected"] != empty:
             l.pad(empty); idle(0.2); l.pad(empty); idle(0.2)
@@ -222,7 +225,7 @@ def main():
             if l.setup_state().get("shuffle") is not None:
                 l.setting(); idle(0.3); l.press("EDIT"); idle(0.4); s = l.steps_state()
                 if s["toggle"]:
-                    l.to_page("SONG"); idle(0.2)
+                    l.kb_press("SCL"); idle(0.2)   # v0.19: the pads' mode on STEP (KNOB BANK + SCALE)
                 l.pad(1); idle(0.2); l.play_key(14, 0.1); idle(0.3); l.knob(2, 15); idle(0.3); s = l.steps_state()
                 second = s["notes"][0] if s["notes"] else {}
                 check(s["page_name"] == "STEP" and s["place"] == target and second.get("start") == 150 and second.get("pitch") not in (None, pitch),
@@ -450,7 +453,7 @@ def main():
         if u.get("event_lead") is not None:
             row(18); u = l.setup_state(); lead0 = u["event_lead"]
             # v0.17 (tabby-v1.7): SCENE CH follows EVENT LEAD; EVENT LEAD is the last line but one then
-            tail = 2 if u.get("scene_ch") is not None else 1
+            tail = (3 if u["rows"] >= 27 else 2) if u.get("scene_ch") is not None else 1   # v0.19: NAME (tabby-v1.8) follows SCENE CH
             check(u["row"] == u["rows"] - tail and lead0 == 0, "EVENT LEAD is the last line of the song's page (the last but one from tabby-v1.7); the test song never set it: OFF", (u["row"], u["rows"], lead0))
             l.knob(K1, 2); idle(0.3); two = l.setup_state()["event_lead"]
             l.knob(K1, 9); idle(0.3); top = l.setup_state()["event_lead"]

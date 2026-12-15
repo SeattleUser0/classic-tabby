@@ -29,9 +29,11 @@ track 2 plays pitch 36 on channel 2 on every bar line, track 1 pitch 60 in scene
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-scenepc.py --out DIR [--song 7]
 
-Version: 0.3
+Version: 0.4
 
 Revision log
+    v0.4  2026-12-15  SCENE CH is the last line but one from tabby-v1.8 (NAME follows it): the tool goes to tabby_link's
+                      scene_ch_row (tabby-v2.0-preview-rc1 turned NAME and failed 6 of 12). The page by SEQ held (v2.0).
     v0.3  2026-11-30  No program change on another channel any more: it changed track 1's sound on the device.
     v0.2  2026-11-30  After its first run on a device (tabby-v1.7-rc1, 8 of 10): the test song has four scenes, not two; the
                       first scene must say its number at SEQ PLAY (the firmware did not: fixed there); "nothing queued"
@@ -89,7 +91,7 @@ def main():
         """Set SCENE CH on CLIP SETTING (the last line) by K1; returns what the page then says."""
         l.show_page("clips"); idle(0.3); l.setting(); idle(0.4)
         u = l.setup_state()
-        l.knob(K5, u["rows"] - 1 - u["row"]); idle(0.3)
+        l.knob(K5, u["scene_ch_row"] - u["row"]); idle(0.3)
         u = l.setup_state()
         if u["scene_ch"] is not None and u["scene_ch"] != value:
             l.knob(K1, value - u["scene_ch"]); idle(0.3)
@@ -117,8 +119,8 @@ def main():
         h0 = l.health()
         # 1. the line, OFF
         l.show_page("clips"); idle(0.3); l.setting(); idle(0.4); u = l.setup_state()
-        l.knob(K5, u["rows"] - 1 - u["row"]); idle(0.3); u = l.setup_state(); l.setting(); idle(0.3)
-        check(u.get("scene_ch") == 0 and u["row"] == u["rows"] - 1, "SCENE CH is the last line of CLIP SETTING and reads OFF in a song that never set it", (u.get("scene_ch"), u["row"], u["rows"]))
+        l.knob(K5, u["scene_ch_row"] - u["row"]); idle(0.3); u = l.setup_state(); l.setting(); idle(0.3)
+        check(u.get("scene_ch") == 0 and u["row"] == u["scene_ch_row"], "SCENE CH is the last line of CLIP SETTING (the last but one from tabby-v1.8: NAME follows) and reads OFF in a song that never set it", (u.get("scene_ch"), u["row"], u["rows"]))
         cycle = 2.0
         # 2. OFF: nothing is sent
         t0 = T.now_ns(); l.play_song(a.song - 1); idle(5 * cycle + 0.6); l.stop_song(); idle(0.6)

@@ -25,9 +25,11 @@ Purpose
     hardware timestamps after every read, so a sample's time is known on the same clock as the
     DIN monitor's kernel MIDI timestamps (tools/linux/midi-monitor.py).
 
-Version: 0.37
+Version: 0.38
 
 Revision log
+    v0.38 2026-12-15  setup_state(): song_lines counts the song's lines from the page's own line count (thirteen from tabby-v1.8:
+                      NAME follows SCENE CH; it said twelve) and scene_ch_row is SCENE CH's line (tabby-v2.0-preview-rc1's scenepc).
     v0.37 2026-12-10  tabby-v2.0 (CONTROL-MAP 22.6): show_page() by PAD BANK and the menu (BT, SCALE, GLOBE and SEQ do other
                       things now); pad_bank(), to_page(), setting() (SEQ held: CLIP SETTING), undo() (the TRANSPORT bank's UNDO
                       pad), kb_press(); the PAGES MENU and TRANSPORT; > (SAVE) is taken on the MENU page only.
@@ -543,7 +545,11 @@ class Link:
                 # v0.24 (tabby-v1.0.2): the song's event lead (0 OFF, 1 a 32nd, 2 a 16th, 3 an 8th, 4 a quarter); the song's page has eleven lines then, ten before
                 "event_lead": d[38] if len(d) > 38 else None,
                 # v0.34 (tabby-v1.7): the song's SCENE CH (0 OFF, 1 to 16); the song's page has twelve lines then
-                "scene_ch": d[39] if len(d) > 39 else None, "song_lines": 12 if len(d) > 39 else 11 if len(d) > 38 else 10}
+                "scene_ch": d[39] if len(d) > 39 else None,
+                # v0.38 (tabby-v2.0-preview-rc2): the song's lines run from COUNT-IN (line 15) to the last: thirteen from tabby-v1.8
+                # (NAME follows SCENE CH). v0.34 to v0.37 said twelve on tabby-v1.8 too: rc1's scenepc turned NAME, not SCENE CH
+                "song_lines": d[12] - 14 if len(d) > 39 else 11 if len(d) > 38 else 10,
+                "scene_ch_row": (d[12] - 2 if d[12] >= 27 else d[12] - 1) if len(d) > 39 else None}
 
     def setup_do(self):
         """v0.16: remote op 16 {16, 4}: what the 4th left button does on the CLIP SETTING page (COPY on its row, else save)."""

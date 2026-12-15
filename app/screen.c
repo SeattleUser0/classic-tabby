@@ -2525,7 +2525,10 @@ static void menu_controls(const struct fm1_controls *controls, uint32_t pressed,
     if (pressed & BUTTON(SAVE)) menu_enter(now);
     else if (pressed & BUTTON(LEFT)) { if (f->level == M_ASK) menu_answer(0, now); else if (menu_depth > 1) --menu_depth; else page = menu_from; }
     else if ((pressed & BUTTON(FX)) && f->level == M_ASK && menu_unsaved_question(f->purpose)) menu_answer(2, now);
-    cache->middle_cache = ~0U;
+    /* tabby-v2.0-preview-rc2: only when a control did something. Unconditional, the whole menu was painted again on every
+     * pass (13 bands, 30 times a second) for as long as it was open: the screen copy never stood still (rc1's screen
+     * step) and every band waits for the MIDI sends */
+    if (controls->encoders[0] || pressed) cache->middle_cache = ~0U;
 }
 /* < on a page: up one level (docs/CONTROL-MAP.md 21.1). 1 when it did something. */
 static unsigned go_back(void)

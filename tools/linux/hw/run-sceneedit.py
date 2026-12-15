@@ -18,9 +18,11 @@ Purpose
 Usage (browser closed)
     ~/fm1-hw/hwvenv/bin/python3 tools/linux/hw/run-sceneedit.py --song N --out DIR
 
-Version: 0.2
+Version: 0.3
 
 Revision log
+    v0.3  2026-12-15  tabby-v2.0: SEQ PLAY in the clip editor loops that clip, so REC there runs the take: the song is started
+                      on SCENES and the clip opened after (tabby-v2.0-preview-rc1 failed 2 of 16 here). CLIP SETTING by SEQ held.
     v0.1  2026-11-17  First version.
 """
 import os as _oc_os, sys as _oc_sys; _oc_sys.path.insert(0, _oc_os.path.join(_oc_os.path.dirname(_oc_os.path.abspath(__file__)), "../../../scripts")); import oc_guard; oc_guard.check()   # OC-GUARD: the Orange Cat soak rule, before anything else (scripts/oc_guard.py)
@@ -107,8 +109,11 @@ def main():
         seen = None                                                # on the STEP page, as run-record.py does
         for attempt in range(6):
             place = attempt % 2
-            l.edit_open(0, place); idle(0.3)
+            # v0.3 (tabby-v2.0): SEQ PLAY plays what the screen shows; in the clip editor that is the open clip, so the track
+            # plays it and REC there runs the take. The song is started on SCENES and the clip opened after (rc1 failed here).
+            l.to_page("SONG"); idle(0.3)
             l.press("PLAY"); idle(0.3)
+            l.edit_open(0, place); idle(0.3)
             bar = l.remote_status()["bar"]; t0 = time.monotonic()
             while l.remote_status()["bar"] == bar and time.monotonic() - t0 < 4.0:
                 idle(0.02)

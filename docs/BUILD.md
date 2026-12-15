@@ -8652,3 +8652,25 @@ one-page try-this sheet; the way back to tabby-v1.7.5.
 
 The preview's image is 507012 bytes: margin 12445, 2915 under the reserve. The owner, asked: publish the preview over the
 reserve; settle it before tabby-v2.0 is released (FLASH-BUDGET 56).
+
+### 79.3 Candidate 1 on the device (2026-12-14 to 15, overnight/v29)
+
+Page builds/tabby-v2.0-preview-rc1/ (build 04b42258b5bdf5e4), installed once by the normal update after a Full backup
+(2 projects, 11 songs). Passed: every timing step, the three soaks (Wrong Room 40 min, with EVENT LEAD 40 min, Meridian
+Fault 30 min: 0 bad), guard, clips, launch, record, steps, step input, take edit, the restore and the verify (44 items
+identical: the owner's project back), the panel state. Failed four steps:
+
+- screen: the menu never stood still. `menu_controls` set the middle cache invalid on every pass (since tabby-v1.8,
+  never released), so all 13 bands of the menu were painted again 30 times a second while it was open: confirmed on the
+  device by the screen copy (the overview froze in 0.02 s, the menu never in 4 s) and in the simulator (273 frame
+  revisions in 300 renders; every other page of the redesign: 0). Fixed: only when K5 or a button did something.
+  tests/workbench/redesign-sim.mjs checks that the menu paints nothing while nothing changes.
+- scenepc (6 of 12): the tool turned the last line of CLIP SETTING, which is NAME from tabby-v1.8, not SCENE CH;
+  tabby_link's song_lines said twelve where the page has thirteen. tabby_link v0.38 (song_lines from the page's own
+  count, scene_ch_row), run-scenepc v0.4, run-setup v0.19 (EVENT LEAD the last line but two).
+- setup (stopped at COPY TO PAD): the tool went to SCENES where the old SCL had toggled back to CLIPS; FX there is the
+  scene's, and the remote COPY was refused off CLIP SETTING (code 71). The pads' mode on STEP is KNOB BANK + SCALE.
+- sceneedit (14 of 16): SEQ PLAY in the clip editor loops that clip (22.4), so REC there runs the take instead of
+  arming it. The test starts the song on SCENES and opens the clip after (run-sceneedit v0.3).
+
+The three tools were run again on candidate 1 (a Full backup first, restored and verified after) before candidate 2.

@@ -2,6 +2,10 @@
   "comment": "The note line of a published build: shown in builds/index.json, builds/index.html and (when the page already has a note banner) at the top of builds/<tag>/. tools/linux/builds-index.py applies it on every index rewrite. Changing a note line is the only change allowed to a published builds/ page (SPEC 17.11).",
   "notes": {
     "tabby-v2.0-preview-rc1": {
+      "text": "Superseded by tabby-v2.0-preview-rc2: the menu was painted again on every pass for as long as it was open (the screen never stood still; the screen step failed). Three other device steps failed on test tools not yet moved to the new controls; every soak and timing step passed. A preview, not a release: the main page stays on tabby-v1.7.5.",
+      "link": "tabby-v2.0-preview-rc2"
+    },
+    "tabby-v2.0-preview-rc2": {
       "text": "A preview of the stock-based layout (docs/CONTROL-MAP.md 22), not a release: for trying the new controls. The main page stays on tabby-v1.7.5. To go back, install tabby-v1.7.5 from its page by the normal update; songs, projects and settings stay.",
       "link": "tabby-v1.7.5"
     },
