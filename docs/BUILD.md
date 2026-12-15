@@ -8674,3 +8674,29 @@ identical: the owner's project back), the panel state. Failed four steps:
   arming it. The test starts the song on SCENES and opens the clip after (run-sceneedit v0.3).
 
 The three tools were run again on candidate 1 (a Full backup first, restored and verified after) before candidate 2.
+
+### 79.4 Candidate 2 on the device; the nine workflows (2026-12-15, overnight/v29)
+
+Page builds/tabby-v2.0-preview-rc2/ (build c02551e379cd15eb, commit 624f7c2), installed once by the normal update after
+a Full backup through candidate 1's page. Every device step passed (sceneedit 16/16, setup 41/41, scenepc 12/12 with the
+tools of 79.3), the three soaks 0 bad (Wrong Room 40 min, with EVENT LEAD 40 min, Meridian Fault 30 min), timing, guard,
+restore and verify (44 items identical). The screen step: the menu pictures now taken (the fix of 79.3); three STEP
+pictures failed on 224 pixels of the note the tests had played last, outside the tour's pitch mask (still where
+tabby-v1.7.5 drew it, x 156; tabby-v1.8 draws name and number from x 84). Mask moved (screen tour 1.1): candidate 2's own
+pictures then match 58 of 58. Not a firmware change: candidate 2 stays the preview build. Not promoted (the owner's
+order: the main page stays on tabby-v1.7.5).
+
+The workflows of docs/WORKFLOWS.md on the device (tools/linux/hw/run-workflows.sh: a Full backup, the Wrong Room song in
+slot 6, tools/linux/hw/workflows-tour.json by remote panel keys with the screen copy read at every step, the simulator
+through the same presses, the song deleted, the backup restored and verified). Three walks:
+
+1. 43 pictures, stopped at W8: the device's project carries its unsaved mark (*PRJ, from before the walk), so PATCH asked
+   PROJECT NOT SAVED and the tour's next > was off the menu (refused by remote command, as designed). Tour 0.3: the
+   picture is whatever PATCH shows, then < and home.
+2. All 47 pictures (W1 to W9); 23 matched, then W3's SEQ PLAY: the device had saved the bass clip by itself (the 10 s
+   rule of song_edit_poll: its picture reads made the gap ten seconds) and the simulator had not. Confirmed in the
+   simulator: 10.5 s untouched while stopped, the song's unsaved mark goes. Tour 0.4: W3 waits 10.5 s (and shows it);
+   W2 and W4 press REC at a bar line; W6's stop-all picture masks the tracks' note marks.
+3. 48 pictures; 47 matched; W8 SAVE PROJECT opens on the device's own project's slot (02, DUB120), the simulator on 01.
+   Tour 0.5 masks the slot with the stored name: 48 of 48, 15 while playing. The owner's project restored and verified
+   after each walk.
