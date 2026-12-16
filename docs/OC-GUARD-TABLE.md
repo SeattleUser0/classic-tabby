@@ -1,68 +1,68 @@
 # The Orange Cat soak guard: every entry point and where it calls the guard
 
 Written by `python3 -I tests/linux/oc-guard-test.py --table` (make test-oc-guard checks that it is current). The rule:
-docs/DEV_CHECKS.md. 52 Makefile targets, 135 scripts.
+docs/DEV_CHECKS.md. 52 Makefile targets, 136 scripts.
 
 ## Makefile targets
 
-Every target, present and future: `Makefile:174` asks the guard when make READS the Makefile, before any target
+Every target, present and future: `Makefile:175` asks the guard when make READS the Makefile, before any target
 (and again in every sub-make). Inside a recipe: `tools/linux/timed.sh:28` (the `$(T)` in front of the commands) and
-`Makefile:211` (`$(NICE)` = scripts/oc_nice.sh, in front of compilers and builders) ask before each command.
+`Makefile:212` (`$(NICE)` = scripts/oc_nice.sh, in front of compilers and builders) ask before each command.
 
 | Target | Guard |
 | --- | --- |
-| `make help` | Makefile:174 |
-| `make verify` | Makefile:174 |
-| `make firmware` | Makefile:174 |
-| `make firmware-native` | Makefile:174 |
-| `make firmware-ref` | Makefile:174 |
-| `make firmware-ref-run` | Makefile:174 |
-| `make crosscheck` | Makefile:174 |
-| `make crosscheck-run` | Makefile:174 |
-| `make web` | Makefile:174 |
-| `make build/web/simulator.wasm` | Makefile:174 |
-| `make web-diag` | Makefile:174 |
-| `make web-old536` | Makefile:174 |
-| `make web-normal` | Makefile:174 |
-| `make backup-test` | Makefile:174 |
-| `make web-smoke` | Makefile:174 |
-| `make build/host/smoke` | Makefile:174 |
-| `make build/host-san/smoke` | Makefile:174 |
-| `make build/host/timed_note` | Makefile:174 |
-| `make build/host-san/timed_note` | Makefile:174 |
-| `make build/host-san/clip_v3` | Makefile:174 |
-| `make build/host/clip_v3` | Makefile:174 |
-| `make clip-v3-test` | Makefile:174 |
-| `make timed-note-test` | Makefile:174 |
-| `make host-smoke` | Makefile:174 |
-| `make host-sanitize` | Makefile:174 |
-| `make host-sanitize-run` | Makefile:174 |
-| `make workbench-test` | Makefile:174 |
-| `make test` | Makefile:174 |
-| `make test-fast` | Makefile:174 |
-| `make suite` | Makefile:174 |
-| `make suite-begin` | Makefile:174 |
-| `make suite-run` | Makefile:174 |
-| `make check` | Makefile:174 |
-| `make lint` | Makefile:174 |
-| `make manual` | Makefile:174 |
-| `make profile` | Makefile:174 |
-| `make midi-import-test` | Makefile:174 |
-| `make midi-import-sim` | Makefile:174 |
-| `make flash-budget` | Makefile:174 |
-| `make package-equivalence` | Makefile:174 |
-| `make midi-guide` | Makefile:174 |
-| `make package` | Makefile:174 |
-| `make hosted` | Makefile:174 |
-| `make release-assets` | Makefile:174 |
-| `make suite-gate` | Makefile:174 |
-| `make publish` | Makefile:174 |
-| `make rc` | Makefile:174 |
-| `make device-gate` | Makefile:174 |
-| `make promote` | Makefile:174 |
-| `make release` | Makefile:174 |
-| `make test-oc-guard` | Makefile:174 |
-| `make clean` | Makefile:174 |
+| `make help` | Makefile:175 |
+| `make verify` | Makefile:175 |
+| `make firmware` | Makefile:175 |
+| `make firmware-native` | Makefile:175 |
+| `make firmware-ref` | Makefile:175 |
+| `make firmware-ref-run` | Makefile:175 |
+| `make crosscheck` | Makefile:175 |
+| `make crosscheck-run` | Makefile:175 |
+| `make web` | Makefile:175 |
+| `make build/web/simulator.wasm` | Makefile:175 |
+| `make web-diag` | Makefile:175 |
+| `make web-old536` | Makefile:175 |
+| `make web-normal` | Makefile:175 |
+| `make backup-test` | Makefile:175 |
+| `make web-smoke` | Makefile:175 |
+| `make build/host/smoke` | Makefile:175 |
+| `make build/host-san/smoke` | Makefile:175 |
+| `make build/host/timed_note` | Makefile:175 |
+| `make build/host-san/timed_note` | Makefile:175 |
+| `make build/host-san/clip_v3` | Makefile:175 |
+| `make build/host/clip_v3` | Makefile:175 |
+| `make clip-v3-test` | Makefile:175 |
+| `make timed-note-test` | Makefile:175 |
+| `make host-smoke` | Makefile:175 |
+| `make host-sanitize` | Makefile:175 |
+| `make host-sanitize-run` | Makefile:175 |
+| `make workbench-test` | Makefile:175 |
+| `make test` | Makefile:175 |
+| `make test-fast` | Makefile:175 |
+| `make suite` | Makefile:175 |
+| `make suite-begin` | Makefile:175 |
+| `make suite-run` | Makefile:175 |
+| `make check` | Makefile:175 |
+| `make lint` | Makefile:175 |
+| `make manual` | Makefile:175 |
+| `make profile` | Makefile:175 |
+| `make midi-import-test` | Makefile:175 |
+| `make midi-import-sim` | Makefile:175 |
+| `make flash-budget` | Makefile:175 |
+| `make package-equivalence` | Makefile:175 |
+| `make midi-guide` | Makefile:175 |
+| `make package` | Makefile:175 |
+| `make hosted` | Makefile:175 |
+| `make release-assets` | Makefile:175 |
+| `make suite-gate` | Makefile:175 |
+| `make publish` | Makefile:175 |
+| `make rc` | Makefile:175 |
+| `make device-gate` | Makefile:175 |
+| `make promote` | Makefile:175 |
+| `make release` | Makefile:175 |
+| `make test-oc-guard` | Makefile:175 |
+| `make clean` | Makefile:175 |
 
 ## Scripts
 
@@ -85,6 +85,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tests/linux/flash-part-guard.py` | tests/linux/flash-part-guard.py:22 |  |
 | `tests/linux/midi-monitor-test.py` | tests/linux/midi-monitor-test.py:28 |  |
 | `tests/linux/oc-guard-test.py` | tests/linux/oc-guard-test.py:37 | 223 |
+| `tests/linux/release-flow-test.py` | tests/linux/release-flow-test.py:11 |  |
 | `tests/linux/suite-gate-test.py` | tests/linux/suite-gate-test.py:13 |  |
 | `tests/midi-import/make-fixtures.mjs` | tests/midi-import/make-fixtures.mjs:53 |  |
 | `tests/midi-import/run.mjs` | tests/midi-import/run.mjs:58 |  |
@@ -198,7 +199,7 @@ Every target, present and future: `Makefile:174` asks the guard when make READS 
 | `tools/linux/pin-toolchain.py` | tools/linux/pin-toolchain.py:31 |  |
 | `tools/linux/publish-pages.py` | tools/linux/publish-pages.py:76 | 282, 295 |
 | `tools/linux/recover-page.py` | tools/linux/recover-page.py:63 |  |
-| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:41 | 86, 90, 95, 106, 115, 122 |
+| `tools/linux/release-flow.sh` | tools/linux/release-flow.sh:45 | 110, 114, 119, 132, 141, 148 |
 | `tools/linux/screens.mjs` | tools/linux/screens.mjs:45 |  |
 | `tools/linux/stickers.py` | tools/linux/stickers.py:44 | 467 |
 | `tools/linux/suite-gate.py` | tools/linux/suite-gate.py:26 |  |

@@ -8700,3 +8700,19 @@ through the same presses, the song deleted, the backup restored and verified). T
 3. 48 pictures; 47 matched; W8 SAVE PROJECT opens on the device's own project's slot (02, DUB120), the simulator on 01.
    Tour 0.5 masks the slot with the stored name: 48 of 48, 15 while playing. The owner's project restored and verified
    after each walk.
+
+### 79.5 classic-tabby/linux-build back on tabby-v1.7.5 (2026-12-15)
+
+The release flow pushed each preview candidate to classic-tabby/linux-build as well (release-flow.sh 0.8.1 moved it
+whenever the branch was a fast-forward of it, and classic-tabby/record carries tabby-v1.7.5 merged): rc1 moved it
+fc53702 -> 7fb811b, rc2 to 624f7c2. The owner's order of 2026-12-15: linux-build back to tabby-v1.7.5, the preview's
+source on its own branch until the redesign is approved, and a preview never pushes to linux-build again.
+
+- `redesign/v2.0-preview` pushed at the preview's source (classic-tabby/record, the same commits); the worktree
+  firmware-record now works on it. Every commit linux-build carried before (fc53702 and older, the tabby-v1.8 work)
+  is in it.
+- `classic-tabby/linux-build` set to the tabby-v1.7.5 commit (29437d7) by a push with a lease on 624f7c2. No tag and
+  no page moved; gh-pages untouched.
+- release-flow.sh 0.9: a `-preview` tag pushes its own branch and candidate tag only, is refused on linux-build, and
+  is never promoted (TABBY_NO_PROMOTE is set for it; TABBY_PROMOTE_ONLY refused). tests/linux/release-flow-test.py
+  (workbench-test) checks the refs pushed through `release-flow.sh --push-plan`. SPEC 17.13.

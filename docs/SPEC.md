@@ -1,7 +1,8 @@
 # Classic Tabby — Specification
 
-Version: 0.72
+Version: 0.73
 Revision log:
+- v0.73, 2026-12-15: 17.13 previews never move classic-tabby/linux-build and are never promoted.
 - v0.72, 2026-11-24: 19.36 tabby-v1.5.
 - v0.71, 2026-11-24: 17.23 the Orange Cat soak rule (the file, not the clock), replacing the windows of 17.22.
 - v0.70, 2026-11-23: 17.22 the user's orders of 2026-11-22 and 2026-11-23; 19.35 tabby-v1.4.
@@ -1444,6 +1445,12 @@ Hard limit 5 (the suite on the exact commit) comes before step 1 as before. Reas
 tabby-v04.11.1 were on the main page before anything had been tried on the device, and tabby-v04.11.1's page fix was
 incomplete. Adding the candidate banner to a `-rc` page, and changing its text when the candidate is released or
 fails, counts as the note line of 17.11. Candidates published before 2026-11-17 are left as they are.
+
+**Previews (the owner's order of 2026-12-15).** A tag with `-preview` in it is a preview: it goes through steps 1 and 2
+only, from its own branch (tabby-v2.0-preview: `redesign/v2.0-preview`), and is never promoted. It never pushes to
+`classic-tabby/linux-build`, the repo's default branch, which holds the released line (tools/linux/release-flow.sh
+0.9; tests/linux/release-flow-test.py). tabby-v2.0-preview-rc1 and rc2 had moved it; it was moved back to tabby-v1.7.5
+on 2026-12-15 (docs/BUILD.md 79.5).
 
 ### 17.14 Songs saved on tabby-v04.10 or later, and older firmware (2026-11-17)
 

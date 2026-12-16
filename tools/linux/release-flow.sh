@@ -23,9 +23,13 @@
 #   release-flow.sh --panel OUT
 #     the browser panel only: clean tree, make suite on HEAD, then docs/manual/panel/ to gh-pages panel/ (fetched first)
 #
-# Version: 0.8.1 (2026-12-10: classic-tabby/record merged with the released line)
+#   A tag with "-preview" in it is a preview: it pushes its own branch and candidate tag only (never
+#   classic-tabby/linux-build), is refused on classic-tabby/linux-build, and is never promoted.
+#
+# Version: 0.9 (2026-12-15: a preview never pushes to classic-tabby/linux-build)
 #
 # Revision log
+#   v0.9  2026-12-15  previews: never linux-build, never promoted; --push-plan for tests/linux/release-flow-test.py.
 #   v0.8.1 2026-12-10 the --panel mode (v0.7, v0.7.1 on classic-tabby/record) and v0.8 (sound-source) together.
 #   v0.8  2026-12-08  the suite gate is asked before the tag (tabby-v1.7.4: a tag pushed, then make promote refused).
 #   v0.7  2026-12-06  build/gh-pages (made by make rc / make promote) is removed after each, when clean: a worktree
@@ -39,6 +43,20 @@
 #   v0.2  2026-11-19  TABBY_NO_PROMOTE=1 (tabby-v1.2: candidate 1 makes the device's screen pictures, candidate 2 carries them).
 #   v0.1  2026-11-17  First version (the user's release-flow rule).
 "$(dirname "$(readlink -f "$0")")/../../scripts/oc_guard.sh" "$0"; oc=$?; [ $oc -eq 0 ] || exit $(( oc == 64 ? 0 : oc ))   # OC-GUARD: the Orange Cat soak rule, before anything else
+# v0.9 (the owner's order of 2026-12-15): a preview build (a tag with "-preview" in it) never pushes to
+# classic-tabby/linux-build, is never run from that branch and is never promoted. tabby-v2.0-preview-rc1 and rc2 moved
+# linux-build (the repo's default branch) to the preview's source; it was moved back to tabby-v1.7.5 by hand.
+# push_plan TAG RC BRANCH FF: the refs the candidate's push names (FF=1: BRANCH is a fast-forward of linux-build).
+push_plan() {
+  case "$1" in
+    *-preview*)
+      [ "$3" != "classic-tabby/linux-build" ] || { echo "release-flow: a preview is never built from classic-tabby/linux-build: check out its own branch (redesign/...)" >&2; return 1; }
+      echo "$3 $1-rc$2" ;;
+    *) if [ "$4" = 1 ]; then echo "$3 $3:classic-tabby/linux-build $1-rc$2"; else echo "$3 $1-rc$2"; fi ;;
+  esac
+}
+# --push-plan TAG RC BRANCH FF: print what push_plan names, nothing else (tests/linux/release-flow-test.py)
+if [ "$1" = "--push-plan" ]; then push_plan "$2" "$3" "$4" "$5"; exit $?; fi
 # v0.7: --panel OUT publishes the browser panel (docs/manual/panel/) at panel/ after a suite on HEAD; no tag, no device.
 if [ "$1" = "--panel" ]; then
   O=$2; [ -n "$O" ] || { echo "usage: release-flow.sh --panel OUT"; exit 2; }
@@ -65,6 +83,12 @@ cd "$(dirname "$0")/../.." || exit 1
 [ -f ~/gitenv.sh ] && . ~/gitenv.sh
 export TABBY_RELEASE_SESSION=1
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
+# v0.9: a preview stops after the device run (never the main page) and is refused at once on classic-tabby/linux-build
+case "$T" in *-preview*)
+  push_plan "$T" "$RC" "$BRANCH" 0 > /dev/null || exit 1
+  [ -z "$TABBY_PROMOTE_ONLY" ] || { echo "release-flow: a preview is never promoted"; exit 1; }
+  export TABBY_NO_PROMOTE=1 ;;
+esac
 PY=${TABBY_HW_PYTHON:-$HOME/fm1-hw/hwvenv/bin/python3}
 mkdir -p "$O"
 # OC-GUARD v0.3: asked again before every stage of the flow (each stage's own tools ask too). When the Orange Cat soak
@@ -98,8 +122,10 @@ git tag -a "$T-rc$RC" -m "$T release candidate $RC" || exit 1
 # v0.6: a fix release built on an older release (tabby-v1.7.2 on tabby-v1.7 while linux-build carries tabby-v1.8) pushes
 # its own branch and tag only; linux-build moves only when this is a fast-forward of it.
 git fetch -q origin classic-tabby/linux-build || exit 1
-if git merge-base --is-ancestor FETCH_HEAD HEAD; then MAIN="$BRANCH:classic-tabby/linux-build"; else MAIN=""; echo "release-flow: $BRANCH is not a fast-forward of classic-tabby/linux-build: that branch is left as it is"; fi
-git push -q origin "$BRANCH" $MAIN "$T-rc$RC" || exit 1
+if git merge-base --is-ancestor FETCH_HEAD HEAD; then FF=1; else FF=0; fi
+REFS=$(push_plan "$T" "$RC" "$BRANCH" "$FF") || { git tag -d "$T-rc$RC" > /dev/null; exit 1; }
+case "$REFS" in *classic-tabby/linux-build*) ;; *) echo "release-flow: classic-tabby/linux-build is left as it is";; esac
+git push -q origin $REFS || exit 1
 make rc TAG="$T" RC="$RC" DISPLAY_VERSION="$T" > "$O/rc-$T-rc$RC.log" 2>&1 || { echo "make rc FAILED"; tail -8 "$O/rc-$T-rc$RC.log"; exit 1; }
 tail -1 "$O/rc-$T-rc$RC.log"
 drop_pages

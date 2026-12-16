@@ -80,9 +80,10 @@
 #   build/profile.txt by tools/linux/timed.sh ($(T)). Default outputs are unchanged (the gate in
 #   docs/DEV_CHECKS.md).
 #
-# Version: 0.31
+# Version: 0.32
 #
 # Revision log
+#   v0.32 2026-12-15  tests/linux/release-flow-test.py in workbench-test (a preview never pushes to linux-build).
 #   v0.31 2026-11-17  `make manual`: the printable manual (docs/manual/classic-tabby-manual.pdf) from the guide.
 #   v0.30 2026-11-17  SPEC 17.13: the release flow: `make rc` (a release candidate at builds/<TAG>-rc<RC>/ only) and
 #                     `make promote` (main page, builds/<TAG>/ and the GitHub release, only for the build that passed
@@ -414,6 +415,7 @@ workbench-test:
 	$(T) $(PYTHON) -I tests/linux/device-gate-test.py
 	$(T) $(PYTHON) -I tests/linux/builds-index-test.py
 	$(T) $(PYTHON) -I tests/linux/flash-part-guard.py
+	$(T) $(PYTHON) -I tests/linux/release-flow-test.py
 
 test: timed-note-test clip-v3-test host-smoke web-smoke workbench-test backup-test
 	@echo "test: timed-note-test, host-smoke, web-smoke, workbench-test and backup-test passed"
